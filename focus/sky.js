@@ -240,7 +240,7 @@
     if (amount <= 0 || !maskReady || !window.__PX) {
       if (R.__skyOn) { R.__skyOn = false; R.nightOn = undefined; R.__paint.filters = null; if (R.extension) R.extension.filters = null; if (R.shelves) R.shelves.root.filters = null; restoreNight(app); }
       // outside focus sessions the owl follows the lantern's night
-      sleepOwl(app, R, app && app.scene && app.scene.night > .5 ? 1 : 0, dt);
+      sleepOwl(app, R, app && app.scene && app.scene.night > .5 ? 1 : 0, dt, app && app.scene ? app.scene.night : 0);
       return false;
     }
     if (!filter) { try { build(R); } catch (e) { console.warn('Living sky unavailable', e); window.__skyGrade = null; return false; } }
@@ -278,13 +278,17 @@
         expectLit = lit; litByUs = lit;
         app.scene.night = lit ? Math.max(nightLevel, .9) : nightLevel * .3;
       } else app.scene.night = nightLevel;
-      sleepOwl(app, R, nightLevel > .5 ? 1 : 0, dt);
+      sleepOwl(app, R, nightLevel > .5 ? 1 : 0, dt, Math.max(nightLevel, app.scene.night * .6));
     }
     return true;
   };
 
   var userLit = null, lastAuto = null, expectLit = null;
-  function sleepOwl(app, R, target, dt) {
+  var lastDim = '';
+  function sleepOwl(app, R, target, dt, night) {
+    // the flowers on the canopy dim with the night too
+    var dim = (1 - .5 * Math.min(1, night || 0)).toFixed(2);
+    if (dim !== lastDim) { lastDim = dim; document.documentElement.style.setProperty('--flora-light', dim); }
     var v = window.__owlSleep || 0;
     v += (target - v) * (1 - Math.exp(-dt * 2.2));
     if (target === 1 && v > .97) v = 1;
