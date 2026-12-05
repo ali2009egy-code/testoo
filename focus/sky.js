@@ -66,15 +66,15 @@
       var p = st.p;
       if (p <= .88) {
         var t = p / .88;
-        return [140 + (SUNSET[0] - 140) * t, 600 + (SUNSET[1] - 600) * t - Math.sin(t * Math.PI) * 540, 1];
+        return [140 + (SUNSET[0] - 140) * t, 600 + (SUNSET[1] - 600) * t - Math.sin(t * Math.PI) * 540, 0]; // no sun disc: the painted light carries the day
       }
       var k = (p - .88) / .12; // sinks behind the hill
-      return [SUNSET[0] + 20 * k, SUNSET[1] + 70 * k, 1 - k * .6];
+      return [SUNSET[0] + 20 * k, SUNSET[1] + 70 * k, 0];
     }
     var q = st.p;
-    if (q < .85) { var m = q / .85; return [MOON[0] - 40 + 70 * m, MOON[1] + 18 - Math.sin(m * Math.PI) * 30, q < .72 ? 1 : 1 - (q - .72) / .13]; }
+    if (q < .85) { var m = q / .85, fade = Math.min(1, Math.max(0, (q - .08) / .14)) * (q < .72 ? 1 : 1 - (q - .72) / .13); return [MOON[0] - 40 + 70 * m, MOON[1] + 18 - Math.sin(m * Math.PI) * 30, fade]; }
     var r = (q - .85) / .15;
-    return [140, 650 - 50 * r, r * .9];
+    return [140, 650 - 50 * r, 0];
   }
 
   window.__skyName = function (st) {
@@ -252,7 +252,7 @@
     u.uCam[0] = root.scale.x; u.uCam[1] = root.position.x; u.uCam[2] = root.position.y;
     u.uScreen[0] = scr.width; u.uScreen[1] = scr.height;
     u.uLight[0] = lp[0]; u.uLight[1] = lp[1]; u.uLight[2] = lp.length > 2 ? lp[2] : 0;
-    set3(u.uLightCol, look.sun); u.uLightSize = look.size; u.uBloom = look.bloom;
+    set3(u.uLightCol, cur && cur.mode !== 'focus' ? LOOK.night.sun : look.sun); u.uLightSize = cur && cur.mode !== 'focus' ? LOOK.night.size : look.size; u.uBloom = cur && cur.mode !== 'focus' ? LOOK.night.bloom : look.bloom;
     u.uWs = look.ws; u.uWn = look.wn; u.uExpo = look.expo; u.uSat = look.sat; u.uCon = look.con;
     set3(u.uTop, look.top); set3(u.uHor, look.hor);
     u.uSkyAmt = look.sky; u.uRays = look.rays; u.uStars = look.stars; u.uVig = look.vig;

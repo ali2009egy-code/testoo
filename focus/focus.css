@@ -174,6 +174,26 @@ html.sky-open,html.sky-open body{background:#10150b}
 .sky__btn:hover{filter:brightness(1.05)}
 .sky__btn svg{width:22px;height:22px}
 
+/* break picker */
+.sky__pick{position:relative;z-index:2;display:grid;justify-items:center;gap:14px;text-align:center;padding:24px 28px 22px;width:min(600px,calc(100vw - 32px));border-radius:22px;background:#0d1020cc;border:1px solid #c7cdfb40;box-shadow:0 30px 60px -20px #000}
+.sky__pick[hidden]{display:none}
+.sky__pick h2{margin:0;font-family:var(--font-display);font-weight:600;font-size:clamp(28px,4vw,38px);color:#fff7e2}
+.sky__chips{display:flex;flex-wrap:wrap;justify-content:center;gap:10px}
+.sky__chipbtn{display:grid;place-items:center;width:68px;height:68px;border-radius:50%;border:1.5px solid #c7cdfb55;background:#ffffff0f;color:#fbf3df;cursor:pointer;transition:transform .2s,background .2s,border-color .2s}
+.sky__chipbtn b{font-family:var(--font-display);font-weight:600;font-size:26px;line-height:1}
+.sky__chipbtn span{font:800 10px var(--font-ui);letter-spacing:.14em;text-transform:uppercase;color:#c7cdfb}
+.sky__chipbtn:hover{transform:translateY(-2px);background:#ffffff1a}
+.sky__chipbtn[aria-checked=true]{background:radial-gradient(circle at 35% 30%,#eef0ff,#8f9bf0 60%,#5b65bf);border-color:#eef0ff;color:#141a3a}
+.sky__chipbtn[aria-checked=true] span{color:#141a3a}
+.sky__chipbtn:focus-visible,.sky__adj button:focus-visible{outline:3px solid var(--focus);outline-offset:3px}
+.sky__pick .sky__btn{width:auto;padding:0 26px;margin-top:4px}
+.sky__pick-note{margin:0;min-height:18px;font-size:13px;color:#c7cdfbaa}
+.sky[data-choosing] .sky__center,.sky[data-choosing] .sky__controls{display:none}
+.sky__adj{display:flex;gap:8px}
+.sky__adj[hidden]{display:none}
+.sky__adj button{padding:7px 14px;border-radius:999px;border:1.5px solid #f6e3ad55;background:#0000004d;color:#fbf3df;font:700 13px var(--font-ui);cursor:pointer}
+.sky__adj button:hover{background:#ffffff1a}
+
 /* finished */
 .sky__done{position:relative;z-index:2;display:grid;justify-items:center;gap:10px;text-align:center;padding:0 20px}
 .sky__done[hidden]{display:none}

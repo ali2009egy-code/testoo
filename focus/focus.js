@@ -85,7 +85,6 @@
   var header = $('.nav');
   if (header) header.appendChild(navBtn);
 
-  var arcD = 'M 70 400 A 430 330 0 0 1 930 400';
   var sky = el('section', 'sky');
   sky.hidden = true;
   sky.setAttribute('role', 'dialog');
@@ -107,19 +106,6 @@
       SOUNDS.map(function (s) { return '<button type="button" class="sky__sound" role="radio" data-sound="' + s[0] + '">' + s[1] + '</button>'; }).join('') +
     '</div><label class="sky__vol">Volume <input type="range" min="0" max="1" step="0.05" data-vol></label></div>' +
     '<div class="sky__stage">' +
-      '<svg class="sky__arc" viewBox="0 0 1000 430" aria-hidden="true">' +
-        '<defs><linearGradient id="skyTrail" x1="0" x2="1"><stop offset="0" stop-color="var(--glow)" stop-opacity=".2"/><stop offset="1" stop-color="var(--glow2)"/></linearGradient>' +
-        '<radialGradient id="skyCore"><stop offset="0" stop-color="#fffbe9"/><stop offset=".6" stop-color="var(--glow2)"/><stop offset="1" stop-color="var(--glow)"/></radialGradient></defs>' +
-        '<path class="sky__path" d="' + arcD + '"/>' +
-        '<path class="sky__trail" data-trail d="' + arcD + '"/>' +
-        '<g class="sky__ticks" data-ticks></g>' +
-        '<g class="sky__body" data-body>' +
-          '<circle class="sky__marker" r="9"/>' +
-          '<circle class="sky__halo" r="58"/>' +
-          '<g class="sky__sun"><g class="sky__rays">' + Array.from({ length: 12 }, function (_, i) { var a = i * Math.PI / 6; return '<line x1="' + (Math.cos(a) * 34).toFixed(1) + '" y1="' + (Math.sin(a) * 34).toFixed(1) + '" x2="' + (Math.cos(a) * 46).toFixed(1) + '" y2="' + (Math.sin(a) * 46).toFixed(1) + '"/>'; }).join('') + '</g><circle class="sky__core" r="26"/></g>' +
-          '<path class="sky__moon" d="M8 -24a24 24 0 1 0 16 38a20 20 0 1 1 -16 -38z"/>' +
-        '</g>' +
-      '</svg>' +
 
       '<form class="sky__setup" data-setup novalidate>' +
         '<h2>Plant a focus session</h2>' +
@@ -144,9 +130,17 @@
         '<div class="sky__intent"><span class="sky__chip" data-chip hidden></span><input class="sky__task" data-task maxlength="60" placeholder="What are you working on?" aria-label="What are you working on?"></div>' +
         '<div class="sky__breath" aria-hidden="true"><i></i><i></i><b data-breath>Breathe in</b></div>' +
         '<p class="sky__note" data-note hidden></p>' +
+        '<div class="sky__adj" data-adjrow hidden><button type="button" data-adj="-1" aria-label="One minute less break">− 1 min</button><button type="button" data-adj="1" aria-label="One minute more break">+ 1 min</button></div>' +
         '<ol class="sky__leaves" data-leaves aria-label="Rounds"></ol>' +
       '</div>' +
 
+      '<div class="sky__pick" data-pick hidden role="group" aria-labelledby="sky-pick-h">' +
+        '<p class="sky__kicker" data-pick-kicker></p>' +
+        '<h2 id="sky-pick-h">How long is your break?</h2>' +
+        '<div class="sky__chips" data-pick-chips role="radiogroup" aria-label="Break length"></div>' +
+        '<button type="button" class="sky__btn" data-pick-go>' + ICON.play + '<span data-pick-label>Start the break</span></button>' +
+        '<p class="sky__pick-note" data-pick-note></p>' +
+      '</div>' +
       '<div class="sky__done" data-done hidden>' +
         '<h2>The day is done.</h2><p data-done-text></p>' +
         '<div style="display:flex;gap:10px;flex-wrap:wrap;justify-content:center"><button type="button" class="sky__btn" data-again>' + ICON.sprout + 'Plant another</button><button type="button" class="sky__btn sky__ghost" data-back>Back to the tree</button></div>' +
@@ -168,16 +162,6 @@
   pill.hidden = true;
   pill.innerHTML = '<span class="sky__pill-ring"><svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="16" fill="#ffffff80" stroke="#8a5a2b33" stroke-width="3"/><circle data-pill-ring cx="20" cy="20" r="16" fill="none" stroke="#c4862e" stroke-width="3" stroke-linecap="round" transform="rotate(-90 20 20)" stroke-dasharray="100.5" stroke-dashoffset="100.5"/><g transform="translate(11 11) scale(.75)" style="color:#c4862e">' + ICON.sun.replace('<svg viewBox="0 0 24 24"', '<svg width="24" height="24" viewBox="0 0 24 24"') + '</g></svg></span><span style="display:grid;text-align:left"><span data-pill-label>Focus</span><b data-pill-time>25:00</b></span>';
   document.body.appendChild(pill);
-
-  /* arc geometry */
-  var path = $('[data-trail]', sky), body = $('[data-body]', sky), LEN = path.getTotalLength();
-  path.style.strokeDasharray = LEN;
-  var ticks = $('[data-ticks]', sky);
-  [0, .25, .5, .75, 1].forEach(function (p) {
-    var a = path.getPointAtLength(p * LEN), b = path.getPointAtLength(Math.min(LEN, p * LEN + 1)), dx = b.x - a.x, dy = b.y - a.y, n = Math.hypot(dx, dy) || 1;
-    var nx = -dy / n * 9, ny = dx / n * 9;
-    ticks.insertAdjacentHTML('beforeend', '<line x1="' + (a.x - nx).toFixed(1) + '" y1="' + (a.y - ny).toFixed(1) + '" x2="' + (a.x + nx).toFixed(1) + '" y2="' + (a.y + ny).toFixed(1) + '"/>');
-  });
 
   /* ---------------- audio ---------------- */
   var AC = null, master = null, bed = null;
@@ -292,7 +276,7 @@
     r.left = Math.max(0, r.endsAt - Date.now()); r.running = false; save();
     stopBed(); wake(false); paint();
   }
-  function toggle() { if (!S.run) return; ctx(); S.run.running ? pause() : start(); }
+  function toggle() { if (!S.run) return; ctx(); if (S.run.choosing) return chooseBreak(pickChoice); S.run.running ? pause() : start(); }
 
   function finishPhase(skipped) {
     var r = S.run, wasRunning = r.running;
@@ -315,6 +299,14 @@
     noteIdx = (noteIdx + 1) % 4;
     if (!skipped) { bell(next === 'focus' ? 'focus' : 'break'); notify(msg); try { navigator.vibrate && navigator.vibrate([120, 80, 120]); } catch (e) {} }
     say(msg);
+    if (next !== 'focus') {
+      // the student decides how long the night lasts
+      r.choosing = true; r.pickAt = Date.now(); save();
+      stopBed(); wake(false);
+      if (!open) show(); else setView('run');
+      openPicker();
+      return;
+    }
     save();
     if (S.cfg.auto && (wasRunning || skipped)) start(); else { stopBed(); wake(false); paint(); }
   }
@@ -330,10 +322,57 @@
     say('Session complete.');
     paint();
   }
+  /* ---------------- break picker ---------------- */
+  var PICK = { break: [3, 5, 10, 15, 20], long: [15, 20, 25, 30, 45] }, pickTimer = null, pickChoice = 0;
+  function openPicker() {
+    var r = S.run; if (!r) return;
+    var opts = PICK[r.phase].slice(), def = r.phase === 'break' ? S.cfg.b : S.cfg.l;
+    if (opts.indexOf(def) < 0) { opts.push(def); opts.sort(function (a, b) { return a - b; }); }
+    pickChoice = def;
+    $('[data-pick-kicker]', sky).textContent = 'Round ' + r.round + ' done · ' + (r.phase === 'long' ? 'the long night' : 'night is falling');
+    $('[data-pick-chips]', sky).innerHTML = opts.map(function (m) { return '<button type="button" class="sky__chipbtn" role="radio" data-pick-min="' + m + '" aria-checked="' + (m === def) + '"><b>' + m + '</b><span>min</span></button>'; }).join('');
+    sky.dataset.choosing = '';
+    $('[data-pick]', sky).hidden = false;
+    clearInterval(pickTimer);
+    if (S.cfg.auto) {
+      var left = 20;
+      var tickPick = function () {
+        $('[data-pick-note]', sky).textContent = 'Starts by itself in ' + left + ' s';
+        if (left-- <= 0) chooseBreak(pickChoice);
+      };
+      tickPick(); pickTimer = setInterval(tickPick, 1000);
+    } else $('[data-pick-note]', sky).textContent = '';
+    paintPick(); paint();
+    setTimeout(function () { var b = sky.querySelector('[data-pick-min][aria-checked=true]'); b && b.focus({ preventScroll: true }); }, 40);
+  }
+  function paintPick() {
+    sky.querySelectorAll('[data-pick-min]').forEach(function (b) { b.setAttribute('aria-checked', String(+b.dataset.pickMin === pickChoice)); });
+    $('[data-pick-label]', sky).textContent = 'Start a ' + pickChoice + '-minute break';
+  }
+  function closePicker() { clearInterval(pickTimer); pickTimer = null; delete sky.dataset.choosing; $('[data-pick]', sky).hidden = true; }
+  function chooseBreak(min) {
+    var r = S.run; if (!r || !r.choosing) return closePicker();
+    closePicker();
+    r.choosing = false; r.total = r.left = min * 60000;
+    if (r.phase === 'break') S.cfg.b = min; else S.cfg.l = min;
+    save(); ctx(); start();
+    say(min + '-minute break started.');
+    setTimeout(function () { var f = $('[data-play]', sky); f && f.focus({ preventScroll: true }); }, 40);
+  }
+  function adjustBreak(d) {
+    var r = S.run; if (!r || r.phase === 'focus') return;
+    var add = d * 60000, left = remaining();
+    if (left + add < 60000) add = 60000 - left;
+    r.total = Math.max(60000, r.total + add);
+    if (r.running) r.endsAt += add; else r.left += add;
+    save(); paint();
+    say('Break: ' + fmt(remaining()) + ' left.');
+  }
+
   function endSession() {
     var r = S.run; if (!r) return;
     if (r.phase === 'focus') addLog(Math.round((r.total - Math.max(0, remaining())) / 60000), false);
-    S.run = null; save();
+    S.run = null; save(); closePicker();
     stopBed(); wake(false); stopLoop();
     setView('setup'); say('Session ended.'); paint();
   }
@@ -359,9 +398,6 @@
     window.__skyState = active ? { mode: phase === 'focus' ? 'focus' : 'break', p: p } : null;
     var skyName = active && window.__skyName ? window.__skyName(window.__skyState) : '';
     $('[data-kicker]', sky).textContent = active ? (LABEL[phase] + (phase === 'focus' ? ' · Round ' + r.round + ' of ' + S.cfg.n : '') + (skyName ? ' · ' + skyName : '')) : 'Focus';
-    var pt = path.getPointAtLength(p * LEN);
-    body.setAttribute('transform', 'translate(' + pt.x.toFixed(1) + ' ' + pt.y.toFixed(1) + ')');
-    path.style.strokeDashoffset = (LEN * (1 - p)).toFixed(1);
 
     var play = $('[data-play]', sky), running = active && r.running;
     play.innerHTML = running ? ICON.pause : ICON.play;
@@ -370,6 +406,7 @@
     var chip = $('[data-chip]', sky);
     chip.hidden = !S.cfg.subject; chip.textContent = S.cfg.subject || '';
     $('[data-task]', sky).style.display = phase === 'focus' ? '' : 'none';
+    $('[data-adjrow]', sky).hidden = !(active && phase !== 'focus' && !r.choosing);
     var note = $('[data-note]', sky);
     note.hidden = phase === 'focus';
     if (phase !== 'focus') note.textContent = NOTES[phase][noteIdx % NOTES[phase].length];
@@ -481,6 +518,13 @@
   $('[data-play]', sky).addEventListener('click', toggle);
   $('[data-skip]', sky).addEventListener('click', function () { if (S.run) finishPhase(true); });
   $('[data-stop]', sky).addEventListener('click', endSession);
+  $('[data-pick-go]', sky).addEventListener('click', function () { chooseBreak(pickChoice); });
+  $('[data-pick-chips]', sky).addEventListener('click', function (e) {
+    var b = e.target.closest('[data-pick-min]'); if (!b) return;
+    pickChoice = +b.dataset.pickMin; paintPick();
+    clearInterval(pickTimer); $('[data-pick-note]', sky).textContent = '';
+  });
+  $('[data-adjrow]', sky).addEventListener('click', function (e) { var b = e.target.closest('[data-adj]'); if (b) adjustBreak(+b.dataset.adj); });
   $('[data-back]', sky).addEventListener('click', hide);
   $('[data-again]', sky).addEventListener('click', function () { setView('setup'); setTimeout(function () { var f = sky.querySelector('.sky__opt[aria-checked=true]'); f && f.focus(); }, 30); });
   $('[data-task]', sky).addEventListener('input', function (e) { if (S.run) { S.run.task = e.target.value; save(); } });
@@ -570,6 +614,7 @@
     if (S.run && S.run.running) loop();
   }
   if (S.run && S.run.task) $('[data-task]', sky).value = S.run.task;
+  if (S.run && S.run.choosing) setTimeout(function () { show(); openPicker(); }, 50);
   setView(S.run ? 'run' : 'setup');
   paintSound(); paint();
   setInterval(function () { if (!S.run || !S.run.running) return; if (S.run.phase !== 'focus' && open) paint(); }, 1000);
