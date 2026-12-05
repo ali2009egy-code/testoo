@@ -72,7 +72,7 @@
       return [SUNSET[0] + 20 * k, SUNSET[1] + 70 * k, 0];
     }
     var q = st.p;
-    if (q < .85) { var m = q / .85, fade = Math.min(1, Math.max(0, (q - .08) / .14)) * (q < .72 ? 1 : 1 - (q - .72) / .13); return [MOON[0] - 40 + 70 * m, MOON[1] + 18 - Math.sin(m * Math.PI) * 30, fade]; }
+    if (q < .85) return [MOON[0], MOON[1], 0]; // no moon disc: the night light is in the painted look
     var r = (q - .85) / .15;
     return [140, 650 - 50 * r, 0];
   }
@@ -239,7 +239,8 @@
     var app = window.__testoo;
     if (amount <= 0 || !maskReady || !window.__PX) {
       if (R.__skyOn) { R.__skyOn = false; R.nightOn = undefined; R.__paint.filters = null; if (R.extension) R.extension.filters = null; if (R.shelves) R.shelves.root.filters = null; restoreNight(app); }
-      window.__owlSleep = 0;
+      // outside focus sessions the owl follows the lantern's night
+      sleepOwl(app, R, app && app.scene && app.scene.night > .5 ? 1 : 0, dt);
       return false;
     }
     if (!filter) { try { build(R); } catch (e) { console.warn('Living sky unavailable', e); window.__skyGrade = null; return false; } }
@@ -266,22 +267,33 @@
 
     // night life: fireflies, lantern, owl
     if (app && app.scene) {
-      var nightLevel = look.night * amount;
-      app.scene.night = Math.max(nightLevel, app.scene.lantern && app.scene.lantern.night && !litByUs ? 1 : 0);
-      var ln = app.scene.lantern;
+      var nightLevel = look.night * amount, ln = app.scene.lantern;
+      var autoLit = nightLevel > .5;
       if (ln) {
-        if (nightLevel > .55 && !ln.night) { ln.toggle(); litByUs = true; }
-        else if (nightLevel < .4 && ln.night && litByUs) { ln.toggle(); litByUs = false; }
-      }
-      var sleep = st && st.mode !== 'focus' ? 1 : 0;
-      window.__owlSleep += (sleep - (window.__owlSleep || 0)) * (1 - Math.exp(-dt * 1.2));
-      if (window.__owlSleep < .02 && !sleep) window.__owlSleep = 0;
-      placeZzz(app, R, sleep && amount > .5);
+        // the lantern lights itself at nightfall; a tap on it always wins until the sky changes again
+        if (autoLit !== lastAuto) { userLit = null; lastAuto = autoLit; }
+        if (ln.night !== expectLit && expectLit !== null) userLit = ln.night;
+        var lit = userLit !== null ? userLit : autoLit;
+        if (ln.night !== lit) ln.toggle();
+        expectLit = lit; litByUs = lit;
+        app.scene.night = lit ? Math.max(nightLevel, .9) : nightLevel * .3;
+      } else app.scene.night = nightLevel;
+      sleepOwl(app, R, nightLevel > .5 ? 1 : 0, dt);
     }
     return true;
   };
 
+  var userLit = null, lastAuto = null, expectLit = null;
+  function sleepOwl(app, R, target, dt) {
+    var v = window.__owlSleep || 0;
+    v += (target - v) * (1 - Math.exp(-dt * 2.2));
+    if (target === 1 && v > .97) v = 1;
+    if (target === 0 && v < .02) v = 0;
+    window.__owlSleep = v;
+    if (app && app.scene) placeZzz(app, R, v > .6);
+  }
   function restoreNight(app) {
+    userLit = null; lastAuto = null; expectLit = null;
     if (!app || !app.scene) return;
     var ln = app.scene.lantern;
     if (ln && litByUs && ln.night) ln.toggle();
