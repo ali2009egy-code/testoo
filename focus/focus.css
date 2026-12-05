@@ -380,7 +380,7 @@ html.sky-open,html.sky-open body{background:#10150b}
 .leafswitch input:checked+i path{fill:currentColor}
 
 /* give up: a sealed letter */
-.letter{width:min(470px,calc(100vw - 28px));text-align:center;padding-top:48px}
+.letter{width:min(470px,calc(100vw - 28px));text-align:center;padding-top:40px}
 .letter__seal{position:absolute;left:50%;top:-26px;translate:-50% 0;display:grid;place-items:center;width:62px;height:62px;border-radius:50%;color:#ffe9d6;background:radial-gradient(circle at 35% 30%,#d24b3c,#9b2219 60%,#6e1510);box-shadow:0 8px 16px -6px #000c,inset 0 -3px #0004,inset 0 2px #fff3;z-index:2}
 .letter__seal:before{content:"";position:absolute;inset:6px;border-radius:50%;border:1.5px dashed #ffd9c466}
 .letter__seal svg{width:28px;height:28px;transform:rotate(30deg)}
@@ -500,7 +500,6 @@ html.sky-open,html.sky-open body{background:#10150b}
 
 @media (max-width:760px){
  .journal,.letter{padding:30px 20px 22px}
- .letter{padding-top:50px}
  .ribbon span{white-space:nowrap;font-size:13px;padding:9px 18px}
  .journal:before,.letter:before{border-width:30px}
  .packets{grid-template-columns:repeat(2,1fr);gap:14px 10px}
