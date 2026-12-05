@@ -12,14 +12,15 @@
   var KEY = 'testoo.focus';
   var GRACE = 10000; // ms you may be away before the flower wilts
   var SPECIES = [
-    { id: 'jasmine',   name: 'Jasmine',      price: 0,   type: 'radial', n: 5,  petal: 'M0 0 C -10 -8 -11 -27 0 -33 C 11 -27 10 -8 0 0Z', fill: '#fffaf0', fill2: '#f3e6c9', edge: '#e2d3b3', center: '#f2c94c', cr: 5.5, note: 'Free · sweet and simple' },
-    { id: 'sunflower', name: 'Sunflower',    price: 30,  type: 'radial', n: 16, petal: 'M0 0 C -5 -10 -6 -31 0 -42 C 6 -31 5 -10 0 0Z', fill: '#f8c22e', fill2: '#e9a514', edge: '#c98a0c', center: '#5a3510', cr: 13, note: 'Follows the light' },
-    { id: 'rose',      name: 'Rose',         price: 60,  type: 'rose',   n: 6,  petal: 'M0 0 C -15 -6 -17 -25 0 -30 C 17 -25 15 -6 0 0Z', fill: '#e0435a', fill2: '#a71d36', edge: '#8c1529', center: '#7a1027', cr: 0, note: 'For long, deep rounds' },
-    { id: 'lotus',     name: 'Blue lotus',   price: 100, type: 'radial', n: 9,  petal: 'M0 0 C -11 -12 -8 -32 0 -42 C 8 -32 11 -12 0 0Z', fill: '#a9c2ff', fill2: '#4a68d1', edge: '#3651b3', center: '#f2c94c', cr: 6, note: 'The flower of the Nile' },
-    { id: 'lavender',  name: 'Lavender',     price: 150, type: 'spike',  n: 9,  fill: '#a78be0', fill2: '#7454c4', edge: '#5d3fa8', center: '#a78be0', cr: 0, note: 'Calm on a long night' },
-    { id: 'golden',    name: 'Golden bloom', price: 250, type: 'radial', n: 11, petal: 'M0 0 C -9 -9 -10 -30 0 -38 C 10 -30 9 -9 0 0Z', fill: '#ffe08a', fill2: '#d99a2b', edge: '#b37a1c', center: '#fff6d8', cr: 7, note: "Testoo's own flower" }
+    { id: 'jasmine', latin: 'Jasminum officinale',   name: 'Jasmine',      price: 0,   type: 'radial', n: 5,  petal: 'M0 0 C -10 -8 -11 -27 0 -33 C 11 -27 10 -8 0 0Z', fill: '#fffaf0', fill2: '#f3e6c9', edge: '#e2d3b3', center: '#f2c94c', cr: 5.5, note: 'Free · sweet and simple' },
+    { id: 'sunflower', latin: 'Helianthus annuus', name: 'Sunflower',    price: 30,  type: 'radial', n: 16, petal: 'M0 0 C -5 -10 -6 -31 0 -42 C 6 -31 5 -10 0 0Z', fill: '#f8c22e', fill2: '#e9a514', edge: '#c98a0c', center: '#5a3510', cr: 13, note: 'Follows the light' },
+    { id: 'rose', latin: 'Rosa gallica',      name: 'Rose',         price: 60,  type: 'rose',   n: 6,  petal: 'M0 0 C -15 -6 -17 -25 0 -30 C 17 -25 15 -6 0 0Z', fill: '#e0435a', fill2: '#a71d36', edge: '#8c1529', center: '#7a1027', cr: 0, note: 'For long, deep rounds' },
+    { id: 'lotus', latin: 'Nymphaea caerulea',     name: 'Blue lotus',   price: 100, type: 'radial', n: 9,  petal: 'M0 0 C -11 -12 -8 -32 0 -42 C 8 -32 11 -12 0 0Z', fill: '#a9c2ff', fill2: '#4a68d1', edge: '#3651b3', center: '#f2c94c', cr: 6, note: 'The flower of the Nile' },
+    { id: 'lavender', latin: 'Lavandula angustifolia',  name: 'Lavender',     price: 150, type: 'spike',  n: 9,  fill: '#a78be0', fill2: '#7454c4', edge: '#5d3fa8', center: '#a78be0', cr: 0, note: 'Calm on a long night' },
+    { id: 'golden', latin: 'Aurea testooensis',    name: 'Golden bloom', price: 250, type: 'radial', n: 11, petal: 'M0 0 C -9 -9 -10 -30 0 -38 C 10 -30 9 -9 0 0Z', fill: '#ffe08a', fill2: '#d99a2b', edge: '#b37a1c', center: '#fff6d8', cr: 7, note: "Testoo's own flower" }
   ];
   var SP = {}; SPECIES.forEach(function (s) { SP[s.id] = s; });
+  var MARK = ['#3f6fb0', '#b0412f', '#5d8a2a', '#8a4fa8', '#c08a1f', '#2f8a86', '#a8543f', '#6b5a9e'];
   var SUBJECTS = ['Mathematics', 'Physics', 'Chemistry', 'Biology', 'Languages', 'History', 'Geography', 'Arts'];
   var SOUNDS = [['off', 'Silence'], ['rain', 'Rain'], ['forest', 'Forest'], ['stream', 'Stream'], ['wind', 'Wind'], ['hearth', 'Hearth'], ['brown', 'Brown noise']];
   var LINES = ['Put the phone down. Your {f} is growing.', 'Stay here and it will bloom.', 'One problem at a time.', 'Roots grow in silence.', 'Close the other tabs. The tree is watching.', 'Breathe. Read the question twice.'];
@@ -251,7 +252,7 @@
     '<div class="sky__pop" data-pop hidden role="group" aria-label="Background sound"><h3>Background sound</h3><div class="sky__sounds" role="radiogroup">' +
       SOUNDS.map(function (s) { return '<button type="button" class="sky__sound" role="radio" data-sound="' + s[0] + '">' + s[1] + '</button>'; }).join('') +
     '</div><label class="sky__vol">Volume <input type="range" min="0" max="1" step="0.05" data-vol></label></div>' +
-    '<div class="sky__toast" data-toast role="status" hidden></div>' +
+    '<div class="ribbon" data-toast role="status" hidden></div>' +
 
     '<main class="bloom" data-bloom>' +
       '<p class="bloom__kicker" data-kicker></p>' +
@@ -302,26 +303,39 @@
     '</div>' +
 
     // result card (bloomed all rounds / wilted)
-    '<div class="sky__result" data-result hidden>' +
-      '<div class="sky__result-art" data-result-art></div>' +
-      '<h2 data-result-h></h2><p data-result-p></p>' +
-      '<div class="sky__result-acts"><button type="button" class="sky__btn" data-again>' + ICON.sprout + 'Plant another</button><button type="button" class="sky__btn sky__ghost" data-result-garden>See my garden</button></div>' +
+    '<div class="pressed" data-result hidden role="dialog" aria-labelledby="res-h">' +
+      '<div class="pressed__sheet">' +
+        '<span class="pressed__tape pressed__tape--a"></span><span class="pressed__tape pressed__tape--b"></span>' +
+        '<div class="pressed__stamp" data-result-stamp aria-hidden="true"></div>' +
+        '<div class="pressed__art" data-result-art></div>' +
+        '<p class="pressed__latin" data-result-latin></p>' +
+        '<h2 id="res-h" data-result-h></h2><p class="pressed__line" data-result-p></p>' +
+        '<ul class="pressed__facts" data-result-facts></ul>' +
+        '<div class="letter__acts"><button type="button" class="sky__btn" data-again>' + ICON.sprout + 'Plant another</button><button type="button" class="sky__btn sky__ghost" data-result-garden>' + ICON.garden + 'My garden</button></div>' +
+      '</div>' +
     '</div>' +
 
     // sheets
     '<div class="sky__scrim" data-scrim hidden></div>' +
-    '<section class="sky__sheet" data-sheet="seed" hidden aria-label="Seeds"><header><h2>Choose a seed</h2><p>Finish rounds to collect dew, then trade dew for new seeds.</p></header><div class="seeds" data-seeds></div></section>' +
-    '<section class="sky__sheet" data-sheet="tag" hidden aria-label="Subject"><header><h2>What are you studying?</h2><p>Your garden keeps time per subject.</p></header><div class="sky__subjects" data-tags></div></section>' +
-    '<section class="sky__sheet" data-sheet="opts" hidden aria-label="Options"><header><h2>Rhythm</h2></header>' +
-      '<div class="sky__steps">' + step('n', 'Rounds') + step('b', 'Short break') + step('l', 'Long break') + '</div>' +
-      '<div class="sky__switches">' + sw('strict', 'Deep focus: leaving the page wilts the flower') + sw('auto', 'Start the next part by itself') + sw('chime', 'Ring a soft bell when time is up') + sw('notify', 'Warn me if I leave the page') + '</div>' +
-      '<p class="sky__fine">Opening a Testoo book from the shelves does not count as leaving.</p></section>' +
-    '<section class="sky__sheet sky__sheet--wide" data-sheet="garden" hidden aria-label="My garden"><header><h2>My garden</h2><p data-g-sub></p></header><div data-garden></div></section>' +
-    '<section class="sky__sheet" data-sheet="giveup" hidden role="alertdialog" aria-labelledby="gu-h"><header><h2 id="gu-h">Give up?</h2><p data-gu-p>Your flower will wilt.</p></header><div class="sky__result-acts"><button type="button" class="sky__btn" data-gu-keep>Keep growing</button><button type="button" class="sky__btn sky__danger" data-gu-yes>Give up</button></div></section>';
+    '<section class="journal" data-sheet="seed" hidden role="dialog" aria-labelledby="j-seed"><button type="button" class="journal__seal" data-sheet-close aria-label="Close">✕</button><header class="journal__head"><p class="journal__kicker">The seed shop</p><h2 id="j-seed">Choose a seed</h2><div class="journal__rule" aria-hidden="true"></div><p class="journal__sub">Finish rounds to collect dew, then trade it for new seeds.</p></header>' +
+    '<div class="packets" data-seeds></div>' +
+    '</section>' +
+    '<section class="journal" data-sheet="tag" hidden role="dialog" aria-labelledby="j-tag"><button type="button" class="journal__seal" data-sheet-close aria-label="Close">✕</button><header class="journal__head"><p class="journal__kicker">Bookmark this round</p><h2 id="j-tag">What are you studying?</h2><div class="journal__rule" aria-hidden="true"></div><p class="journal__sub">Your garden keeps time for every subject.</p></header>' +
+    '<div class="marks" data-tags></div>' +
+    '</section>' +
+    '<section class="journal" data-sheet="opts" hidden role="dialog" aria-labelledby="j-opts"><button type="button" class="journal__seal" data-sheet-close aria-label="Close">✕</button><header class="journal__head"><p class="journal__kicker">The almanac</p><h2 id="j-opts">Your rhythm</h2><div class="journal__rule" aria-hidden="true"></div><p class="journal__sub">How many rounds, and how long the nights between them last.</p></header>' +
+    '<div class="dials">' + step('n', 'Rounds') + step('b', 'Short night') + step('l', 'Long night') + '</div>' +
+    '<div class="journal__switches">' + sw('strict', 'Deep focus', 'Leaving the page wilts the flower') + sw('auto', 'Flow', 'Start the next part by itself') + sw('chime', 'Bell', 'A soft bell when time is up') + sw('notify', 'Watchman', 'Warn me if I leave the page') + '</div>' +
+    '<p class="journal__fine">' + ICON.leaf + 'Opening a Testoo book from the shelves does not count as leaving.</p>' +
+    '</section>' +
+    '<section class="journal journal--wide" data-sheet="garden" hidden role="dialog" aria-labelledby="j-garden"><button type="button" class="journal__seal" data-sheet-close aria-label="Close">✕</button><header class="journal__head"><p class="journal__kicker">Herbarium</p><h2 id="j-garden">My garden</h2><div class="journal__rule" aria-hidden="true"></div></header>' +
+    '<div data-garden></div>' +
+    '</section>' +
+    '<section class="letter" data-sheet="giveup" hidden role="alertdialog" aria-labelledby="gu-h"><div class="letter__seal" aria-hidden="true">' + ICON.leaf + '</div><p class="journal__kicker">Before you go</p><h2 id="gu-h">Give up this round?</h2><div class="journal__rule" aria-hidden="true"></div><p class="letter__body" data-gu-p>Your flower will wilt.</p><div class="letter__acts"><button type="button" class="sky__btn" data-gu-keep>Keep growing</button><button type="button" class="sky__btn sky__danger" data-gu-yes>Let it wilt</button></div></section>';
   document.body.appendChild(sky);
 
-  function step(k, label) { return '<div class="sky__step"><small>' + label + '</small><div><button type="button" data-dec="' + k + '" aria-label="Less ' + label + '">−</button><output data-val="' + k + '"></output><button type="button" data-inc="' + k + '" aria-label="More ' + label + '">+</button></div></div>'; }
-  function sw(k, label) { return '<label class="sky__switch">' + label + '<input type="checkbox" data-sw="' + k + '"></label>'; }
+  function step(k, label) { return '<div class="dial"><small>' + label + '</small><div class="dial__face"><button type="button" data-dec="' + k + '" aria-label="Less ' + label + '">−</button><output data-val="' + k + '"></output><button type="button" data-inc="' + k + '" aria-label="More ' + label + '">+</button></div><span class="dial__unit">' + (k === 'n' ? 'rounds' : 'minutes') + '</span></div>'; }
+  function sw(k, label, hint) { return '<label class="leafswitch"><span><b>' + label + '</b><small>' + hint + '</small></span><input type="checkbox" data-sw="' + k + '"><i aria-hidden="true">' + ICON.leaf + '</i></label>'; }
 
   var pill = el('button', 'sky__pill');
   pill.type = 'button';
@@ -575,7 +589,7 @@
       var spent = Math.round(r.total / 60000);
       addLog(spent); r.focused += spent; r.blooms += 1;
       var drops = reward(spent);
-      S.dew += drops;
+      S.dew += drops; r.dewGot = (r.dewGot || 0) + drops;
       var entry = { t: Date.now(), sp: r.species, min: spent, subj: r.subject || null, ok: true };
       S.garden.push(entry); if (S.garden.length > 1500) S.garden.shift();
       save();
@@ -605,15 +619,15 @@
     if (S.cfg.auto && (wasRunning || skipped)) { start(); plantSound(); } else { stopBed(); wake(false); paint(); }
   }
   function complete() {
-    var r = S.run, mins = r.focused, n = r.blooms, sp = SP[r.species];
+    var r = S.run, mins = r.focused, n = r.blooms, sp = SP[r.species], dewGot = r.dewGot || 0, subj = r.subject;
     S.run = null; save(); closePicker();
     stopBed(); wake(false); stopLoop();
     bell('done'); notify('Session complete: ' + mins + ' minutes of focus.');
     var wasOpen = open;
     if (!open) show();
     setTimeout(function () {
-      showResult(true, sp, n === 1 ? 'Your ' + sp.name.toLowerCase() + ' bloomed.' : n + ' flowers bloomed today.',
-        'You focused for ' + mins + ' minute' + (mins === 1 ? '' : 's') + '. ' + (n === 1 ? 'It is on the tree now.' : 'They are on the tree now.'));
+      showResult(true, sp, n === 1 ? 'Your ' + sp.name.toLowerCase() + ' bloomed' : n + ' flowers bloomed',
+        n === 1 ? 'Pressed into your garden, and growing on the big tree now.' : 'Pressed into your garden. They are on the big tree now.', { min: mins, dew: dewGot, rounds: n, subj: subj });
     }, wasOpen && !calm.matches ? 3500 : 0);
     say('Session complete.');
     paint();
@@ -638,7 +652,7 @@
     }
     notify('Your ' + sp.name.toLowerCase() + ' wilted.');
     setTimeout(function () {
-      showResult(false, sp, 'Your ' + sp.name.toLowerCase() + ' wilted.', reason || 'It needed you here a little longer. Plant another and stay with it.');
+      showResult(false, sp, 'Your ' + sp.name.toLowerCase() + ' wilted', reason || 'It needed you here a little longer. Plant another and stay with it.', { min: Math.floor(spentMs / 60000), subj: r.subject });
     }, calm.matches ? 0 : 1800);
     say('The flower wilted.');
     paint();
@@ -680,7 +694,13 @@
     pickChoice = def;
     $('[data-pick-flower]', sky).innerHTML = miniFlower(SP[r.species], 64);
     $('[data-pick-kicker]', sky).textContent = 'Round ' + r.round + ' bloomed · ' + (r.phase === 'long' ? 'the long night' : 'night is falling');
-    $('[data-pick-chips]', sky).innerHTML = opts.map(function (m) { return '<button type="button" class="sky__chipbtn" role="radio" data-pick-min="' + m + '" aria-checked="' + (m === def) + '"><b>' + m + '</b><span>min</span></button>'; }).join('');
+    opts = opts.filter(function (m, i) { return opts.indexOf(m) === i; }).sort(function (x, y) { return x - y; });
+    var mx = opts[opts.length - 1];
+    $('[data-pick-chips]', sky).innerHTML = opts.map(function (m) {
+      // longer nights show a fuller moon
+      var f = m / mx, sh = (1 - f) * 100;
+      return '<button type="button" class="moon" role="radio" data-pick-min="' + m + '" aria-checked="' + (m === def) + '" aria-label="' + m + ' minutes" style="--shade:' + sh.toFixed(0) + '"><span class="moon__disc"></span><b>' + m + '</b><small>min</small></button>';
+    }).join('');
     sky.dataset.choosing = '';
     $('[data-pick]', sky).hidden = false;
     clearInterval(pickTimer);
@@ -791,17 +811,28 @@
   }
   var toastT = null;
   function toast(t) {
-    var n = $('[data-toast]', sky); n.textContent = t; n.hidden = false;
+    var n = $('[data-toast]', sky); n.innerHTML = '<span>' + ICON.leaf + esc(t) + '</span>'; n.hidden = false;
+    n.style.animation = 'none'; void n.offsetWidth; n.style.animation = '';
     clearTimeout(toastT); toastT = setTimeout(function () { n.hidden = true; }, 3200);
     if (!open) say(t);
   }
 
-  function showResult(ok, sp, h, p) {
+  function showResult(ok, sp, h, p, meta) {
+    meta = meta || {};
     var art = $('[data-result-art]', sky);
-    art.innerHTML = miniFlower(sp, 120);
-    art.classList.toggle('is-wilted', !ok);
+    art.innerHTML = miniFlower(sp, 150);
+    $('[data-result]', sky).classList.toggle('is-wilted', !ok);
     $('[data-result-h]', sky).textContent = h;
     $('[data-result-p]', sky).textContent = p;
+    $('[data-result-latin]', sky).textContent = sp.latin || '';
+    var d = new Date();
+    $('[data-result-stamp]', sky).innerHTML = ok ? '<b>' + d.getDate() + '</b><span>' + d.toLocaleDateString('en', { month: 'short' }) + '</span><small>' + d.getFullYear() + '</small>' : '<b class="is-word">Wilted</b>';
+    var facts = [];
+    if (meta.min > 0) facts.push('<li><b>' + meta.min + '</b><span>minutes</span></li>');
+    if (meta.dew) facts.push('<li><b>' + ICON.drop + meta.dew + '</b><span>dew</span></li>');
+    if (meta.rounds > 1) facts.push('<li><b>' + meta.rounds + '</b><span>rounds</span></li>');
+    if (meta.subj) facts.push('<li><b class="is-text">' + esc(meta.subj) + '</b><span>subject</span></li>');
+    $('[data-result-facts]', sky).innerHTML = facts.join('');
     sky.dataset.result = ok ? 'bloom' : 'wilt';
     setView('result');
   }
@@ -846,43 +877,82 @@
   function gardenHTML() {
     var ok = S.garden.filter(function (e) { return e.ok; }), dead = S.garden.length - ok.length;
     var mins = ok.reduce(function (a, e) { return a + e.min; }, 0);
-    var html = '<ul class="garden__stats"><li><b>' + ok.length + '</b><span>Blooms</span></li><li><b>' + (mins >= 120 ? (mins / 60).toFixed(1) + ' h' : mins + ' m') + '</b><span>Focused</span></li><li><b>' + S.dew + '</b><span>Dew</span></li><li><b>' + dead + '</b><span>Wilted</span></li></ul>';
-    // the week, one bed per day
-    html += '<h3 class="garden__h">This week</h3><div class="garden__week">';
+    var streak = 0, d0 = new Date();
+    var dayHas = function (d) { var a = new Date(d); a.setHours(0, 0, 0, 0); var b = a.getTime() + 864e5; return ok.some(function (e) { return e.t >= a.getTime() && e.t < b; }); };
+    if (!dayHas(d0)) d0.setDate(d0.getDate() - 1);
+    while (dayHas(d0)) { streak++; d0.setDate(d0.getDate() - 1); }
+    var counts = {}; ok.forEach(function (e) { counts[e.sp] = (counts[e.sp] || 0) + 1; });
+    var fav = Object.keys(counts).sort(function (a, b) { return counts[b] - counts[a]; })[0];
+    var favSp = SP[fav] || SP[S.cfg.species] || SPECIES[0];
+
+    // left page: the leather cover with the numbers engraved
+    var html = '<div class="herb"><aside class="herb__cover" style="--tint:' + favSp.fill2 + '">' +
+      '<div class="herb__orn" aria-hidden="true"></div>' +
+      '<p class="herb__kick">The herbarium of</p><h3>Your focus</h3>' +
+      '<div class="herb__emblem" aria-hidden="true">' + miniFlower(favSp, 84) + '</div>' +
+      '<div class="herb__big"><b>' + ok.length + '</b><span>' + (ok.length === 1 ? 'bloom' : 'blooms') + '</span></div>' +
+      '<ul class="herb__facts">' +
+        '<li><b>' + (mins >= 120 ? (mins / 60).toFixed(1) + '<small>h</small>' : mins + '<small>m</small>') + '</b><span>focused</span></li>' +
+        '<li><b>' + streak + '</b><span>day streak</span></li>' +
+        '<li><b>' + S.dew + '</b><span>dew</span></li>' +
+        '<li><b>' + dead + '</b><span>wilted</span></li>' +
+      '</ul>' +
+      '<p class="herb__motto">“Roots grow in silence.”</p>' +
+    '</aside><section class="herb__page">';
+
+    // this week: seven pots on a wooden shelf
+    html += '<h4 class="herb__h"><span>This week</span></h4><div class="shelf">';
+    var weekMax = 1, days = [];
     for (var i = 6; i >= 0; i--) {
       var d = new Date(); d.setHours(0, 0, 0, 0); d.setDate(d.getDate() - i);
       var a = d.getTime(), b = a + 864e5, day = S.garden.filter(function (e) { return e.t >= a && e.t < b; });
-      var m = day.filter(function (e) { return e.ok; }).reduce(function (s, e) { return s + e.min; }, 0);
-      html += '<div class="garden__day' + (i === 0 ? ' is-today' : '') + '"><div class="garden__bed">' +
-        (day.length ? day.slice(-12).map(function (e) { return '<span class="' + (e.ok ? '' : 'is-wilted') + '">' + miniFlower(SP[e.sp] || SPECIES[0], 26) + '</span>'; }).join('') : '<em>·</em>') +
-        '</div><b>' + d.toLocaleDateString(undefined, { weekday: 'short' }) + '</b><small>' + (m ? m + ' min' : '—') + '</small></div>';
+      var m = day.filter(function (e) { return e.ok; }).reduce(function (s2, e) { return s2 + e.min; }, 0);
+      weekMax = Math.max(weekMax, m); days.push({ d: d, day: day, m: m, today: i === 0 });
     }
-    html += '</div>';
-    // by subject
+    days.forEach(function (x) {
+      var fl = x.day.slice(-7);
+      html += '<div class="pot' + (x.today ? ' is-today' : '') + '"><div class="pot__bunch">' +
+        (fl.length ? fl.map(function (e, k) {
+          var ang = (k - (fl.length - 1) / 2) * 13, len = 26 + (k % 3) * 9;
+          return '<span class="pot__stem' + (e.ok ? '' : ' is-wilted') + '" style="--a:' + ang.toFixed(0) + 'deg;--l:' + len + 'px"><i>' + miniFlower(SP[e.sp] || SPECIES[0], 24) + '</i></span>';
+        }).join('') : '<span class="pot__seed"></span>') +
+        '</div><svg class="pot__clay" viewBox="0 0 60 42" aria-hidden="true"><path d="M4 4h52l-3 7H7z" fill="#c8693f"/><path d="M8 11h44l-6 29H14z" fill="url(#potG)"/><path d="M4 4h52" stroke="#e8956b" stroke-width="1.4"/></svg>' +
+        '<b>' + x.d.toLocaleDateString('en', { weekday: 'short' }) + '</b><small>' + (x.m ? x.m + ' min' : '—') + '</small></div>';
+    });
+    html += '</div><svg width="0" height="0" style="position:absolute"><defs><linearGradient id="potG" x1="0" x2="1"><stop offset="0" stop-color="#a24f2c"/><stop offset=".45" stop-color="#cf7646"/><stop offset="1" stop-color="#8e4324"/></linearGradient></defs></svg>';
+
+    // time by subject: vines that grow longer with time
     var bySub = {};
     ok.forEach(function (e) { var k = e.subj || 'No subject'; bySub[k] = (bySub[k] || 0) + e.min; });
     var subs = Object.keys(bySub).sort(function (x, y) { return bySub[y] - bySub[x]; }), top = subs.length ? bySub[subs[0]] : 1;
     if (subs.length) {
-      html += '<h3 class="garden__h">Time by subject</h3><ul class="garden__bars">' + subs.slice(0, 8).map(function (k) {
-        return '<li><span>' + esc(k) + '</span><i style="--w:' + Math.max(4, Math.round(bySub[k] / top * 100)) + '%"></i><b>' + bySub[k] + ' min</b></li>';
+      html += '<h4 class="herb__h"><span>Time by subject</span></h4><ul class="vines">' + subs.slice(0, 6).map(function (k) {
+        var i2 = SUBJECTS.indexOf(k);
+        return '<li style="--c:' + (i2 >= 0 ? MARK[i2 % MARK.length] : '#8a7258') + '"><span class="vines__name">' + esc(k) + '</span><span class="vines__track"><i style="--w:' + Math.max(6, Math.round(bySub[k] / top * 100)) + '%"></i></span><b>' + (bySub[k] >= 120 ? (bySub[k] / 60).toFixed(1) + ' h' : bySub[k] + ' min') + '</b></li>';
       }).join('') + '</ul>';
     }
-    // by species
-    html += '<h3 class="garden__h">Your seeds</h3><div class="garden__species">' + SPECIES.map(function (sp) {
-      var n = ok.filter(function (e) { return e.sp === sp.id; }).length, own = S.owned.indexOf(sp.id) >= 0;
-      return '<div class="' + (own ? '' : 'is-locked') + '">' + miniFlower(sp, 40) + '<b>' + sp.name + '</b><small>' + (own ? n + ' bloomed' : 'Locked') + '</small></div>';
+
+    // specimens: pressed flowers with museum labels
+    html += '<h4 class="herb__h"><span>Specimens</span></h4><div class="specimens">' + SPECIES.map(function (sp, k) {
+      var n = counts[sp.id] || 0, own = S.owned.indexOf(sp.id) >= 0;
+      return '<div class="specimen' + (own ? '' : ' is-locked') + (n ? '' : ' is-empty') + '" style="--tilt:' + ([-1.5, 1, -.5, 1.5, -1, .5][k]) + 'deg"><span class="specimen__tape"></span>' + miniFlower(sp, 46) + '<b>' + sp.name + '</b><i>' + sp.latin + '</i><small>' + (own ? (n ? n + ' pressed' : 'Not yet grown') : 'Locked · ' + sp.price + ' dew') + '</small></div>';
     }).join('') + '</div>';
-    if (!S.garden.length) html += '<p class="garden__empty">Your garden is empty. Plant your first seed and stay with it.</p>';
-    return html;
+    if (!S.garden.length) html += '<p class="herb__empty">Your herbarium is waiting for its first flower. Plant a seed and stay with it.</p>';
+    return html + '</section></div>';
   }
 
   /* ---------------- seeds (shop) ---------------- */
   function seedsHTML() {
-    return SPECIES.map(function (sp) {
+    return SPECIES.map(function (sp, k) {
       var own = S.owned.indexOf(sp.id) >= 0, sel = S.cfg.species === sp.id, can = S.dew >= sp.price;
-      return '<button type="button" class="seed' + (sel ? ' is-sel' : '') + (own ? '' : ' is-locked') + '" data-seed="' + sp.id + '" aria-pressed="' + sel + '"' + (own || can ? '' : ' aria-disabled="true"') + '>' +
-        '<span class="seed__art">' + miniFlower(sp, 64) + (own ? '' : '<span class="seed__lock">' + ICON.lock + '</span>') + '</span>' +
-        '<b>' + sp.name + '</b><small>' + (own ? sp.note : '<span class="seed__price">' + ICON.drop + sp.price + '</span>' + (can ? ' · tap to unlock' : '')) + '</small></button>';
+      return '<button type="button" class="packet' + (sel ? ' is-sel' : '') + (own ? '' : ' is-locked') + (can && !own ? ' is-affordable' : '') + '" data-seed="' + sp.id + '" aria-pressed="' + sel + '"' + (own || can ? '' : ' aria-disabled="true"') + ' style="--tint:' + sp.fill + ';--tint2:' + sp.fill2 + ';--tilt:' + ([-2, 1.5, -1, 2, -1.5, 1][k]) + 'deg">' +
+        '<span class="packet__flap" aria-hidden="true"></span>' +
+        '<span class="packet__no">No. ' + String(k + 1).padStart(2, '0') + '</span>' +
+        '<span class="packet__art">' + miniFlower(sp, 78) + '</span>' +
+        '<b class="packet__name">' + sp.name + '</b><i class="packet__latin">' + sp.latin + '</i>' +
+        '<span class="packet__foot">' + (own ? (sel ? '<em>Planting</em>' : '<em>In your pouch</em>') : '<span class="packet__price">' + ICON.drop + sp.price + '</span>' + (can ? '<em>Unlock</em>' : '<em>' + (sp.price - S.dew) + ' more dew</em>')) + '</span>' +
+        (own ? '' : '<span class="packet__wax" aria-hidden="true">' + ICON.lock + '</span>') +
+      '</button>';
     }).join('');
   }
   function pickSeed(id) {
@@ -903,12 +973,21 @@
   function openSheet(name) {
     closeSheet(true);
     if (name === 'seed') $('[data-seeds]', sky).innerHTML = seedsHTML();
-    if (name === 'tag') $('[data-tags]', sky).innerHTML = SUBJECTS.map(function (s) { return '<button type="button" class="sky__subj" role="radio" data-subj="' + s + '" aria-checked="' + (S.cfg.subject === s) + '">' + s + '</button>'; }).join('');
+    if (name === 'tag') {
+      var mins = {}; S.garden.forEach(function (e) { if (e.ok && e.subj) mins[e.subj] = (mins[e.subj] || 0) + e.min; });
+      $('[data-tags]', sky).innerHTML = SUBJECTS.map(function (s, k) {
+        return '<button type="button" class="mark" role="radio" data-subj="' + s + '" aria-checked="' + (S.cfg.subject === s) + '" style="--c:' + MARK[k % MARK.length] + '"><span class="mark__ribbon" aria-hidden="true"></span><b>' + s + '</b><small>' + (mins[s] ? mins[s] + ' min grown' : 'Nothing yet') + '</small></button>';
+      }).join('');
+    }
     if (name === 'opts') paintOpts();
-    if (name === 'garden') { $('[data-garden]', sky).innerHTML = gardenHTML(); $('[data-g-sub]', sky).textContent = 'Every bloom from this week is on the big tree.'; }
+    if (name === 'garden') $('[data-garden]', sky).innerHTML = gardenHTML();
     var sh = $('[data-sheet="' + name + '"]', sky); if (!sh) return;
     openSheetName = name; sh.hidden = false; $('[data-scrim]', sky).hidden = false;
-    var g = G(); if (g && !calm.matches) g.fromTo(sh, { y: 30, opacity: 0 }, { y: 0, opacity: 1, duration: .35, ease: 'power3.out' });
+    var g = G();
+    if (g && !calm.matches) {
+      g.fromTo(sh, { y: 40, rotation: -1.5, opacity: 0, scale: .97 }, { y: 0, rotation: 0, opacity: 1, scale: 1, duration: .55, ease: 'back.out(1.4)' });
+      g.fromTo(sh.querySelectorAll('.packet,.mark,.pot,.specimen,.dial,.leafswitch,.herb__facts li'), { y: 16, opacity: 0 }, { y: 0, opacity: 1, duration: .45, stagger: .035, ease: 'power2.out', delay: .12 });
+    }
     setTimeout(function () { var f = sh.querySelector('button:not([aria-disabled=true]),input'); f && f.focus({ preventScroll: true }); }, 40);
   }
   function closeSheet(quiet) {
@@ -1110,6 +1189,7 @@
   $('[data-garden-open]', sky).addEventListener('click', function () { openSheet('garden'); });
   $('[data-garden-btn]', sky).addEventListener('click', function () { openSheet(S.run ? 'garden' : 'seed'); });
   $('[data-scrim]', sky).addEventListener('click', function () { closeSheet(); });
+  sky.addEventListener('click', function (e) { if (e.target.closest('[data-sheet-close]')) closeSheet(); });
   $('[data-seeds]', sky).addEventListener('click', function (e) { var b = e.target.closest('[data-seed]'); if (b) pickSeed(b.dataset.seed); });
   $('[data-tags]', sky).addEventListener('click', function (e) {
     var b = e.target.closest('[data-subj]'); if (!b) return;
