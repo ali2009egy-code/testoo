@@ -114,6 +114,7 @@
         '<path class="sky__trail" data-trail d="' + arcD + '"/>' +
         '<g class="sky__ticks" data-ticks></g>' +
         '<g class="sky__body" data-body>' +
+          '<circle class="sky__marker" r="9"/>' +
           '<circle class="sky__halo" r="58"/>' +
           '<g class="sky__sun"><g class="sky__rays">' + Array.from({ length: 12 }, function (_, i) { var a = i * Math.PI / 6; return '<line x1="' + (Math.cos(a) * 34).toFixed(1) + '" y1="' + (Math.sin(a) * 34).toFixed(1) + '" x2="' + (Math.cos(a) * 46).toFixed(1) + '" y2="' + (Math.sin(a) * 46).toFixed(1) + '"/>'; }).join('') + '</g><circle class="sky__core" r="26"/></g>' +
           '<path class="sky__moon" d="M8 -24a24 24 0 1 0 16 38a20 20 0 1 1 -16 -38z"/>' +
@@ -355,7 +356,9 @@
     sky.dataset.phase = phase;
     $('[data-time]', sky).textContent = t;
     $('[data-time]', sky).classList.toggle('is-paused', active && !r.running && left < total);
-    $('[data-kicker]', sky).textContent = active ? (LABEL[phase] + (phase === 'focus' ? ' · Round ' + r.round + ' of ' + S.cfg.n : '')) : 'Focus';
+    window.__skyState = active ? { mode: phase === 'focus' ? 'focus' : 'break', p: p } : null;
+    var skyName = active && window.__skyName ? window.__skyName(window.__skyState) : '';
+    $('[data-kicker]', sky).textContent = active ? (LABEL[phase] + (phase === 'focus' ? ' · Round ' + r.round + ' of ' + S.cfg.n : '') + (skyName ? ' · ' + skyName : '')) : 'Focus';
     var pt = path.getPointAtLength(p * LEN);
     body.setAttribute('transform', 'translate(' + pt.x.toFixed(1) + ' ' + pt.y.toFixed(1) + ')');
     path.style.strokeDashoffset = (LEN * (1 - p)).toFixed(1);
@@ -422,8 +425,12 @@
     btn.setAttribute('aria-pressed', String(S.cfg.sound !== 'off'));
   }
 
+  function syncPause() {
+    // the scene keeps living (and changing light) while a session runs; it rests behind the setup card
+    window.__scenePause && window.__scenePause(open && view !== 'run');
+  }
   function setView(v) {
-    view = v; sky.dataset.view = v;
+    view = v; sky.dataset.view = v; syncPause();
     $('[data-setup]', sky).hidden = v !== 'setup';
     $('[data-done]', sky).hidden = v !== 'done';
     if (v === 'setup') paintSetup();
@@ -450,7 +457,6 @@
     if (open) return;
     open = true; lastFocus = document.activeElement;
     sky.hidden = false; pill.hidden = true; document.documentElement.classList.add('sky-open');
-    window.__scenePause && window.__scenePause(true);
     setView(S.run ? 'run' : view === 'done' ? 'done' : 'setup');
     paintSound(); paint();
     if (S.run && S.run.running) wake(true);
@@ -459,7 +465,7 @@
   function hide() {
     if (!open) return;
     open = false; sky.hidden = true; $('[data-pop]', sky).hidden = true; document.documentElement.classList.remove('sky-open');
-    window.__scenePause && window.__scenePause(false);
+    syncPause();
     wake(false);
     if (view === 'done') setView('setup');
     paint();

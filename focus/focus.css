@@ -15,7 +15,9 @@
 html[data-night=on] .nav__focus{background:linear-gradient(180deg,#3a3320,#2a2418);color:#f6e3ad;border-color:#c9a04a}
 
 /* ---------- the sky overlay ---------- */
-html.sky-open .nav{visibility:hidden}
+html.sky-open .nav,html.sky-open .hint{visibility:hidden}
+html.sky-open,html.sky-open body{background:#10150b}
+.sky[data-view=run] .sky__top{background:linear-gradient(180deg,#000000a6,#0000)}
 .sky{--glow:#f0b452;--glow2:#ffdf9a;--tint:#14190d;position:fixed;inset:0;z-index:90;display:grid;grid-template-rows:auto 1fr auto;color:#fbf3df;font-family:var(--font-ui);overflow:hidden;isolation:isolate}
 .sky[hidden]{display:none}
 .sky[data-phase=break]{--glow:#ef8f74;--glow2:#ffc3a8;--tint:#1d1219}
@@ -30,6 +32,24 @@ html.sky-open .nav{visibility:hidden}
  background-image:radial-gradient(1.4px 1.4px at 12% 18%,#fff,transparent),radial-gradient(1px 1px at 27% 34%,#fff,transparent),radial-gradient(1.6px 1.6px at 44% 12%,#fff,transparent),radial-gradient(1px 1px at 61% 28%,#fff,transparent),radial-gradient(1.3px 1.3px at 78% 16%,#fff,transparent),radial-gradient(1px 1px at 88% 38%,#fff,transparent),radial-gradient(1.2px 1.2px at 6% 44%,#fff,transparent),radial-gradient(1px 1px at 35% 52%,#fff,transparent),radial-gradient(1.5px 1.5px at 70% 46%,#fff,transparent),radial-gradient(1px 1px at 93% 8%,#fff,transparent)}
 .sky[data-phase=long] .sky__stars{opacity:.9}
 .sky[data-phase=break] .sky__stars{opacity:.35}
+
+/* while a session runs the real sky shows: keep only a soft vignette for legibility */
+.sky[data-view=run] .sky__bg{background:radial-gradient(60% 48% at 50% 46%,#0000004d,transparent 75%),linear-gradient(180deg,#00000059,transparent 22%,transparent 70%,#00000073)}
+.sky[data-view=run] .sky__stars{display:none}
+.sky[data-view=run] .sky__halo,.sky[data-view=run] .sky__sun,.sky[data-view=run] .sky__moon{display:none}
+.sky__marker{display:none}
+.sky[data-view=run] .sky__marker{display:block;fill:#fff7e2;stroke:var(--glow);stroke-width:3}
+.sky[data-view=run] .sky__path{stroke-opacity:.35}
+.sky[data-view=run] .sky__time{text-shadow:0 0 30px #0009,0 0 60px color-mix(in srgb,var(--glow) 45%,transparent),0 2px 0 #0008}
+.sky[data-view=run] .sky__kicker,.sky[data-view=run] .sky__note{text-shadow:0 1px 8px #000c}
+
+/* the owl sleeps through the breaks */
+.owl-zzz{position:absolute;left:0;top:0;z-index:4;pointer-events:none;width:0;height:0;opacity:0;transition:opacity .8s}
+.owl-zzz.is-on{opacity:1}
+.owl-zzz i{position:absolute;left:0;bottom:0;font:italic 700 18px/1 var(--font-display);color:#e9eefc;text-shadow:0 0 8px #9fb2ff,0 1px 2px #0008;opacity:0;animation:owlZ 3.6s ease-in-out infinite}
+.owl-zzz i:nth-child(2){animation-delay:1.2s;font-size:22px}
+.owl-zzz i:nth-child(3){animation-delay:2.4s;font-size:27px}
+@keyframes owlZ{0%{opacity:0;transform:translate(0,0) rotate(-8deg)}20%{opacity:1}80%{opacity:.9}100%{opacity:0;transform:translate(26px,-48px) rotate(10deg)}}
 
 /* top bar */
 .sky__top{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:calc(14px + env(safe-area-inset-top,0px)) var(--gutter-r) 0 var(--gutter-l)}
@@ -207,6 +227,7 @@ html.sky-open .nav{visibility:hidden}
  .sky__brand span{display:none}
 }
 @media (prefers-reduced-motion:reduce){
+ .owl-zzz i{animation-duration:7s}
  .sky__rays,.sky__leaves .is-now,.sky__time.is-paused,.sky__fall i{animation:none}
  .sky__breath i{animation-duration:16s}
  .sky__body{transition:none}
