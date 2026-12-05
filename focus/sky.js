@@ -15,29 +15,34 @@
 
   var SRC_W = 1344, SRC_H = 756;
 
-  /* ---------------- looks (keyframes) ---------------- */
+  /* ---------------- looks (keyframes) ----------------
+     ws / wn: how much of the painted sunset / night look to apply.
+     Those two looks are local colour-transfer maps fitted offline from
+     hand-finished sunset and night paintings of this exact scene, so the
+     tree keeps its own detail while taking their light. */
   function hex(h) { var n = parseInt(h.slice(1), 16); return [(n >> 16 & 255) / 255, (n >> 8 & 255) / 255, (n & 255) / 255]; }
   function K(o) {
     return {
-      lift: o.lift, gain: o.gain, gamma: o.gamma, sat: o.sat, expo: o.expo, con: o.con,
-      top: hex(o.top), hor: hex(o.hor), sky: o.sky, sun: o.sun, rays: o.rays,
-      night: o.night || 0, stars: o.stars || 0, vig: o.vig, size: o.size || 38, name: o.name
+      ws: o.ws || 0, wn: o.wn || 0, expo: o.expo || 1, sat: o.sat || 1, con: o.con || 1,
+      top: hex(o.top || '#000000'), hor: hex(o.hor || '#000000'), sky: o.sky || 0,
+      sun: o.sun || [1, 1, 1], size: o.size || 30, rays: o.rays || 0, bloom: o.bloom == null ? .45 : o.bloom,
+      night: o.night || 0, stars: o.stars || 0, vig: o.vig || 0, name: o.name || ''
     };
   }
   var LOOK = {
-    neutral: K({ name: '', lift: [0, 0, 0], gain: [1, 1, 1], gamma: 1, sat: 1, expo: 1, con: 1, top: '#6aa3dc', hor: '#fde6bf', sky: 0, sun: [1, 1, 1], rays: 0, vig: 0 }),
-    dawn:    K({ name: 'Dawn',        lift: [.05, .02, .07], gain: [1.02, .80, .80], gamma: 1.06, sat: .82, expo: .84, con: 1.00, top: '#3a4677', hor: '#f7a27c', sky: .9,  sun: [1.0, .52, .36], rays: .55, night: .25, stars: .05, vig: .35, size: 44 }),
-    morning: K({ name: 'Morning',     lift: [.02, .015, 0], gain: [1.05, 1.00, .93], gamma: 1.00, sat: 1.05, expo: 1.0, con: 1.03, top: '#5f9bd8', hor: '#f6dcb6', sky: .6, sun: [.95, .78, .55], rays: .5, vig: .18, size: 30 }),
-    noon:    K({ name: 'Noon',        lift: [0, 0, .01],    gain: [1.02, 1.02, 1.00], gamma: .97, sat: 1.12, expo: 1.08, con: 1.08, top: '#4b92e0', hor: '#d3e8f8', sky: .4,  sun: [1.0, .97, .88], rays: .45, vig: .12, size: 32 }),
-    golden:  K({ name: 'Golden hour', lift: [.035, .015, 0], gain: [1.13, .95, .74], gamma: 1.00, sat: 1.14, expo: 1.00, con: 1.06, top: '#6b8dc8', hor: '#ffc96c', sky: .65, sun: [1.0, .70, .30], rays: .85, vig: .25, size: 40 }),
-    sunset:  K({ name: 'Sunset',      lift: [.06, .02, .05], gain: [1.10, .72, .62], gamma: 1.06, sat: 1.06, expo: .82, con: 1.05, top: '#3b3d77', hor: '#ff7a48', sky: .9,  sun: [1.0, .45, .22], rays: .9,  night: .15, vig: .38, size: 48 }),
-    dusk:    K({ name: 'Dusk',        lift: [.02, .03, .09], gain: [.55, .60, .86], gamma: 1.12, sat: .70, expo: .70, con: 1.00, top: '#131a3c', hor: '#6b5a90', sky: .92, sun: [.85, .42, .52], rays: .12, night: .65, stars: .45, vig: .5, size: 46 }),
-    night:   K({ name: 'Night',       lift: [0, .025, .08], gain: [.38, .47, .78], gamma: 1.14, sat: .55, expo: .68, con: 1.02, top: '#04071a', hor: '#1b2552', sky: .96, sun: [.62, .72, 1.0], rays: .16, night: 1, stars: 1, vig: .6, size: 22 }),
-    predawn: K({ name: 'Before dawn', lift: [.02, .02, .08], gain: [.45, .48, .78], gamma: 1.12, sat: .6,  expo: .66, con: 1.00, top: '#0d1433', hor: '#5a4a7e', sky: .95, sun: [.9, .5, .55], rays: .08, night: .8, stars: .6, vig: .5, size: 30 })
+    neutral: K({}),
+    dawn:    K({ name: 'Dawn',        ws: .3,  wn: .42, expo: 1.0,  sat: .96, sky: .55, top: '#4a5490', hor: '#f6a48c', sun: [1, .62, .46], size: 34, rays: .45, stars: .08, night: .3, vig: .28 }),
+    morning: K({ name: 'Morning',     ws: .16, expo: 1.02, sat: 1.04, con: 1.03, sun: [1, .9, .72], size: 30, rays: .35, vig: .14 }),
+    noon:    K({ name: 'Noon',        expo: 1.05, sat: 1.1, con: 1.06, sun: [1, .98, .9], size: 28, rays: .28, vig: .1 }),
+    golden:  K({ name: 'Golden hour', ws: .6,  expo: 1.03, sat: 1.08, con: 1.04, sun: [1, .76, .42], size: 32, rays: .45, bloom: .35, vig: .2 }),
+    sunset:  K({ name: 'Sunset',      ws: 1,   sun: [1, .7, .38], size: 33, rays: .32, bloom: .22, vig: .22 }),
+    dusk:    K({ name: 'Dusk',        ws: .5,  wn: .62, expo: .96, sat: .95, sun: [.95, .5, .42], size: 34, rays: .1, bloom: .2, night: .6, stars: .35, vig: .3 }),
+    night:   K({ name: 'Night',       wn: 1,   sun: [.9, .92, 1], size: 29, rays: .12, bloom: .08, night: 1, stars: .75, vig: .28 }),
+    predawn: K({ name: 'Before dawn', ws: .14, wn: .86, sky: .28, top: '#1a2352', hor: '#6c5084', sun: [.9, .6, .6], size: 30, rays: .08, night: .8, stars: .4, vig: .3 })
   };
-  // focus: one day; breaks: the night between days
   var FOCUS = [[0, 'dawn'], [.12, 'morning'], [.45, 'noon'], [.72, 'golden'], [.88, 'sunset'], [1, 'dusk']];
   var BREAK = [[0, 'dusk'], [.25, 'night'], [.72, 'night'], [.9, 'predawn'], [1, 'dawn']];
+  var SUNSET = [1255, 567], MOON = [1288, 467];
 
   function mixA(a, b, t) { return a.map(function (v, i) { return v + (b[i] - v) * t; }); }
   function mixLook(a, b, t) {
@@ -55,19 +60,23 @@
     }
     return LOOK[track[track.length - 1][1]];
   }
+  // returns [x, y, discAlpha]
   function lightPos(st) {
-    // the sun rises bottom-left, peaks above the canopy, sets bottom-right
     if (st.mode === 'focus') {
-      var a = st.p;
-      return [80 + a * 1184, 650 - Math.sin(a * Math.PI) * 590];
+      var p = st.p;
+      if (p <= .88) {
+        var t = p / .88;
+        return [140 + (SUNSET[0] - 140) * t, 600 + (SUNSET[1] - 600) * t - Math.sin(t * Math.PI) * 540, 1];
+      }
+      var k = (p - .88) / .12; // sinks behind the hill
+      return [SUNSET[0] + 20 * k, SUNSET[1] + 70 * k, 1 - k * .6];
     }
-    // the moon arcs across the night, the sun waits under the left horizon
     var q = st.p;
-    if (q < .82) { var m = q / .82; return [1180 - m * 980, 560 - Math.sin(m * Math.PI) * 400]; }
-    return [80, 700 - (q - .82) / .18 * 50];
+    if (q < .85) { var m = q / .85; return [MOON[0] - 40 + 70 * m, MOON[1] + 18 - Math.sin(m * Math.PI) * 30, q < .72 ? 1 : 1 - (q - .72) / .13]; }
+    var r = (q - .85) / .15;
+    return [140, 650 - 50 * r, r * .9];
   }
 
-  /* public: label for the current sky */
   window.__skyName = function (st) {
     if (!st) return '';
     var track = st.mode === 'focus' ? FOCUS : BREAK, best = track[0];
@@ -91,101 +100,133 @@
     'precision highp float;',
     'in vec2 vTextureCoord;', 'out vec4 finalColor;',
     'uniform sampler2D uTexture;', 'uniform sampler2D uSky;',
+    'uniform sampler2D uSA;', 'uniform sampler2D uSB;', 'uniform sampler2D uNA;', 'uniform sampler2D uNB;',
     'uniform highp vec4 uInputSize;', 'uniform highp vec4 uOutputFrame;',
-    'uniform vec3 uCam;', 'uniform vec2 uScreen;', 'uniform vec2 uLight;', 'uniform vec3 uLightCol;', 'uniform float uLightSize;',
-    'uniform vec3 uLift;', 'uniform vec3 uGain;', 'uniform float uGamma;', 'uniform float uSat;', 'uniform float uExpo;', 'uniform float uCon;',
+    'uniform vec3 uCam;', 'uniform vec2 uScreen;', 'uniform vec3 uLight;', 'uniform vec3 uLightCol;', 'uniform float uLightSize;', 'uniform float uBloom;',
+    'uniform float uWs;', 'uniform float uWn;', 'uniform float uExpo;', 'uniform float uSat;', 'uniform float uCon;',
     'uniform vec3 uTop;', 'uniform vec3 uHor;', 'uniform float uSkyAmt;', 'uniform float uRays;', 'uniform float uStars;', 'uniform float uVig;',
     'uniform float uTime;', 'uniform float uSteps;', 'uniform float uMix;',
     'const vec2 SRC = vec2(1344.0, 756.0);',
     'float hash(vec2 p){ p = fract(p*vec2(123.34, 456.21)); p += dot(p, p+45.32); return fract(p.x*p.y); }',
     'float skyAt(vec2 src){ vec2 uv = src / SRC; if(uv.x<0.0||uv.y<0.0||uv.x>1.0||uv.y>1.0) return 0.0; return texture(uSky, uv).r; }',
+    'vec3 look(sampler2D A, sampler2D B, vec2 uv, vec3 c){ return texture(A, uv).rgb * 3.0 * c + (texture(B, uv).rgb * 2.5 - 1.25); }',
     'void main(){',
     '  vec4 c = texture(uTexture, vTextureCoord);',
     '  if(c.a <= 0.0){ finalColor = c; return; }',
     '  vec3 base = c.rgb / c.a;',
-    '  vec3 col = base;',
     '  vec2 scr = vTextureCoord * uInputSize.xy + uOutputFrame.xy;',
     '  vec2 src = (scr - uCam.yz) / uCam.x;',
+    '  vec2 uv = clamp(src / SRC, vec2(0.001), vec2(0.999));',
     '  float sky = skyAt(src);',
-    // sky: new gradient, keep the painted clouds as luminance detail
-    '  float h = clamp((src.y - 300.0) / 340.0, 0.0, 1.0);',
-    '  vec3 grad = mix(uTop, uHor, pow(h, 0.85));',
-    '  float l = dot(base, vec3(0.299, 0.587, 0.114));',
-    '  vec3 skyCol = grad * (0.62 + 0.75 * l);',
-    '  float d = distance(src, uLight);',
-    '  float disc = smoothstep(uLightSize, uLightSize * 0.82, d);',
-    '  float halo = exp(-d / (uLightSize * 3.0)) * 0.5 + exp(-d / (uLightSize * 10.0)) * 0.22;',
-    '  skyCol += uLightCol * (disc * 1.3 + halo);',
-    '  skyCol = skyCol / (1.0 + 0.45 * max(skyCol - 0.78, 0.0));',
-    '  float st = step(0.9965, hash(floor(src * 0.55))) * (0.55 + 0.45 * sin(uTime * 2.3 + hash(floor(src * 0.55)) * 40.0));',
-    '  skyCol += vec3(st) * uStars * (1.0 - h * 0.7);',
-    '  col = mix(col, skyCol, sky * uSkyAmt);',
-    // photographic grade
+    // painted looks
+    '  vec3 col = base;',
+    '  if(uWs > 0.001) col = mix(col, look(uSA, uSB, uv, base), uWs);',
+    '  if(uWn > 0.001) col = mix(col, look(uNA, uNB, uv, base), uWn);',
+    // extra sky colour for dawn / before dawn
+    '  if(uSkyAmt > 0.001){',
+    '    float h = clamp((src.y - 300.0) / 340.0, 0.0, 1.0);',
+    '    float l = dot(col, vec3(0.299, 0.587, 0.114));',
+    '    vec3 g = mix(uTop, uHor, pow(h, 0.8)) * (0.7 + 0.6 * l);',
+    '    col = mix(col, g, sky * uSkyAmt);',
+    '  }',
+    // sun or moon: crisp disc and soft bloom, only where the sky shows
+    '  float d = distance(src, uLight.xy);',
+    '  float disc = smoothstep(uLightSize + 1.5, uLightSize - 1.0, d);',
+    '  float bloom = (exp(-d / (uLightSize * 1.3)) * 0.8 + exp(-d / (uLightSize * 5.0)) * 0.25) * uBloom;',
+    '  vec3 lightC = uLightCol * (disc * 1.15 + bloom) * uLight.z;',
+    '  float crater = 0.88 + 0.12 * hash(floor((src - uLight.xy) * 0.35));',
+    '  col = mix(col, max(col, uLightCol * 1.05 * mix(1.0, crater, step(uLightCol.r, 0.95))), disc * sky * uLight.z);',
+    '  col += lightC * sky * (1.0 - disc) * 0.9;',
+    // stars
+    '  vec2 cell = floor(src * 0.5);',
+    '  float st = step(0.9955, hash(cell));',
+    '  float tw = 0.6 + 0.4 * sin(uTime * (1.5 + hash(cell + 3.1) * 3.0) + hash(cell) * 40.0);',
+    '  col += vec3(0.9, 0.93, 1.0) * st * tw * uStars * sky * smoothstep(640.0, 380.0, src.y);',
+    // grade
     '  col *= uExpo;',
-    '  col = col * uGain + uLift * (1.0 - col);',
-    '  col = pow(max(col, 0.0), vec3(uGamma));',
     '  float L = dot(col, vec3(0.2126, 0.7152, 0.0722));',
     '  col = mix(vec3(L), col, uSat);',
     '  col = (col - 0.5) * uCon + 0.5;',
-    // god rays: march from this pixel toward the light, collecting lit sky through the leaves
-    '  if(uRays > 0.001){',
-    '    vec2 dir = uLight - src;',
+    // volumetric light: march toward the light through the canopy gaps
+    '  if(uRays > 0.001 && uLight.z > 0.01){',
+    '    vec2 dir = uLight.xy - src;',
     '    float n = uSteps;',
-    '    vec2 stepv = dir / n * 0.92;',
-    '    vec2 p = src + stepv * hash(scr + fract(uTime));',
+    '    vec2 stepv = dir / n * 0.94;',
+    '    vec2 p = src + stepv * hash(scr + fract(uTime * 0.37));',
     '    float acc = 0.0; float w = 1.0; float wsum = 0.0;',
     '    for(int i = 0; i < 48; i++){',
     '      if(float(i) >= n) break;',
     '      p += stepv;',
-    '      float s = skyAt(p);',
-    '      float near = exp(-distance(p, uLight) / (uLightSize * 7.0));',
-    '      acc += s * (0.35 + near) * w; wsum += w; w *= 0.97;',
+    '      float s = skyAt(p) * exp(-distance(p, uLight.xy) / (uLightSize * 9.0));',
+    '      acc += s * w; wsum += w; w *= 0.965;',
     '    }',
     '    acc /= max(wsum, 1.0);',
-    '    float fall = exp(-length(dir) / 900.0);',
-    '    col += uLightCol * acc * uRays * (0.55 + 0.9 * fall) * (1.0 - sky * 0.5);',
+    '    col += uLightCol * acc * uRays * uLight.z * 1.2 * (1.0 - sky * 0.7);',
     '  }',
-    // vignette
+    // lens vignette
     '  vec2 q = scr / uScreen - 0.5;',
-    '  col *= 1.0 - uVig * smoothstep(0.25, 0.85, dot(q, q) * 2.0);',
+    '  col *= 1.0 - uVig * smoothstep(0.18, 0.75, dot(q, q) * 2.2);',
     '  col = mix(base, clamp(col, 0.0, 1.0), uMix);',
     '  finalColor = vec4(col * c.a, c.a);',
     '}'].join('\n');
 
   /* ---------------- runtime ---------------- */
-  var mask = new Image(), maskReady = false;
-  mask.onload = function () { maskReady = true; };
-  mask.src = 'assets/runtime/sky_mask.png';
+  var IMGS = { sky: 'assets/runtime/sky_mask.png', sa: 'assets/runtime/look_sunset_a.png', sb: 'assets/runtime/look_sunset_b.png', na: 'assets/runtime/look_night_a.png', nb: 'assets/runtime/look_night_b.png' };
+  var img = {}, pending = 0, maskReady = false;
+  Object.keys(IMGS).forEach(function (k) { pending++; var im = new Image(); im.onload = function () { if (--pending === 0) maskReady = true; }; im.src = IMGS[k]; img[k] = im; });
 
-  var cur = null, amount = 0, lastT = performance.now(), litByUs = false, filter = null, U = null, coarse = matchMedia('(pointer: coarse)').matches;
+  var cur = null, U2 = null, filter2 = null, amount = 0, lastT = performance.now(), litByUs = false, filter = null, U = null, coarse = matchMedia('(pointer: coarse)').matches;
 
   function build(R) {
     var PX = window.__PX;
-    var cv = document.createElement('canvas'); cv.width = mask.naturalWidth; cv.height = mask.naturalHeight;
-    cv.getContext('2d').drawImage(mask, 0, 0);
-    var tex = PX.Texture.from(cv);
-    U = new PX.UniformGroup({
+    function tex(im) { var cv = document.createElement('canvas'); cv.width = im.naturalWidth; cv.height = im.naturalHeight; cv.getContext('2d').drawImage(im, 0, 0); return PX.Texture.from(cv).source; }
+    function group() { return new PX.UniformGroup({
       uCam: { value: new Float32Array(3), type: 'vec3<f32>' },
       uScreen: { value: new Float32Array(2), type: 'vec2<f32>' },
-      uLight: { value: new Float32Array(2), type: 'vec2<f32>' },
+      uLight: { value: new Float32Array(3), type: 'vec3<f32>' },
       uLightCol: { value: new Float32Array(3), type: 'vec3<f32>' },
-      uLightSize: { value: 38, type: 'f32' },
-      uLift: { value: new Float32Array(3), type: 'vec3<f32>' },
-      uGain: { value: new Float32Array([1, 1, 1]), type: 'vec3<f32>' },
-      uGamma: { value: 1, type: 'f32' }, uSat: { value: 1, type: 'f32' }, uExpo: { value: 1, type: 'f32' }, uCon: { value: 1, type: 'f32' },
+      uLightSize: { value: 30, type: 'f32' }, uBloom: { value: .4, type: 'f32' },
+      uWs: { value: 0, type: 'f32' }, uWn: { value: 0, type: 'f32' },
+      uExpo: { value: 1, type: 'f32' }, uSat: { value: 1, type: 'f32' }, uCon: { value: 1, type: 'f32' },
       uTop: { value: new Float32Array(3), type: 'vec3<f32>' }, uHor: { value: new Float32Array(3), type: 'vec3<f32>' },
       uSkyAmt: { value: 0, type: 'f32' }, uRays: { value: 0, type: 'f32' }, uStars: { value: 0, type: 'f32' }, uVig: { value: 0, type: 'f32' },
-      uTime: { value: 0, type: 'f32' }, uSteps: { value: coarse ? 24 : 40, type: 'f32' }, uMix: { value: 0, type: 'f32' }
-    });
+      uTime: { value: 0, type: 'f32' }, uSteps: { value: coarse ? 22 : 36, type: 'f32' }, uMix: { value: 0, type: 'f32' }
+    }); }
+    U = group(); U2 = group(); U2.uniforms.uSteps = 0;
     var res = (R.app && R.app.renderer && R.app.renderer.resolution) || 1;
-    filter = new PX.Filter({
-      glProgram: PX.GlProgram.from({ vertex: VERT, fragment: FRAG, name: 'testoo-living-sky' }),
-      resources: { skyUniforms: U, uSky: tex.source },
-      resolution: coarse ? Math.min(res, 1.5) : res
-    });
+    var prog = PX.GlProgram.from({ vertex: VERT, fragment: FRAG, name: 'testoo-living-sky' });
+    var T = { uSky: tex(img.sky), uSA: tex(img.sa), uSB: tex(img.sb), uNA: tex(img.na), uNB: tex(img.nb) };
+    var opts = function (g) { return { glProgram: prog, resources: Object.assign({ skyUniforms: g }, T), resolution: coarse ? Math.min(res, 1.5) : res }; };
+    filter = new PX.Filter(opts(U));
+    filter2 = new PX.Filter(opts(U2));
   }
 
   function set3(a, v) { a[0] = v[0]; a[1] = v[1]; a[2] = v[2]; }
+
+  // put the painted layers in their own container so the bookshelves are not run through the painting's maps
+  var frameCM = null;
+  function split(R) {
+    if (R.__paint) return;
+    var root = R.sceneRoot, Ctor = root.constructor;
+    var paint = new Ctor({ label: 'living-sky-paint' });
+    var layers = [R.base, R.leaves, R.vinesLayer, R.monkeysLayer, R.stormLayer].filter(Boolean);
+    var at = root.getChildIndex(layers[0]);
+    root.addChildAt(paint, at);
+    layers.forEach(function (l) { paint.addChild(l); });
+    R.__paint = paint;
+    R.__frame = [R.extension, R.shelves && R.shelves.root].filter(Boolean);
+    frameCM = new window.__PX.ColorMatrix();
+  }
+  var SUN_MUL = [1.04, .8, .62], NIGHT_MUL = [.4, .5, .78];
+  function frameGrade(look, mix) {
+    var m = [1, 1, 1];
+    for (var i = 0; i < 3; i++) {
+      var v = 1 + (SUN_MUL[i] - 1) * look.ws;
+      v = v + (NIGHT_MUL[i] - v) * look.wn;
+      m[i] = 1 + (v * look.expo - 1) * mix * .35; // the shelves are the room you sit in: they only catch a little of the outside light
+    }
+    frameCM.matrix = [m[0], 0, 0, 0, 0, 0, m[1], 0, 0, 0, 0, 0, m[2], 0, 0, 0, 0, 0, 1, 0];
+  }
 
   /* called by the scene renderer on every frame (replaces its night filter while active) */
   window.__skyGrade = function (R, sceneNight) {
@@ -197,26 +238,30 @@
 
     var app = window.__testoo;
     if (amount <= 0 || !maskReady || !window.__PX) {
-      if (R.__skyOn) { R.__skyOn = false; R.nightOn = undefined; restoreNight(app); }
+      if (R.__skyOn) { R.__skyOn = false; R.nightOn = undefined; R.__paint.filters = null; if (R.extension) R.extension.filters = null; if (R.shelves) R.shelves.root.filters = null; restoreNight(app); }
       window.__owlSleep = 0;
       return false;
     }
     if (!filter) { try { build(R); } catch (e) { console.warn('Living sky unavailable', e); window.__skyGrade = null; return false; } }
-    if (!R.__skyOn) { R.sceneRoot.filters = [filter]; R.__skyOn = true; }
+    if (!R.__skyOn) { split(R); R.sceneRoot.filters = null; R.__paint.filters = [filter]; if (R.extension) R.extension.filters = [filter2]; if (R.shelves) R.shelves.root.filters = [frameCM]; R.__skyOn = true; }
 
     if (st) cur = { mode: st.mode, p: Math.max(0, Math.min(1, st.p)) };
     var look = cur ? sample(cur.mode === 'focus' ? FOCUS : BREAK, cur.p) : LOOK.neutral;
-    var lp = cur ? lightPos(cur) : [672, 120];
+    var lp = cur ? lightPos(cur) : [672, 120, 0];
     var u = U.uniforms, root = R.sceneRoot, scr = R.app.screen;
     u.uCam[0] = root.scale.x; u.uCam[1] = root.position.x; u.uCam[2] = root.position.y;
     u.uScreen[0] = scr.width; u.uScreen[1] = scr.height;
-    u.uLight[0] = lp[0]; u.uLight[1] = lp[1];
-    set3(u.uLightCol, look.sun); u.uLightSize = look.size;
-    set3(u.uLift, look.lift); set3(u.uGain, look.gain);
-    u.uGamma = look.gamma; u.uSat = look.sat; u.uExpo = look.expo; u.uCon = look.con;
+    u.uLight[0] = lp[0]; u.uLight[1] = lp[1]; u.uLight[2] = lp.length > 2 ? lp[2] : 0;
+    set3(u.uLightCol, look.sun); u.uLightSize = look.size; u.uBloom = look.bloom;
+    u.uWs = look.ws; u.uWn = look.wn; u.uExpo = look.expo; u.uSat = look.sat; u.uCon = look.con;
     set3(u.uTop, look.top); set3(u.uHor, look.hor);
     u.uSkyAmt = look.sky; u.uRays = look.rays; u.uStars = look.stars; u.uVig = look.vig;
     u.uTime = now / 1000; u.uMix = amount;
+    frameGrade(look, amount);
+    var u2 = U2.uniforms;
+    for (var key in u) if (key !== 'uSteps') { if (u[key] && u[key].length) u2[key].set(u[key]); else u2[key] = u[key]; }
+    u2.uRays = 0;
+    U2.update();
     U.update();
 
     // night life: fireflies, lantern, owl
