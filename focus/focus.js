@@ -21,7 +21,7 @@
   ];
   var SP = {}; SPECIES.forEach(function (s) { SP[s.id] = s; });
   var SUBJECTS = ['Mathematics', 'Physics', 'Chemistry', 'Biology', 'Languages', 'History', 'Geography', 'Arts'];
-  var SOUNDS = [['off', 'Silence'], ['rain', 'Rain'], ['wind', 'Wind'], ['hearth', 'Hearth'], ['deep', 'Deep hum']];
+  var SOUNDS = [['off', 'Silence'], ['rain', 'Rain'], ['forest', 'Forest'], ['stream', 'Stream'], ['wind', 'Wind'], ['hearth', 'Hearth'], ['brown', 'Brown noise']];
   var LINES = ['Put the phone down. Your {f} is growing.', 'Stay here and it will bloom.', 'One problem at a time.', 'Roots grow in silence.', 'Close the other tabs. The tree is watching.', 'Breathe. Read the question twice.'];
   var NOTES = {
     break: ['Stand up and stretch your back.', 'Drink some water.', 'Look at something far away for 20 seconds.', 'Roll your shoulders, unclench your jaw.'],
@@ -34,6 +34,7 @@
   function load() { try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) { return {}; } }
   function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} }
   var S = load();
+  if (S.cfg && S.cfg.sound === 'deep') S.cfg.sound = 'brown';
   S.cfg = Object.assign({ min: 25, b: 5, l: 15, n: 1, subject: null, sound: 'off', vol: 0.5, auto: true, chime: true, notify: false, strict: true, species: 'jasmine' }, S.cfg || {});
   if (S.cfg.f && !S.cfg.min) S.cfg.min = S.cfg.f;
   S.log = S.log || {};
@@ -114,22 +115,30 @@
     var uid = 'pl' + (++uidN);
     return '<svg class="plant" viewBox="0 0 200 230" aria-hidden="true"><defs>' + gradDef(sp, uid) +
       '<linearGradient id="' + uid + 's" x1="0" x2="1"><stop offset="0" stop-color="#4f7a22"/><stop offset=".5" stop-color="#7fae3c"/><stop offset="1" stop-color="#4f7a22"/></linearGradient>' +
-      '<linearGradient id="' + uid + 'l" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#9cc65a"/><stop offset="1" stop-color="#4d7a1f"/></linearGradient></defs>' +
+      '<linearGradient id="' + uid + 'l" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#9cc65a"/><stop offset="1" stop-color="#4d7a1f"/></linearGradient>' +
+      '<radialGradient id="' + uid + 'a"><stop offset="0" stop-color="#fff7d6" stop-opacity=".95"/><stop offset=".45" stop-color="' + sp.fill + '" stop-opacity=".35"/><stop offset="1" stop-color="' + sp.fill + '" stop-opacity="0"/></radialGradient></defs>' +
       '<g class="p-all">' +
         '<ellipse class="p-seed" cx="100" cy="196" rx="7" ry="5" fill="#8a5a2b" stroke="#5e3b1c" stroke-width="1.2"/>' +
         '<path class="p-stem" d="M100 200 C 97 172, 104 146, 100 118 S 98 96, 100 86" fill="none" stroke="url(#' + uid + 's)" stroke-width="5.5" stroke-linecap="round"/>' +
-        '<g class="p-leafL" transform="translate(99 168)"><path d="M0 0 C -10 -16 -36 -16 -46 -4 C -34 8 -12 8 0 0Z" fill="url(#' + uid + 'l)" stroke="#3f6619" stroke-width="1"/><path d="M0 0 C -14 -4 -26 -5 -40 -4" fill="none" stroke="#3f6619" stroke-width=".9" opacity=".7"/></g>' +
-        '<g class="p-leafR" transform="translate(101 138)"><path d="M0 0 C 10 -16 36 -16 46 -4 C 34 8 12 8 0 0Z" fill="url(#' + uid + 'l)" stroke="#3f6619" stroke-width="1"/><path d="M0 0 C 14 -4 26 -5 40 -4" fill="none" stroke="#3f6619" stroke-width=".9" opacity=".7"/></g>' +
+        '<g class="p-leafL" transform="translate(99 168)"><g class="p-leaf-pop"><g class="p-leaf-in p-leaf-in--l"><path d="M0 0 C -10 -16 -36 -16 -46 -4 C -34 8 -12 8 0 0Z" fill="url(#' + uid + 'l)" stroke="#3f6619" stroke-width="1"/><path d="M0 0 C -14 -4 -26 -5 -40 -4" fill="none" stroke="#3f6619" stroke-width=".9" opacity=".7"/></g></g></g>' +
+        '<g class="p-leafR" transform="translate(101 138)"><g class="p-leaf-pop"><g class="p-leaf-in p-leaf-in--r"><path d="M0 0 C 10 -16 36 -16 46 -4 C 34 8 12 8 0 0Z" fill="url(#' + uid + 'l)" stroke="#3f6619" stroke-width="1"/><path d="M0 0 C 14 -4 26 -5 40 -4" fill="none" stroke="#3f6619" stroke-width=".9" opacity=".7"/></g></g></g>' +
         '<g class="p-head" transform="translate(100 86)">' +
+          '<g class="p-aura" opacity="0"><circle class="p-glow" r="40" fill="url(#' + uid + 'a)"/><g class="p-rays"><g class="p-rays-spin">' + rays() + '</g></g></g>' +
           '<g class="p-sepal"><path d="M-9 4 C -10 -6 -4 -12 0 -16 C 4 -12 10 -6 9 4 C 4 8 -4 8 -9 4Z" fill="#5f8a2c" stroke="#3f6619" stroke-width="1"/></g>' +
-          '<g class="p-bloom">' + flowerHead(sp, uid) + '</g>' +
+          '<g class="p-bloom"><g class="p-breathe">' + flowerHead(sp, uid) + '</g></g>' +
         '</g>' +
       '</g></svg>';
+  }
+  function rays() {
+    var o = '';
+    for (var i = 0; i < 12; i++) { var a = i * Math.PI / 6; o += '<path d="M' + (Math.cos(a) * 30).toFixed(1) + ' ' + (Math.sin(a) * 30).toFixed(1) + 'L' + (Math.cos(a - .06) * 70).toFixed(1) + ' ' + (Math.sin(a - .06) * 70).toFixed(1) + 'L' + (Math.cos(a + .06) * 70).toFixed(1) + ' ' + (Math.sin(a + .06) * 70).toFixed(1) + 'Z" fill="#fff3c9" opacity=".55"/>'; }
+    return o;
   }
   function smooth(t) { t = clamp(t, 0, 1); return t * t * (3 - 2 * t); }
   // g: growth 0..1. Stage changes are smooth so it feels alive, not stepped.
   function setGrowth(root, g) {
     var svg = $('.plant', root); if (!svg) return;
+    stageBeats(svg, g);
     var stem = $('.p-stem', svg);
     if (!stem._len) { stem._len = stem.getTotalLength(); stem.style.strokeDasharray = stem._len; }
     var seed = smooth(g / .05), sg = smooth((g - .04) / .4), l1 = smooth((g - .22) / .22), l2 = smooth((g - .34) / .22), hg = smooth((g - .5) / .26), og = smooth((g - .76) / .24);
@@ -154,6 +163,56 @@
     });
     var ctr = $('.p-center', bloom); if (ctr) ctr.style.opacity = og.toFixed(2);
     $('.p-sepal', svg).style.opacity = (1 - og * .55).toFixed(2);
+  }
+
+  // Stage beats: when the plant crosses a stage it gets a short, springy moment
+  // (the slow growth itself is continuous; these make each step feel alive).
+  var STAGES = [[.05, 'sprout'], [.24, 'leafL'], [.36, 'leafR'], [.52, 'bud'], [.8, 'open']];
+  function stageBeats(svg, g) {
+    var last = svg._g == null ? g : svg._g; svg._g = g;
+    var gs = G(); if (!gs || calm.matches || g <= last || g - last > .2) return; // no beats for jumps (reload, preview)
+    STAGES.forEach(function (st) { if (last < st[0] && g >= st[0]) beat(svg, st[1], gs); });
+  }
+  function beat(svg, name, gs) {
+    if (name === 'sprout') {
+      gs.fromTo($('.p-seed', svg), { rotation: -14, transformOrigin: '50% 100%' }, { rotation: 0, duration: .9, ease: 'elastic.out(1.2,.3)' });
+      soilPuff();
+    } else if (name === 'leafL' || name === 'leafR') {
+      gs.fromTo($('.' + (name === 'leafL' ? 'p-leafL' : 'p-leafR') + ' .p-leaf-pop', svg), { scale: .35 }, { scale: 1, duration: 1.4, ease: 'elastic.out(1,.35)', transformOrigin: '0 0' });
+    } else if (name === 'bud') {
+      gs.fromTo($('.p-bloom', svg), { scale: .2 }, { scale: 1, duration: 1.2, ease: 'back.out(2.4)', transformOrigin: '0 0' });
+    } else if (name === 'open') {
+      gs.fromTo($('.p-aura', svg), { opacity: 0 }, { opacity: .55, duration: 2.4, ease: 'sine.out' });
+      gs.fromTo($('.p-breathe', svg), { rotation: -18 }, { rotation: 0, duration: 2.2, ease: 'elastic.out(1,.4)', transformOrigin: '0 0' });
+    }
+  }
+  function soilPuff() {
+    var box = plantBox.getBoundingClientRect(); if (!box.width) return;
+    for (var i = 0; i < 9; i++) {
+      var d = el('i', 'bloom__dust');
+      d.style.left = (box.left + box.width / 2 + (Math.random() - .5) * 26) + 'px';
+      d.style.top = (box.top + box.height * .86) + 'px';
+      d.style.setProperty('--x', ((Math.random() - .5) * 70).toFixed(0) + 'px');
+      d.style.setProperty('--y', (-20 - Math.random() * 30).toFixed(0) + 'px');
+      document.body.appendChild(d); setTimeout(function (n) { n.remove(); }.bind(null, d), 1100);
+    }
+  }
+  // pollen drifting up from an open flower
+  var pollenT = null;
+  function pollen(on) {
+    clearInterval(pollenT); pollenT = null;
+    if (!on || calm.matches) return;
+    pollenT = setInterval(function () {
+      if (!open || document.hidden) return;
+      var h = $('.p-head', plantBox); if (!h) return;
+      var r = h.getBoundingClientRect(); if (!r.width) return;
+      var n = el('i', 'bloom__pollen');
+      n.style.left = (r.left + r.width / 2 + (Math.random() - .5) * r.width * .6) + 'px';
+      n.style.top = (r.top + r.height / 2 + (Math.random() - .5) * r.height * .4) + 'px';
+      n.style.setProperty('--x', ((Math.random() - .5) * 60).toFixed(0) + 'px');
+      n.style.setProperty('--d', (2.6 + Math.random() * 2).toFixed(2) + 's');
+      document.body.appendChild(n); setTimeout(function () { n.remove(); }, 5000);
+    }, 420);
   }
 
   /* ---------------- markup ---------------- */
@@ -270,85 +329,167 @@
   pill.innerHTML = '<span class="sky__pill-ring"><svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="16" fill="#ffffff80" stroke="#8a5a2b33" stroke-width="3"/><circle data-pill-ring cx="20" cy="20" r="16" fill="none" stroke="#6f8f2a" stroke-width="3" stroke-linecap="round" transform="rotate(-90 20 20)" stroke-dasharray="100.5" stroke-dashoffset="100.5"/><g transform="translate(11 11) scale(.75)" style="color:#5f8a2c">' + ICON.sprout.replace('<svg viewBox="0 0 24 24"', '<svg width="24" height="24" viewBox="0 0 24 24"') + '</g></svg></span><span style="display:grid;text-align:left"><span data-pill-label>Growing</span><b data-pill-time>25:00</b></span>';
   document.body.appendChild(pill);
 
-  /* ---------------- audio ---------------- */
-  var AC = null, master = null, bed = null;
+  /* ---------------- audio: generated soundscapes ----------------
+     Everything is synthesised with Web Audio (no files), layered and
+     placed in stereo with a small room reverb so it sounds natural:
+     rain, forest (birds by day, crickets at night), stream, wind, hearth,
+     brown noise. */
+  var AC = null, master = null, comp = null, verb = null, bed = null;
   function ctx() {
     if (!AC) {
       var C = window.AudioContext || window.webkitAudioContext;
       if (!C) return null;
       AC = new C();
-      master = AC.createGain(); master.gain.value = 0; master.connect(AC.destination);
+      comp = AC.createDynamicsCompressor(); comp.threshold.value = -14; comp.ratio.value = 3; comp.connect(AC.destination);
+      master = AC.createGain(); master.gain.value = 0; master.connect(comp);
+      // a short, soft room: generated impulse response
+      verb = AC.createConvolver();
+      var len = AC.sampleRate * 2.4, ir = AC.createBuffer(2, len, AC.sampleRate);
+      for (var c = 0; c < 2; c++) { var d = ir.getChannelData(c); for (var i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 3.2) * (i < 400 ? i / 400 : 1); }
+      verb.buffer = ir;
+      var vg = AC.createGain(); vg.gain.value = .32; verb.connect(vg); vg.connect(master);
     }
     if (AC.state === 'suspended') AC.resume();
     return AC;
   }
-  function noiseBuf(kind) {
-    var len = AC.sampleRate * 3, buf = AC.createBuffer(1, len, AC.sampleRate), d = buf.getChannelData(0), last = 0;
-    for (var i = 0; i < len; i++) {
-      var w = Math.random() * 2 - 1;
-      if (kind === 'brown') { last = (last + 0.02 * w) / 1.02; d[i] = last * 3.5; } else d[i] = w;
+  var bufs = {};
+  function noise(kind) {
+    if (bufs[kind]) return bufs[kind];
+    var len = AC.sampleRate * 4, buf = AC.createBuffer(2, len, AC.sampleRate);
+    for (var ch = 0; ch < 2; ch++) {
+      var d = buf.getChannelData(ch), b0 = 0, b1 = 0, b2 = 0, b3 = 0, b4 = 0, b5 = 0, b6 = 0, last = 0;
+      for (var i = 0; i < len; i++) {
+        var w = Math.random() * 2 - 1;
+        if (kind === 'brown') { last = (last + .02 * w) / 1.02; d[i] = last * 3.5; }
+        else if (kind === 'pink') { b0 = .99886 * b0 + w * .0555179; b1 = .99332 * b1 + w * .0750759; b2 = .969 * b2 + w * .153852; b3 = .8665 * b3 + w * .3104856; b4 = .55 * b4 + w * .5329522; b5 = -.7616 * b5 - w * .016898; d[i] = (b0 + b1 + b2 + b3 + b4 + b5 + b6 + w * .5362) * .11; b6 = w * .115926; }
+        else d[i] = w;
+      }
+      // crossfade the loop seam
+      for (var k = 0; k < 2000; k++) { var a = k / 2000; d[len - 2000 + k] = d[len - 2000 + k] * (1 - a) + d[k] * a; }
     }
-    return buf;
+    return (bufs[kind] = buf);
   }
-  function src(kind) { var s = AC.createBufferSource(); s.buffer = noiseBuf(kind); s.loop = true; s.start(); return s; }
+  function loopSrc(kind, out, nodes) { var s = AC.createBufferSource(); s.buffer = noise(kind); s.loop = true; s.loopStart = 0; s.start(0, Math.random() * 3); s.connect(out); nodes.push(s); return s; }
+  function filt(type, f, q, nodes) { var x = AC.createBiquadFilter(); x.type = type; x.frequency.value = f; if (q != null) x.Q.value = q; nodes.push(x); return x; }
+  function gain(v, nodes) { var g = AC.createGain(); g.gain.value = v; nodes.push(g); return g; }
+  function chain(a) { for (var i = 0; i < a.length - 1; i++) a[i].connect(a[i + 1]); return a[a.length - 1]; }
+  // slow, smooth random movement of an AudioParam (a "living" LFO)
+  function wander(param, lo, hi, every, nodes) {
+    var t = setInterval(function () { param.setTargetAtTime(lo + Math.random() * (hi - lo), AC.currentTime, every / 2.5); }, every * 1000);
+    nodes.push({ stop: function () { clearInterval(t); } });
+  }
+  function every(ms, fn, nodes) { var t = setInterval(fn, ms); nodes.push({ stop: function () { clearInterval(t); } }); }
+  function panTo(node, out, p) { var pn = AC.createStereoPanner ? AC.createStereoPanner() : null; if (!pn) { node.connect(out); return; } pn.pan.value = p; node.connect(pn); pn.connect(out); }
+  // one short filtered noise grain (a raindrop, a crackle, a leaf)
+  function grain(out, f, q, vol, dur, pan, type) {
+    var t = AC.currentTime, s = AC.createBufferSource(), bp = AC.createBiquadFilter(), g = AC.createGain();
+    s.buffer = noise('white'); bp.type = type || 'bandpass'; bp.frequency.value = f; bp.Q.value = q;
+    g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(.0001, t + dur);
+    s.connect(bp); bp.connect(g); panTo(g, out, pan);
+    s.start(t, Math.random() * 3, dur + .03);
+  }
+  // a pitched blip (water bubble, drip, bird syllable)
+  function blip(out, f0, f1, vol, dur, pan, wave) {
+    var t = AC.currentTime, o = AC.createOscillator(), g = AC.createGain();
+    o.type = wave || 'sine'; o.frequency.setValueAtTime(f0, t); o.frequency.exponentialRampToValueAtTime(f1, t + dur);
+    g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + Math.min(.012, dur / 4)); g.gain.exponentialRampToValueAtTime(.0001, t + dur);
+    o.connect(g); panTo(g, out, pan); o.start(t); o.stop(t + dur + .02);
+  }
+  function isNight() { return !!(S.run && S.run.phase !== 'focus'); }
+
+  function buildBed(kind, out, wet) {
+    var n = [];
+    function layer(src, filters, vol, dest) {
+      var g = gain(vol, n), head = filters.length ? filters[0] : g;
+      if (filters.length) { chain(filters.concat([g])); }
+      loopSrc(src, head, n); g.connect(dest || out); return g;
+    }
+    if (kind === 'rain') {
+      var hiss = layer('pink', [filt('highpass', 420, .5, n), filt('lowpass', 6200, .4, n)], .34);
+      wander(hiss.gain, .24, .42, 3, n);
+      layer('brown', [filt('lowpass', 420, .7, n)], .55);
+      var patter = gain(1, n); patter.connect(out); patter.connect(wet);
+      every(28, function () {
+        var k = Math.random() * 3 | 0;
+        for (var i = 0; i < k; i++) grain(patter, 1800 + Math.random() * 5200, 6 + Math.random() * 8, .035 + Math.random() * .05, .012 + Math.random() * .03, Math.random() * 1.6 - .8);
+        if (Math.random() < .045) blip(patter, 900 + Math.random() * 900, 520 + Math.random() * 300, .05, .09, Math.random() * 1.4 - .7); // drips from leaves
+      }, n);
+      every(1000, function () { if (Math.random() < .018) { // distant thunder
+        var g = gain(0, n), t = AC.currentTime; chain([g]); var s = AC.createBufferSource(); s.buffer = noise('brown'); var lp = filt('lowpass', 110, .8, n);
+        s.connect(lp); lp.connect(g); g.connect(out); g.connect(wet);
+        g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(.9, t + 1.2); g.gain.exponentialRampToValueAtTime(.0001, t + 6); s.start(t, Math.random() * 2, 6.2);
+      } }, n);
+    } else if (kind === 'forest') {
+      // light breeze in the canopy, birds by day, crickets at night
+      var air = layer('pink', [filt('bandpass', 700, .6, n)], .16); wander(air.gain, .08, .2, 4, n);
+      var leaves = layer('white', [filt('highpass', 3200, .5, n)], .025); wander(leaves.gain, .005, .04, 2.5, n);
+      var life = gain(1, n); life.connect(out); life.connect(wet);
+      every(260, function () {
+        if (isNight()) {
+          if (Math.random() < .55) { var f = 4300 + Math.random() * 500, p = Math.random() * 1.4 - .7; for (var j = 0; j < 3; j++) setTimeout(function () { blip(life, f, f * .99, .018, .035, p, 'triangle'); }, j * 55); }
+        } else if (Math.random() < .09) {
+          // a bird phrase: 2–6 quick syllables
+          var base = 2200 + Math.random() * 2400, syl = 2 + (Math.random() * 5 | 0), pp = Math.random() * 1.6 - .8, up = Math.random() < .5;
+          for (var s2 = 0; s2 < syl; s2++) (function (k) { setTimeout(function () { var a = base * (1 + (Math.random() - .5) * .25); blip(life, up ? a : a * 1.35, up ? a * 1.4 : a, .03 + Math.random() * .025, .06 + Math.random() * .07, pp); }, k * (70 + Math.random() * 60)); })(s2);
+        }
+      }, n);
+    } else if (kind === 'stream') {
+      layer('pink', [filt('lowpass', 1700, .6, n)], .42);
+      var bright = layer('white', [filt('bandpass', 2400, .9, n)], .05); wander(bright.gain, .02, .08, 1.2, n);
+      var water = gain(1, n); water.connect(out); water.connect(wet);
+      every(35, function () { var k = Math.random() * 2.2 | 0; for (var i = 0; i < k; i++) { var f = 320 + Math.random() * 650; blip(water, f, f * (1.5 + Math.random()), .028 + Math.random() * .03, .03 + Math.random() * .03, Math.random() * 1.6 - .8); } }, n);
+    } else if (kind === 'wind') {
+      var low = layer('brown', [filt('bandpass', 380, .7, n)], .9), high = layer('pink', [filt('bandpass', 1100, 1.4, n)], .18);
+      wander(low.gain, .45, 1.15, 3.2, n); wander(high.gain, .06, .3, 2.2, n);
+      var bp = n.filter(function (x) { return x.frequency; })[1]; if (bp) wander(bp.frequency, 700, 1700, 2.6, n);
+      var rustle = layer('white', [filt('highpass', 2600, .5, n)], .0); wander(rustle.gain, 0, .05, 1.6, n);
+      var whistle = AC.createOscillator(), wg = gain(0, n); whistle.type = 'sine'; whistle.frequency.value = 620; whistle.connect(wg); wg.connect(wet); whistle.start(); n.push(whistle);
+      wander(whistle.frequency, 480, 900, 3, n); wander(wg.gain, 0, .012, 4, n);
+    } else if (kind === 'hearth') {
+      var roar = layer('brown', [filt('lowpass', 260, .7, n)], .85); wander(roar.gain, .6, 1, 1.4, n);
+      var hissF = layer('white', [filt('highpass', 3600, .5, n)], .02); wander(hissF.gain, .008, .035, .5, n);
+      var crack = gain(1, n); crack.connect(out); crack.connect(wet);
+      every(70, function () {
+        if (Math.random() < .28) grain(crack, 1200 + Math.random() * 3500, 1.5, .06 + Math.random() * .12, .004 + Math.random() * .012, Math.random() * 1.2 - .6, 'highpass');
+        if (Math.random() < .03) grain(crack, 500 + Math.random() * 400, 3, .18, .05, Math.random() * .8 - .4); // a log pops
+      }, n);
+    } else if (kind === 'brown') {
+      layer('brown', [filt('lowpass', 900, .6, n)], .7);
+    }
+    return n;
+  }
   function stopBed() {
-    if (!bed) return;
+    if (!bed || !AC) return;
     var b = bed; bed = null;
     master.gain.cancelScheduledValues(AC.currentTime);
-    master.gain.setTargetAtTime(0, AC.currentTime, 0.25);
-    setTimeout(function () { b.nodes.forEach(function (n) { try { n.stop ? n.stop() : n.disconnect(); } catch (e) {} }); clearInterval(b.timer); }, 1200);
+    master.gain.setTargetAtTime(0, AC.currentTime, .3);
+    setTimeout(function () { b.nodes.forEach(function (x) { try { x.stop ? x.stop() : x.disconnect(); } catch (e) {} }); }, 1500);
   }
   function startBed(kind) {
+    if (kind === 'deep') kind = 'brown';
     if (bed && bed.kind === kind) return;
     stopBed();
     if (kind === 'off' || !ctx()) return;
-    var nodes = [], timer = null, out = AC.createGain(); out.connect(master); nodes.push(out);
-    function f(type, freq, q) { var x = AC.createBiquadFilter(); x.type = type; x.frequency.value = freq; if (q) x.Q.value = q; nodes.push(x); return x; }
-    if (kind === 'rain') {
-      var w = src('white'), hp = f('highpass', 500), lp = f('lowpass', 7000), g = AC.createGain(); g.gain.value = 0.16;
-      w.connect(hp); hp.connect(lp); lp.connect(g); g.connect(out); nodes.push(w, g);
-      var br = src('brown'), lp2 = f('lowpass', 300), g2 = AC.createGain(); g2.gain.value = 0.5;
-      br.connect(lp2); lp2.connect(g2); g2.connect(out); nodes.push(br, g2);
-      timer = setInterval(function () { if (Math.random() < 0.7) drop(out, 2500 + Math.random() * 3500, 0.05 + Math.random() * 0.06, 0.03); }, 90);
-    } else if (kind === 'wind') {
-      var b2 = src('brown'), bp = f('bandpass', 500, 0.7), g3 = AC.createGain(); g3.gain.value = 0.9;
-      var lfo = AC.createOscillator(), lg = AC.createGain(); lfo.frequency.value = 0.07; lg.gain.value = 320; lfo.connect(lg); lg.connect(bp.frequency); lfo.start();
-      var lfo2 = AC.createOscillator(), lg2 = AC.createGain(); lfo2.frequency.value = 0.11; lg2.gain.value = 0.35; lfo2.connect(lg2); lg2.connect(g3.gain); lfo2.start();
-      b2.connect(bp); bp.connect(g3); g3.connect(out); nodes.push(b2, g3, lfo, lg, lfo2, lg2);
-    } else if (kind === 'hearth') {
-      var b3 = src('brown'), lp3 = f('lowpass', 420), g4 = AC.createGain(); g4.gain.value = 0.7;
-      b3.connect(lp3); lp3.connect(g4); g4.connect(out); nodes.push(b3, g4);
-      timer = setInterval(function () { if (Math.random() < 0.35) drop(out, 1800 + Math.random() * 2500, 0.08 + Math.random() * 0.12, 0.012 + Math.random() * 0.02); }, 120);
-    } else if (kind === 'deep') {
-      var b4 = src('brown'), lp4 = f('lowpass', 900), g5 = AC.createGain(); g5.gain.value = 0.55;
-      b4.connect(lp4); lp4.connect(g5); g5.connect(out); nodes.push(b4, g5);
-    }
-    bed = { kind: kind, nodes: nodes, timer: timer };
+    var out = AC.createGain(); out.connect(master);
+    var send = AC.createGain(); send.gain.value = 1; send.connect(verb);
+    var nodes = buildBed(kind, out, send); nodes.push(out, send);
+    bed = { kind: kind, nodes: nodes };
     master.gain.cancelScheduledValues(AC.currentTime);
-    master.gain.setTargetAtTime(S.cfg.vol * 0.6, AC.currentTime, 0.6);
+    master.gain.setTargetAtTime(S.cfg.vol * .75, AC.currentTime, .8);
   }
-  function drop(dest, freq, vol, dur) {
-    var t = AC.currentTime, s = AC.createBufferSource(), bp = AC.createBiquadFilter(), g = AC.createGain();
-    s.buffer = dropBuf || (dropBuf = noiseBuf('white'));
-    bp.type = 'bandpass'; bp.frequency.value = freq; bp.Q.value = 6;
-    g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
-    s.connect(bp); bp.connect(g); g.connect(dest);
-    s.start(t, Math.random() * 2, dur + 0.02);
-  }
-  var dropBuf = null;
-  function setVol(v) { S.cfg.vol = v; if (AC && bed) master.gain.setTargetAtTime(v * 0.6, AC.currentTime, 0.1); }
+  function setVol(v) { S.cfg.vol = v; if (AC && bed) master.gain.setTargetAtTime(v * .75, AC.currentTime, .1); }
   function bell(kind) {
     if (!S.cfg.chime || !ctx()) return;
     var notes = kind === 'focus' ? [659.25, 783.99, 1046.5] : kind === 'done' ? [523.25, 659.25, 783.99, 1046.5] : [1046.5, 783.99, 659.25];
     notes.forEach(function (fq, i) {
-      var t = AC.currentTime + i * 0.22;
+      var t = AC.currentTime + i * .22;
       [1, 2.76, 5.4].forEach(function (h, j) {
         var o = AC.createOscillator(), g = AC.createGain();
         o.type = 'sine'; o.frequency.value = fq * h;
-        g.gain.setValueAtTime(0.0001, t);
-        g.gain.exponentialRampToValueAtTime([0.16, 0.05, 0.02][j], t + 0.015);
-        g.gain.exponentialRampToValueAtTime(0.0001, t + 2.6 - j * 0.6);
-        o.connect(g); g.connect(AC.destination); o.start(t); o.stop(t + 2.8);
+        g.gain.setValueAtTime(.0001, t);
+        g.gain.exponentialRampToValueAtTime([.16, .05, .02][j], t + .015);
+        g.gain.exponentialRampToValueAtTime(.0001, t + 2.6 - j * .6);
+        o.connect(g); g.connect(comp); g.connect(verb); o.start(t); o.stop(t + 2.8);
       });
     });
   }
@@ -373,7 +514,7 @@
       var o = AC.createOscillator(), g = AC.createGain();
       o.type = type || 'sine'; o.frequency.setValueAtTime(f[0], t + i * .09); if (f[1]) o.frequency.exponentialRampToValueAtTime(f[1], t + i * .09 + dur);
       g.gain.setValueAtTime(0.0001, t + i * .09); g.gain.exponentialRampToValueAtTime(vol || .12, t + i * .09 + .02); g.gain.exponentialRampToValueAtTime(0.0001, t + i * .09 + dur);
-      o.connect(g); g.connect(AC.destination); o.start(t + i * .09); o.stop(t + i * .09 + dur + .05);
+      o.connect(g); g.connect(comp || AC.destination); o.start(t + i * .09); o.stop(t + i * .09 + dur + .05);
     });
   }
   function plantSound() { if (S.cfg.chime) tone([[320, 520], [480, 760]], .35, 'triangle', .09); }
@@ -455,7 +596,7 @@
       r.choosing = true; save();
       stopBed(); wake(false);
       if (!open) show(); else setView('run');
-      setTimeout(openPicker, calm.matches ? 0 : 2700);
+      setTimeout(openPicker, calm.matches ? 0 : 3500);
       return;
     }
     // a new round: a fresh seed of the same species
@@ -473,7 +614,7 @@
     setTimeout(function () {
       showResult(true, sp, n === 1 ? 'Your ' + sp.name.toLowerCase() + ' bloomed.' : n + ' flowers bloomed today.',
         'You focused for ' + mins + ' minute' + (mins === 1 ? '' : 's') + '. ' + (n === 1 ? 'It is on the tree now.' : 'They are on the tree now.'));
-    }, wasOpen && !calm.matches ? 2700 : 0);
+    }, wasOpen && !calm.matches ? 3500 : 0);
     say('Session complete.');
     paint();
   }
@@ -577,33 +718,56 @@
   function celebrate(entry, drops) {
     var g = G();
     sky.dataset.celebrate = '';
-    setTimeout(function () { delete sky.dataset.celebrate; paint(); }, calm.matches ? 0 : 2700);
+    setTimeout(function () { delete sky.dataset.celebrate; paint(); }, calm.matches ? 0 : 3400);
     if (!open) { renderCanopy(entry); setTimeout(function () { popCanopy(entry.t); }, 300); paintDew(); return; }
     plantBox.classList.add('is-bloomed');
-    dewSound();
-    floatText('+' + drops, true);
-    burst();
-    paintDew(true);
-    // the flower leaves the pot and settles on the canopy
-    var idx = weekBlooms().length - 1, spot = CANOPY[idx % CANOPY.length];
     renderCanopy(entry);
-    var target = canopyScreen(spot), head = $('.p-head', plantBox);
-    if (!g || calm.matches || !target || !head) return;
-    var hb = head.getBoundingClientRect();
-    var fly = el('div', 'bloom__fly', miniFlower(SP[entry.sp], 70));
-    fly.style.left = (hb.left + hb.width / 2 - 35) + 'px'; fly.style.top = (hb.top + hb.height / 2 - 35) + 'px';
-    document.body.appendChild(fly);
-    var dx = target.x - (hb.left + hb.width / 2), dy = target.y - (hb.top + hb.height / 2);
-    var tl = g.timeline({ delay: .9, onComplete: function () { fly.remove(); popCanopy(entry.t); } });
-    tl.to(fly, { duration: 1.5, ease: 'power2.inOut', x: dx, y: dy, scale: .34, rotation: 300 })
-      .to(fly, { duration: .25, opacity: 0 }, '-=.15');
-    // sparkle trail
-    var trail = setInterval(function () {
-      var r = fly.getBoundingClientRect(); if (!fly.isConnected) return clearInterval(trail);
-      var s = el('i', 'bloom__spark'); s.style.left = (r.left + r.width / 2) + 'px'; s.style.top = (r.top + r.height / 2) + 'px';
-      document.body.appendChild(s); setTimeout(function () { s.remove(); }, 900);
-    }, 45);
-    setTimeout(function () { clearInterval(trail); }, 2700);
+    var idx = weekBlooms().length - 1, spot = CANOPY[idx % CANOPY.length];
+    var target = canopyScreen(spot), svg = $('.plant', plantBox);
+    if (!g || calm.matches || !svg) { dewSound(); floatText('+' + drops, true); paintDew(true); popCanopy(entry.t); return; }
+
+    var head = $('.p-head', svg), bloomG = $('.p-bloom', svg), breathe = $('.p-breathe', svg), aura = $('.p-aura', svg), glow = $('.p-glow', svg), raysG = $('.p-rays', svg);
+    var tl = g.timeline();
+    // 1. the flower gathers itself, then opens wide with a burst of light
+    tl.to(breathe, { scale: .82, rotation: -10, duration: .35, ease: 'power2.in', transformOrigin: '0 0' })
+      .to(breathe, { scale: 1.22, rotation: 8, duration: .55, ease: 'back.out(3)' })
+      .add(function () { burst(); dewSound(); floatText('+' + drops, true); paintDew(true); })
+      .fromTo(aura, { opacity: .55 }, { opacity: 1, duration: .25 }, '<')
+      .fromTo(glow, { attr: { r: 30 } }, { attr: { r: 96 }, duration: 1.1, ease: 'power2.out' }, '<')
+      .fromTo(raysG, { rotation: 0, scale: .6, transformOrigin: '0 0' }, { rotation: 40, scale: 1.25, duration: 1.4, ease: 'power1.out' }, '<')
+      .to(breathe, { scale: 1, rotation: 0, duration: .9, ease: 'elastic.out(1,.45)' }, '-=1')
+      .to(aura, { opacity: .45, duration: .6 }, '-=.4');
+    if (!target) return;
+    // 2. a copy lifts off and flies along a curve to its place on the canopy
+    tl.add(function () {
+      var hb = head.getBoundingClientRect();
+      var sx = hb.left + hb.width / 2, sy = hb.top + hb.height / 2, ex = target.x, ey = target.y;
+      var cx = (sx + ex) / 2 + (ex > sx ? -120 : 120), cy = Math.min(sy, ey) - 220;
+      var fly = el('div', 'bloom__fly', miniFlower(SP[entry.sp], 70));
+      fly.style.left = (sx - 35) + 'px'; fly.style.top = (sy - 35) + 'px';
+      document.body.appendChild(fly);
+      g.to(bloomG, { opacity: .25, duration: .4 });
+      var o = { t: 0 }, lastSpark = 0;
+      g.to(o, { t: 1, duration: 1.9, ease: 'power2.inOut', onUpdate: function () {
+        var t = o.t, u = 1 - t;
+        var x = u * u * sx + 2 * u * t * cx + t * t * ex, y = u * u * sy + 2 * u * t * cy + t * t * ey;
+        var sc = 1 - .66 * t + Math.sin(t * Math.PI) * .25;
+        fly.style.transform = 'translate(' + (x - sx).toFixed(1) + 'px,' + (y - sy).toFixed(1) + 'px) rotate(' + (t * 400).toFixed(0) + 'deg) scale(' + sc.toFixed(3) + ')';
+        if (t - lastSpark > .025) { lastSpark = t; spark(x, y); }
+      }, onComplete: function () {
+        fly.remove(); popCanopy(entry.t); ripple(ex, ey);
+        g.to(bloomG, { opacity: 1, duration: .5 });
+      } });
+    }, '-=.3');
+  }
+  function spark(x, y) {
+    var s2 = el('i', 'bloom__spark'); s2.style.left = x + 'px'; s2.style.top = y + 'px';
+    s2.style.setProperty('--x', ((Math.random() - .5) * 18).toFixed(0) + 'px');
+    document.body.appendChild(s2); setTimeout(function () { s2.remove(); }, 1000);
+  }
+  function ripple(x, y) {
+    var r = el('i', 'bloom__ripple'); r.style.left = x + 'px'; r.style.top = y + 'px';
+    document.body.appendChild(r); setTimeout(function () { r.remove(); }, 1200);
   }
   function burst() {
     var fx = $('[data-fx]', sky), r = dial.getBoundingClientRect();
@@ -846,6 +1010,8 @@
 
     // plant
     if (active && phase === 'focus') { mountPlant(r.species); setGrowth(plantBox, p); }
+    var wantPollen = open && ((active && phase === 'focus' && p > .8) || (!active && view === 'setup'));
+    if (wantPollen !== !!pollenT) pollen(wantPollen);
     else if (!active && view === 'setup') { mountPlant(c.species); }
 
     // actions
