@@ -522,9 +522,12 @@ html.sky-open,html.sky-open body{background:#10150b}
 .sky.has-canopy:before{content:"";position:absolute;left:0;right:0;top:0;height:calc(var(--nav-h,56px) + env(safe-area-inset-top,0px) + 2px);z-index:-2;pointer-events:none;
  background:linear-gradient(180deg,#1a2410 0,#1a2410 calc(var(--cy) + 2px),#1a241000 calc(var(--cy) + 30px)),url("../assets/backgrounds/extension_v2.jpg") var(--cx) var(--cy)/var(--cw) auto no-repeat,#1a2410}
 .sky.has-canopy[data-view] .sky__bg{background:radial-gradient(52% 50% at 50% 50%,#00000052,transparent 80%),linear-gradient(180deg,#00000033 0,transparent 110px),linear-gradient(180deg,transparent 70%,#00000080)}
-.bloom__close{position:absolute;top:-6px;right:10px;z-index:2;display:grid;place-items:center;width:34px;height:34px;padding:0;border:0;border-radius:50%;cursor:pointer;background:none;color:var(--ink);font:400 22px/1 var(--font-display);opacity:.7;transition:opacity .2s,transform .2s}
-.bloom__close:hover{opacity:1;transform:rotate(90deg)}
-.bloom__close:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+.bloom__close{position:absolute;top:0;right:10px;z-index:2;display:grid;place-items:center;width:28px;height:28px;padding:0 0 1px;border:0;border-radius:50%;cursor:pointer;background:transparent;color:var(--ink);font:300 16px/1 var(--font-display);opacity:.55;transition:opacity .2s,background-color .2s,transform .25s}
+.bloom__close:hover{opacity:1;background:#8a70501f;transform:rotate(90deg)}
+.bloom__close:active{transform:rotate(90deg) scale(.92)}
+.bloom__close:focus-visible{opacity:1;outline:2px solid var(--ink);outline-offset:2px}
+.bloom:after{right:46px}
+@media (max-width:640px){.bloom__close{top:-2px;right:6px;width:32px;height:32px}.bloom:after{right:44px}}
 .bloom__actions{gap:10px}
 .bloom__plantbtn,.bloom__giveup{flex:1}
 .bloom__giveup{flex:0 1 auto}
