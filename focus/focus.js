@@ -242,10 +242,15 @@
   sky.dataset.view = 'setup';
   var ticks = '';
   for (var ti = 0; ti < 24; ti++) { var ta = ti * 15 * Math.PI / 180, r1 = R_RING - (ti % 3 ? 15 : 19), r2 = R_RING - 9; ticks += '<line x1="' + (160 + Math.sin(ta) * r1).toFixed(1) + '" y1="' + (160 - Math.cos(ta) * r1).toFixed(1) + '" x2="' + (160 + Math.sin(ta) * r2).toFixed(1) + '" y2="' + (160 - Math.cos(ta) * r2).toFixed(1) + '"/>'; }
+  var vineLeaves = '';
+  for (var li = 0; li < 24; li++) {
+    var lm = (li + 1) * 5, la = lm / 120 * 360, side = li % 2 ? 1 : -1;
+    vineLeaves += '<g class="bloom__leaf" data-m="' + lm + '" transform="rotate(' + la.toFixed(1) + ' 160 160) translate(160 ' + (160 - R_RING) + ') rotate(' + (side > 0 ? -58 : -122) + ')"><path d="M0 0 C 3 -4.5 10 -5.5 15 0 C 10 5.5 3 4.5 0 0 Z"/><path class="bloom__rib" d="M1.5 0 H 12.5"/></g>';
+  }
   sky.innerHTML =
     '<div class="sky__bg"></div><div class="sky__fx" data-fx aria-hidden="true"></div>' +
     '<header class="sky__top">' +
-      '<p class="sky__brand"><i></i><span>Testoo · Bloom</span></p>' +
+      '<p class="sky__brand"><i></i><span>Bloom</span></p>' +
       '<div class="sky__tools">' +
         '<button type="button" class="sky__dew" data-garden-btn aria-label="Dew drops and your garden"><span class="sky__dew-ico">' + ICON.drop + '</span><b data-dew>0</b></button>' +
         '<button type="button" class="sky__icon" data-garden-open aria-label="My garden">' + ICON.garden + '</button>' +
@@ -264,17 +269,18 @@
       '<p class="bloom__line" data-line></p>' +
       '<div class="bloom__dial" data-dial>' +
         '<svg class="bloom__ring" viewBox="0 0 320 320" aria-hidden="true">' +
-          '<defs><linearGradient id="ringG" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff1c2"/><stop offset=".5" stop-color="#e9b955"/><stop offset="1" stop-color="#b9822d"/></linearGradient>' +
-          '<radialGradient id="glassG" cx="50%" cy="38%" r="62%"><stop offset="0" stop-color="#fff7e2" stop-opacity=".16"/><stop offset=".7" stop-color="#0b0f07" stop-opacity=".38"/><stop offset="1" stop-color="#0b0f07" stop-opacity=".62"/></radialGradient>' +
-          '<radialGradient id="soilG" cx="50%" cy="30%" r="70%"><stop offset="0" stop-color="#7a5232"/><stop offset=".7" stop-color="#4b301c"/><stop offset="1" stop-color="#2f1d10"/></radialGradient>' +
-          '<clipPath id="discClip"><circle cx="160" cy="160" r="132"/></clipPath></defs>' +
-          '<circle cx="160" cy="160" r="132" fill="url(#glassG)"/>' +
-          '<g clip-path="url(#discClip)"><ellipse cx="160" cy="262" rx="150" ry="52" fill="url(#soilG)"/><ellipse cx="160" cy="226" rx="104" ry="12" fill="#2a1a0d" opacity=".35"/>' +
-          '<path d="M30 232 C 70 222 110 226 160 222 C 210 218 250 224 292 232" fill="none" stroke="#8fb043" stroke-width="3" stroke-linecap="round" opacity=".55"/></g>' +
-          '<circle cx="160" cy="160" r="132" fill="none" stroke="#f6e3ad" stroke-opacity=".28" stroke-width="1.5"/>' +
-          '<circle cx="160" cy="160" r="' + R_RING + '" fill="none" stroke="#ffffff" stroke-opacity=".14" stroke-width="10"/>' +
+          '<defs><clipPath id="discClip"><circle cx="160" cy="160" r="128"/></clipPath>' +
+          '<filter id="inkEdge" x="-5%" y="-5%" width="110%" height="110%"><feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="2" seed="4"/><feDisplacementMap in="SourceGraphic" scale="1.6"/></filter></defs>' +
+          '<circle class="bloom__plate" cx="160" cy="160" r="128"/>' +
+          '<g clip-path="url(#discClip)"><path class="bloom__mound" d="M40 236 C 80 214 124 208 160 208 C 200 208 242 214 282 236 L 282 300 L 40 300 Z"/>' +
+          '<path class="bloom__ground" d="M44 234 C 84 214 126 209 160 209 C 196 209 238 214 278 234" filter="url(#inkEdge)"/>' +
+          '<path class="bloom__grass" d="M70 226 l-3 -9 M76 224 l1 -10 M82 222 l4 -8 M236 222 l-4 -8 M242 224 l-1 -10 M248 226 l3 -9" /></g>' +
+          '<circle class="bloom__plate-edge" cx="160" cy="160" r="128" filter="url(#inkEdge)"/>' +
+          '<circle class="bloom__track" cx="160" cy="160" r="' + R_RING + '"/>' +
           '<g class="bloom__ticks">' + ticks + '</g>' +
-          '<circle class="bloom__arc" data-arc cx="160" cy="160" r="' + R_RING + '" fill="none" stroke="url(#ringG)" stroke-width="10" stroke-linecap="round" transform="rotate(-90 160 160)" stroke-dasharray="' + C_RING.toFixed(1) + '" stroke-dashoffset="' + C_RING.toFixed(1) + '"/>' +
+          '<circle class="bloom__arc" data-arc cx="160" cy="160" r="' + R_RING + '" fill="none" stroke-linecap="round" transform="rotate(-90 160 160)" stroke-dasharray="' + C_RING.toFixed(1) + '" stroke-dashoffset="' + C_RING.toFixed(1) + '"/>' +
+          '<g class="bloom__leaves" data-leaves>' + vineLeaves + '</g>' +
+          '<g class="bloom__marks"><text x="160" y="' + (160 - R_RING - 10) + '">0</text><text x="' + (160 + R_RING + 12) + '" y="164">30</text><text x="160" y="' + (160 + R_RING + 18) + '">60</text><text x="' + (160 - R_RING - 12) + '" y="164">90</text></g>' +
         '</svg>' +
         '<div class="bloom__plant" data-plant></div>' +
         '<button type="button" class="bloom__knob" data-knob role="slider" aria-label="Focus length" aria-valuemin="5" aria-valuemax="120" aria-valuenow="25"><span>' + ICON.leaf + '</span></button>' +
@@ -283,7 +289,7 @@
       '<p class="bloom__time" data-time role="timer" aria-live="off">25:00</p>' +
       '<div class="bloom__meta"><button type="button" class="bloom__tag" data-tag-open><i></i><span data-tag-name>Pick a subject</span></button><span class="bloom__reward" data-reward></span></div>' +
       '<div class="bloom__actions">' +
-        '<button type="button" class="bloom__plantbtn" data-plant-btn>' + ICON.sprout + '<span>Plant</span></button>' +
+        '<button type="button" class="bloom__plantbtn" data-plant-btn>' + ICON.sprout + '<span>Plant the seed</span></button>' +
         '<button type="button" class="bloom__giveup" data-giveup hidden>Give up</button>' +
         '<div class="bloom__breakctl" data-breakctl hidden>' +
           '<button type="button" class="sky__ctl" data-adj="-1" aria-label="One minute less">−1</button>' +
@@ -1075,17 +1081,19 @@
       $('[data-knob]', sky).hidden = true;
       return;
     }
-    $('[data-kicker]', sky).textContent = !active ? 'Plant a seed' : phase === 'focus' ? 'Round ' + r.round + ' of ' + c.n + (skyName ? ' · ' + skyName : '') : LABEL[phase] + (skyName ? ' · ' + skyName : '');
-    $('[data-line]', sky).textContent = !active ? 'Drag the leaf around the ring to choose your time.' : phase === 'focus' ? LINES[lineIdx % LINES.length].replace('{f}', sp.name.toLowerCase()) : NOTES[phase][noteIdx % NOTES[phase].length];
+    $('[data-kicker]', sky).textContent = !active ? '' : phase === 'focus' ? (c.n > 1 ? 'Round ' + r.round + ' of ' + c.n : '') + (skyName ? (c.n > 1 ? ', ' : '') + skyName.charAt(0).toUpperCase() + skyName.slice(1) : '') : LABEL[phase] + (skyName ? ', ' + skyName : '');
+    $('[data-line]', sky).textContent = !active ? 'Pull the vine around to set your time.' : phase === 'focus' ? LINES[lineIdx % LINES.length].replace('{f}', sp.name.toLowerCase()) : NOTES[phase][noteIdx % NOTES[phase].length];
     $('[data-seed-name]', sky).textContent = sp.name;
     $('[data-tag-name]', sky).textContent = subj || 'Pick a subject';
     $('[data-tag-open]', sky).classList.toggle('is-set', !!subj);
     $('[data-reward]', sky).innerHTML = phase === 'focus' ? ICON.drop + '<span>+' + reward(Math.round(total / 60000)) + '</span>' : '';
-    $('[data-opts-sum]', sky).textContent = c.n + (c.n === 1 ? ' round' : ' rounds') + (c.n > 1 ? ' · ' + c.b + '-min breaks' : '') + (c.strict ? ' · deep focus' : '');
+    $('[data-opts-sum]', sky).textContent = c.n + (c.n === 1 ? ' round' : ' rounds') + (c.n > 1 ? ', ' + c.b + '-minute breaks' : '') + (c.strict ? ', deep focus' : '');
 
     // ring: in setup it shows the chosen time; while growing it empties like the day passing
-    var frac = active ? (phase === 'focus' ? 1 - p : 1 - p) : c.min / 120;
+    var frac = active ? ((r.total ? r.total / 60000 : c.min) / 120) * (1 - p) : c.min / 120;
     arc.style.strokeDashoffset = (C_RING * (1 - frac)).toFixed(1);
+    var chosen = active ? (r.total ? r.total / 60000 : c.min) : c.min, left = frac * 120;
+    $$('[data-m]', sky).forEach(function (g) { var m = +g.dataset.m; g.classList.toggle('is-on', m <= chosen + .01); g.classList.toggle('is-dry', active && m > left + .01 && m <= chosen + .01); });
     var ang = (c.min / 120) * Math.PI * 2, knob = $('[data-knob]', sky);
     knob.style.setProperty('--kx', (50 + Math.sin(ang) * 45.6).toFixed(2) + '%');
     knob.style.setProperty('--ky', (50 - Math.cos(ang) * 45.6).toFixed(2) + '%');

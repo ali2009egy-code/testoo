@@ -446,3 +446,71 @@ html.sky-open,html.sky-open body{background:#10150b}
 .sky__task[hidden]{display:none}
 .sky__task span{padding:3px 9px;border-radius:999px;font:800 10px var(--font-ui);letter-spacing:.16em;text-transform:uppercase;color:#3f2a1a;background:linear-gradient(180deg,#fff1c2,#e3b75e)}
 .sky__task b{overflow:hidden;white-space:nowrap;text-overflow:ellipsis;font:600 15px var(--font-display)}
+
+/* ===== Bloom, redrawn as a seed packet with a growing vine for a clock ===== */
+.sky{--paper:#efe4c6;--paper-2:#e5d6ae;--ink:#33251a;--ink-soft:#6b5640;--vine:#4d6a1c;--vine-2:#7f9b3b;--dry:#c49a4b}
+.sky__brand{font:600 16px/1 var(--font-display);font-style:italic;letter-spacing:0;text-transform:none;color:#f3ead2}
+.bloom{position:relative;width:min(360px,calc(100% - 28px));gap:0;padding:26px 22px 18px;margin:8px 0 14px;color:var(--ink);
+ background:
+  url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .35 0 0 0 0 .25 0 0 0 0 .12 0 0 0 .09 0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E"),
+  linear-gradient(176deg,#f3ead0,var(--paper) 40%,var(--paper-2));
+ border-radius:3px 3px 8px 8px;box-shadow:0 1px 0 #fff8 inset,0 -2px 0 #0000000f inset,0 24px 40px -20px #000c,0 2px 6px #0005}
+/* the packet's torn top and its fold */
+.bloom:before{content:"";position:absolute;left:0;right:0;top:-7px;height:8px;background:linear-gradient(-45deg,#f3ead0 5.5px,transparent 0) 0 0/11px 8px,linear-gradient(45deg,#f3ead0 5.5px,transparent 0) 0 0/11px 8px}
+.bloom:after{content:"";position:absolute;left:14px;right:14px;top:14px;border-top:1px dashed #8a705055;pointer-events:none}
+.bloom__kicker{min-height:0;margin:2px 0 0;font:italic 600 14px/1.2 var(--font-display);letter-spacing:0;text-transform:none;color:var(--ink-soft);text-shadow:none}
+.bloom__kicker:empty{display:none}
+.bloom__line{margin:6px 0 4px;font-size:17px;color:var(--ink);text-shadow:none}
+.bloom__dial{--d:min(300px,70vw,40dvh);margin-top:4px}
+.bloom__ring{filter:none}
+.bloom__plate{fill:#f7f0dc}
+.bloom__plate-edge{fill:none;stroke:var(--ink);stroke-width:1.4;opacity:.75}
+.bloom__mound{fill:#a58157;opacity:.42}
+.bloom__ground{fill:none;stroke:var(--ink);stroke-width:1.6;stroke-linecap:round;opacity:.8}
+.bloom__grass{fill:none;stroke:var(--vine);stroke-width:1.4;stroke-linecap:round;opacity:.8}
+.bloom__track{fill:none;stroke:var(--ink);stroke-width:1;stroke-dasharray:1.5 5;opacity:.45}
+.bloom__ticks line{stroke:var(--ink);stroke-opacity:.5;stroke-width:1.2}
+.bloom__arc{stroke:var(--vine);stroke-width:3.2;filter:none}
+.sky[data-state=resting] .bloom__arc{stroke:#5a64a8}
+.bloom__leaf{opacity:0;transition:opacity .35s}
+.bloom__leaf path{fill:var(--vine-2);stroke:var(--vine);stroke-width:1;transform-box:fill-box;transform-origin:0 50%;transition:fill .8s,stroke .8s,transform .5s cubic-bezier(.2,.9,.3,1.4)}
+.bloom__leaf .bloom__rib{fill:none;stroke:#3a5114;stroke-width:.8;opacity:.6}
+.bloom__leaf.is-on{opacity:1}
+.bloom__leaf.is-on path{animation:leafSprout .45s cubic-bezier(.2,.9,.3,1.5) both}
+.bloom__leaf.is-dry path{fill:#d9b264;stroke:#9a7232;transform:rotate(14deg) scale(.9)}
+.bloom__leaf.is-dry .bloom__rib{stroke:#8a6428}
+@keyframes leafSprout{from{transform:scale(.2)}}
+.bloom__marks text{font:italic 600 11px var(--font-display);fill:var(--ink-soft);text-anchor:middle}
+.bloom__plant{bottom:21%;width:70%}
+.bloom__plant.is-bloomed .p-head{filter:none}
+/* the knob is the vine's growing tip */
+.bloom__knob{width:34px;height:34px;border:1.5px solid var(--ink);background:#f7f0dc;box-shadow:0 2px 0 #00000026;color:var(--vine)}
+.bloom__knob:hover{background:#fffaf0}
+.bloom__knob svg{width:17px;height:17px}
+.bloom__seedbtn{bottom:13.5%;padding:2px 4px;border:0;border-radius:2px;background:none;color:var(--ink);font:italic 600 15px var(--font-display);text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:3px;text-decoration-color:#33251a66}
+.bloom__seedbtn:hover{text-decoration-color:var(--ink)}
+/* time, written on a garden plant marker */
+.bloom__time{position:relative;margin:12px auto 0;padding:6px 26px 8px;font-size:clamp(44px,7vw,58px);font-weight:600;color:var(--ink);text-shadow:none;
+ background:linear-gradient(180deg,#c99b62,#b8864f);border-radius:4px 4px 2px 2px;box-shadow:inset 0 1px 0 #e4bf88,inset 0 -2px 0 #8d6234,0 3px 0 #00000022;color:#2b1d10}
+.bloom__time:after{content:"";position:absolute;left:50%;bottom:-9px;width:12px;height:10px;translate:-50% 0;background:#9c6d3a;clip-path:polygon(0 0,100% 0,50% 100%)}
+.bloom__meta{margin-top:14px;gap:12px}
+.bloom__tag{padding:5px 12px;border:1px solid #33251a55;border-radius:3px;background:#fffaee88;color:var(--ink);font:600 13px var(--font-ui)}
+.bloom__tag.is-set{border-color:var(--vine);color:var(--vine);background:#f3f6e2}
+.bloom__tag i{background:var(--vine-2)}
+.bloom__reward{color:#2f6f9a}
+.bloom__actions{min-height:0;margin-top:14px;width:100%}
+.bloom__plantbtn{width:100%;min-width:0;height:50px;gap:10px;border-radius:6px;border:0;background:var(--vine);color:#f7f0dc;font:700 16px var(--font-ui);box-shadow:inset 0 -3px 0 #2f4410,0 2px 0 #00000026;transition:background .2s,transform .15s}
+.bloom__plantbtn:hover{transform:none;filter:none;background:#577622}
+.bloom__plantbtn:active{transform:translateY(1px);box-shadow:inset 0 -1px 0 #2f4410}
+.bloom__plantbtn svg{width:20px;height:20px}
+.bloom__giveup{height:44px;border-radius:6px;border:1px solid #33251a66;background:transparent;color:var(--ink);font:700 14px var(--font-ui)}
+.bloom__giveup:hover{border-color:#9b3a2a;color:#9b3a2a}
+.bloom .sky__ctl{width:44px;height:44px;border:1px solid #33251a55;background:#fffaee99;color:var(--ink)}
+.bloom .sky__ctl:hover{background:#fffaee;transform:none}
+.bloom .sky__play{width:56px;height:56px;border:0;background:#3c4a8f;color:#f3ead2;box-shadow:inset 0 -3px 0 #262f63}
+.bloom__opts{margin-top:10px;color:var(--ink-soft);font:600 13px var(--font-ui)}
+.bloom__opts:hover{color:var(--ink);background:#33251a0f}
+.bloom__plantbtn:focus-visible,.bloom__giveup:focus-visible,.bloom__opts:focus-visible,.bloom__seedbtn:focus-visible,.bloom__tag:focus-visible{outline:2px solid var(--ink);outline-offset:3px}
+@media (max-width:640px){.bloom{padding:22px 16px 14px}.bloom__time{font-size:44px}.bloom__plantbtn{height:48px}}
+@media (max-height:700px) and (min-width:641px){.bloom{padding-top:18px}.bloom__dial{--d:min(240px,36dvh)}.bloom__time{font-size:40px}}
+@media (prefers-reduced-motion:reduce){.bloom__leaf.is-on path{animation:none}}
