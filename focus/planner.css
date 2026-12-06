@@ -702,3 +702,13 @@ html.hollow-open{overflow:hidden}
 .hollow{color-scheme:light}
 .h-dayform input{color:#2a1d12;background:#fffdf8;font:600 13px var(--font-ui);caret-color:#55711f}
 .h-dayform input::placeholder{color:#b9a37a}
+
+/* lists in the sidebar get a ⋯ like the pages */
+.h-lrow{position:relative;display:flex;align-items:center;border-radius:8px}
+.h-lrow .h-nav{flex:1;min-width:0}
+.h-lrow .h-nav b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.h-lrow__more{position:absolute;right:6px;display:grid;place-items:center;width:24px;height:24px;padding:0;border:0;border-radius:6px;cursor:pointer;background:#f3e7c9;color:#8a7258;font:700 16px/1 var(--font-ui);opacity:0;transition:opacity .15s}
+.h-lrow:hover .h-lrow__more,.h-lrow__more:focus-visible{opacity:1}
+.h-lrow__more:hover{background:#e2d0a8;color:#3a2817}
+.h-lrow:hover .h-nav small{opacity:0}
+@media (max-width:860px){.h-lrow{flex:none}.h-lrow__more{position:static;opacity:1;background:transparent}}
