@@ -1202,7 +1202,7 @@
   pill.addEventListener('click', show);
   $('[data-close]', sky).addEventListener('click', hide);
   // Home and Dashboard in the Testoo bar leave Bloom (the timer keeps running)
-  document.addEventListener('click', function (e) { if (!sky.hidden && e.target.closest('.nav a,.nav button')) hide(); }, true);
+  document.addEventListener('click', function (e) { if (sky.hidden) return; var t = e.target.closest('.nav a,.nav button'); if (!t) return; hide(); if (navBtn.contains(t)) { e.stopPropagation(); e.preventDefault(); } }, true);
   $('[data-min]', sky).addEventListener('click', hide);
   $('[data-plant-btn]', sky).addEventListener('click', plant);
   $('[data-giveup]', sky).addEventListener('click', function () {
