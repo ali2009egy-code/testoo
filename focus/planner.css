@@ -668,3 +668,14 @@ html.hollow-open{overflow:hidden}
  .h-new__chips small{display:none}
  .h-sortb{margin-left:0}
 }
+
+/* quieter task panel: settings tucked away */
+.h-more{margin:2px 0 8px;border-bottom:1px solid #eadcbd}
+.h-more summary{display:flex;align-items:center;gap:6px;padding:8px 0;cursor:pointer;list-style:none;font:700 13px var(--font-ui);color:#a8916f}
+.h-more summary::-webkit-details-marker{display:none}
+.h-more summary:before{content:"";width:0;height:0;border:4px solid transparent;border-left:5px solid currentColor;transition:transform .2s}
+.h-more[open] summary:before{transform:rotate(90deg) translateX(2px)}
+.h-more summary:hover{color:#5e3b1c}
+.h-sub--new input{flex:1;min-width:0;height:30px;border:0;border-bottom:1.5px solid #b9cf86;background:transparent;font:600 14px var(--font-ui);color:#3a2817;outline:none}
+.h-sub--new input::placeholder{color:#cdbb98}
+.hollow .h-sub--new input:focus-visible{outline:none}

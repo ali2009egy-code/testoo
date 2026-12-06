@@ -540,6 +540,7 @@
      ================================================================ */
   var drawerId = null;
   var drEditor = null;
+  var moreOpen = false;
   function openDrawer(id, quiet) {
     var t = byId(id); if (!t) return; drawerId = id; t.blocks = t.blocks || [];
     var banks = (BANKS[t.subj] || []).concat(Object.keys(BANKS).filter(function (s) { return s !== t.subj; }).reduce(function (a, s) { return a.concat(BANKS[s]); }, []));
@@ -548,7 +549,7 @@
       '<div class="h-dr__top">' + check(t) + '<button type="button" class="h-star h-star--dr' + (t.star ? ' is-on' : '') + '" data-star="' + t.id + '" aria-pressed="' + !!t.star + '" aria-label="' + (t.star ? 'Unstar' : 'Star') + ' task">' + I.star + '</button><button type="button" class="hollow__seal hollow__seal--sm" data-drclose aria-label="Close task">' + I.close + '</button></div>' +
       '<h2 class="h-dr__title" contenteditable="true" spellcheck="true" data-ttitle data-ph="Task name">' + esc(t.title) + '</h2>' +
       '<textarea class="h-dr__det" data-prop="notes" rows="1" placeholder="Add details" aria-label="Details">' + esc(t.notes || '') + '</textarea>' +
-      '<div class="h-props">' +
+      '<details class="h-more" data-more' + (moreOpen ? ' open' : '') + '><summary>More options</summary><div class="h-props">' +
         prop('List', '<select data-prop="list">' + S.lists.map(function (L) { return '<option value="' + L.id + '"' + (t.list === L.id ? ' selected' : '') + '>' + esc(L.name) + '</option>'; }).join('') + '</select>') +
         prop('Subject', '<select data-prop="subj"><option value="">None</option>' + SUBJ.map(function (s) { return '<option' + (t.subj === s ? ' selected' : '') + '>' + s + '</option>'; }).join('') + '</select>') +
         prop('Date', '<input type="date" data-prop="due" value="' + (t.due || '') + '"><input type="time" data-prop="time" value="' + (t.time || '') + '" aria-label="Time"><span class="h-quick"><button type="button" data-qd="0">Today</button><button type="button" data-qd="1">Tomorrow</button><button type="button" data-qd="x">Clear</button></span>') +
@@ -556,7 +557,7 @@
         prop('Priority', '<span class="h-seg">' + [0, 1, 2, 3].map(function (n) { return '<button type="button" data-pri="' + n + '" aria-pressed="' + ((t.pri || 0) === n) + '">' + (n ? '<span class="h-pri h-pri--' + n + '">' + I.flag + '</span>' + ['', 'Low', 'Medium', 'High'][n] : 'None') + '</button>'; }).join('') + '</span>') +
         prop('Test bank', '<select data-prop="bank"><option value="">Not linked</option>' + banks.map(function (b) { return '<option value="' + b.id + '"' + (t.bank && t.bank.id === b.id ? ' selected' : '') + '>' + b.name + '</option>'; }).join('') + '</select>' + (t.bank ? '<label class="h-inl">Goal <input type="number" min="1" max="500" data-prop="bankn" value="' + t.bank.n + '"> questions</label><div class="h-prog"><i style="width:' + Math.round(p.got / p.n * 100) + '%"></i></div><small class="h-note">' + p.got + ' answered since you linked it. It ticks itself when you reach the goal.</small><button type="button" class="h-btn h-btn--ghost" data-openbank="' + t.bank.id + '">' + I.bank + 'Open the bank</button>' : '')) +
         prop('Focus', '<label class="h-inl">Plan <input type="number" min="0" max="600" step="5" data-prop="mins" value="' + (t.mins || '') + '" placeholder="0"> min</label><span class="h-note">' + (t.focused || 0) + ' min focused so far</span>' + (t.done ? '' : '<button type="button" class="h-btn" data-focus="' + t.id + '">' + I.play + 'Focus on this</button>')) +
-      '</div>' +
+      '</div></details>' +
       '<h4 class="h-dr__h">Subtasks</h4><ul class="h-dr__subs">' + (t.subs || []).map(function (x) { return '<li class="h-sub' + (x.done ? ' is-done' : '') + '">' + subCheck(t, x) + '<input data-subedit="' + x.id + '" value="' + esc(x.title) + '" aria-label="Subtask"><button type="button" class="h-ra h-ra--x" data-subdel="' + t.id + ':' + x.id + '" aria-label="Remove subtask" title="Remove">' + I.close + '</button></li>'; }).join('') + '</ul>' +
       '<form class="h-subform" data-subform autocomplete="off"><span aria-hidden="true">' + I.plus + '</span><input data-subadd placeholder="Add a subtask" aria-label="Add a subtask"></form>' +
       '<h4 class="h-dr__h">Notes and steps</h4><div class="h-dr__doc" data-drdoc></div>' +
@@ -565,6 +566,7 @@
     if (drEditor) drEditor.destroy();
     drEditor = window.__Notes.mount($('[data-drdoc]', drawer), t, { placeholder: 'Add notes, or / for steps and more', onChange: function () { save(); refreshRowSoon(); }, pages: function () { return live(); }, tasks: function () { return S.tasks.filter(function (x) { return x.id !== t.id; }); }, page: function (id) { return pageById(id); }, openPage: function (id) { closeDrawer(); S.view = 'pages'; curPage = id; render(); }, openRef: function (ref) { var k = ref.split(':'); if (k[0] === 'page') { closeDrawer(); S.view = 'pages'; curPage = k[1]; render(); } else openDrawer(k[1]); } });
     var det = $('[data-prop="notes"]', drawer); if (det) fitArea(det);
+    var mo = $('[data-more]', drawer); if (mo) mo.addEventListener('toggle', function () { moreOpen = mo.open; });
     var g = G(); if (!quiet && g && !calm.matches) g.fromTo(drawer, { x: 60, opacity: 0 }, { x: 0, opacity: 1, duration: .4, ease: 'power3.out' });
   }
   function fitArea(a) { a.style.height = 'auto'; a.style.height = a.scrollHeight + 'px'; }
@@ -734,6 +736,21 @@
     }
   }
   var toastT = 0, toastFn = null, toastEl = $('[data-toast]', root);
+  /* add subtasks right under the task, one after another */
+  function subInline(t) {
+    var li = $('[data-task="' + t.id + '"]', main); if (!li || t.done) { openDrawer(t.id); return; }
+    var ul = $('.h-subs', li); if (!ul) { ul = el('ul', 'h-subs'); li.appendChild(ul); }
+    var row = el('li', 'h-sub h-sub--new', '<span class="h-leaf h-leaf--sm" aria-hidden="true"><span></span></span><input placeholder="Subtask" aria-label="New subtask">');
+    ul.appendChild(row); var inp = $('input', row), gone = false; inp.focus();
+    function finish(again) {
+      if (gone) return; gone = true; var v = inp.value.trim();
+      if (v) { t.subs = t.subs || []; t.subs.push({ id: uid(), title: v }); save(); }
+      var pp = $('.h-paper', main), sc = pp ? pp.scrollTop : 0; render(); pp = $('.h-paper', main); if (pp) pp.scrollTop = sc;
+      if (again && v) subInline(t);
+    }
+    inp.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); finish(true); } else if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); inp.value = ''; finish(false); } });
+    inp.addEventListener('blur', function () { setTimeout(function () { finish(false); }, 80); });
+  }
   function taskMenu(anchor, t) {
     if (!t) return;
     openPop(anchor, '<button type="button" class="h-pop__i" data-tm="sub">' + I.plus + 'Add a subtask</button>' +
@@ -742,7 +759,7 @@
       '<hr><small class="h-pop__k">Move to</small>' + S.lists.map(function (L) { return '<button type="button" class="h-pop__i" data-tm="mv" data-to="' + L.id + '"><i class="h-ldot" style="--c:' + L.c + '"></i>' + esc(L.name) + (t.list === L.id ? '<span class="h-pop__ok">✓</span>' : '') + '</button>'; }).join('') +
       '<hr><button type="button" class="h-pop__i is-danger" data-tm="del">' + I.trash + 'Delete</button>', function (e) {
       var b = e.target.closest('[data-tm]'); if (!b) return; var k = b.dataset.tm; closePop();
-      if (k === 'sub') { openDrawer(t.id); setTimeout(function () { var i = $('[data-subadd]', drawer); if (i) i.focus(); }, 60); }
+      if (k === 'sub') subInline(t);
       else if (k === 'star') { t.star = !t.star; t.starAt = t.star ? Date.now() : null; save(); render(); }
       else if (k === 'today') { t.due = dkey(today()); save(); render(); }
       else if (k === 'mv') { t.list = b.dataset.to; save(); render(); toastUndo('Moved to ' + listById(t.list).name + '.'); }
