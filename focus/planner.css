@@ -697,3 +697,8 @@ html.hollow-open{overflow:hidden}
 .hollow.has-drawer .h-fab{opacity:0;pointer-events:none}
 @media (max-width:860px){.h-fab{right:20px;bottom:22px;width:56px;height:56px}}
 .hollow .h-fab{color:#fffdf8}
+
+/* the hollow is always a light paper room, even when the device is in dark mode */
+.hollow{color-scheme:light}
+.h-dayform input{color:#2a1d12;background:#fffdf8;font:600 13px var(--font-ui);caret-color:#55711f}
+.h-dayform input::placeholder{color:#b9a37a}
