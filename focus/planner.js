@@ -1,7 +1,7 @@
 /* Testoo · The Hollow — a planner inside the tree.
    To-do list with smart quick-add, a weekly calendar, and Notion-style pages.
    Tasks link to subjects, to the test banks (questions answered), to Bloom
-   (focus minutes) and to the tree (finished tasks hang as fruit on the canopy). */
+   (focus minutes). */
 (function () {
   'use strict';
   var KEY = 'testoo.planner';
@@ -119,24 +119,7 @@
     active: function () { syncLinks(); var t = S.active && byId(S.active.id); return t && !t.done ? t : null; }
   };
 
-  /* fruit on the canopy: one for every task finished this week */
-  var fruitLayer = null;
-  function fruitHost() {
-    var flora = document.querySelector('.flora'); if (!flora || fruitLayer) return fruitLayer;
-    fruitLayer = el('div', 'fruitlayer'); fruitLayer.setAttribute('aria-hidden', 'true'); flora.parentNode.insertBefore(fruitLayer, flora.nextSibling);
-    (function track() { if (flora.style.transform) fruitLayer.style.transform = flora.style.transform; requestAnimationFrame(track); })();
-    return fruitLayer;
-  }
-  function paintFruit(popId) {
-    var host = fruitHost(), C = window.__CANOPY; if (!host || !C) return;
-    var since = weekStart(today()).getTime(), done = S.tasks.filter(function (t) { return t.done && t.doneAt >= since; }).sort(function (a, b) { return a.doneAt - b.doneAt; }).slice(-40);
-    host.innerHTML = done.map(function (t, k) {
-      var p = C[(C.length - 1 - k * 7 % C.length + C.length) % C.length], c = scol(t.subj);
-      return '<i class="fruit' + (t.id === popId ? ' is-new' : '') + '" style="left:' + (p[0] + 16) + 'px;top:' + (p[1] + 22) + 'px;--c:' + c + ';--d:' + (k % 7) * .37 + 's"><b></b></i>';
-    }).join('');
-  }
-  function waitTree() { if (window.__CANOPY && document.querySelector('.flora')) paintFruit(); else setTimeout(waitTree, 500); }
-  setTimeout(waitTree, 800);
+  function paintFruit() {}
 
   /* ================================================================
      DOM
@@ -199,7 +182,7 @@
   }
   function setMeta() {
     var t = today(), dt = dkey(t), due = S.tasks.filter(function (x) { return !x.done && x.due && x.due <= dt; }).length, wk = weekStart(t).getTime(), done = S.tasks.filter(function (x) { return x.done && x.doneAt >= wk; }).length;
-    $('[data-meta]', root).innerHTML = '<span><b>' + due + '</b> for today</span><span class="hollow__fruit"><i></i><b>' + done + '</b> fruit this week</span>';
+    $('[data-meta]', root).innerHTML = '<span><b>' + due + '</b> for today</span>';
   }
 
   /* ---------------- view: To-do ---------------- */
@@ -222,7 +205,7 @@
     var got = day.filter(function (t) { return t.done; }).length, shown = day.slice(0, 14);
     return '<div class="h-vine" role="img" aria-label="' + got + ' of ' + day.length + ' done today"><svg class="h-vine__stem" viewBox="0 0 100 10" preserveAspectRatio="none"><path d="M0 5 Q 12 1 25 5 T 50 5 T 75 5 T 100 5"/></svg>' +
       shown.map(function (t, i) { return '<i class="h-vine__leaf' + (t.done ? ' is-on' : '') + (i % 2 ? ' is-down' : '') + '" title="' + esc(t.title) + '"></i>'; }).join('') +
-      '<span class="h-vine__txt">' + (got === day.length ? 'Today’s vine is full 🍐' : got + ' of ' + day.length + ' leaves grown today') + '</span></div>';
+      '<span class="h-vine__txt">' + (got === day.length ? 'Today’s vine is full' : got + ' of ' + day.length + ' leaves grown today') + '</span></div>';
   }
   function viewList() {
     var list = S.tasks.filter(function (t) { return !S.filter || t.subj === S.filter; }), td = today(), dt = dkey(td);
@@ -604,7 +587,7 @@
     var row = btn.closest('.h-r,.h-card'); if (row) row.classList.toggle('is-done', t.done);
     btn.classList.toggle('is-done', t.done); btn.setAttribute('aria-pressed', String(t.done));
     setTimeout(function () { var pp = $('.h-paper', main), sc = pp ? pp.scrollTop : 0; render(); pp = $('.h-paper', main); if (pp) pp.scrollTop = sc; if (drawerId === id) openDrawer(id); }, t.done ? 650 : 0);
-    if (t.done) toastUndo('Done. A fruit grew on the tree.', function () { t.done = false; t.doneAt = null; save(); paintFruit(); render(); });
+    if (t.done) toastUndo('Done. Nice work.', function () { t.done = false; t.doneAt = null; save(); paintFruit(); render(); });
   }
   function delTask(id) {
     var t = byId(id); if (!t) return; var i = S.tasks.indexOf(t); S.tasks.splice(i, 1); if (S.active && S.active.id === id) S.active = null; save();

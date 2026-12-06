@@ -33,8 +33,6 @@ html.hollow-open{overflow:hidden}
 .hollow__tabs button[aria-selected=true]{color:#3f2a1a;background:linear-gradient(180deg,#fff1c2,#e3b75e 60%,#c4923a);box-shadow:0 4px 10px -4px #000}
 .hollow__meta{display:flex;gap:14px;margin-left:auto;font:700 12.5px var(--font-ui);color:#e9d7a8}
 .hollow__meta b{font:600 18px var(--font-display);color:#fff1c2;margin-right:4px}
-.hollow__fruit{display:flex;align-items:center;gap:6px}
-.hollow__fruit i{width:12px;height:12px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#ffe7a0,#e3963a 60%,#b85c1f);box-shadow:0 0 8px #ffb04a}
 .hollow__seal{position:relative;display:grid;place-items:center;flex:none;width:42px;height:42px;border:0;border-radius:50%;cursor:pointer;color:#ffe9d6;background:radial-gradient(circle at 35% 30%,#d24b3c,#9b2219 60%,#6e1510);box-shadow:0 5px 12px -4px #000a,inset 0 -3px #0004,inset 0 2px #fff3;transition:transform .25s}
 .hollow__seal:before{content:"";position:absolute;inset:5px;border-radius:50%;border:1.5px dashed #ffd9c466}
 .hollow__seal svg{width:16px;height:16px}
@@ -198,14 +196,6 @@ html.hollow-open{overflow:hidden}
 .hollow__toast button{height:24px;padding:0 10px;border:0;border-radius:999px;cursor:pointer;font:800 12px var(--font-ui);color:#3f2a1a;background:linear-gradient(180deg,#fff1c2,#e3b75e)}
 @keyframes hToast{from{opacity:0;transform:translateY(6px)}}
 
-/* fruit hanging on the canopy for finished tasks */
-.fruitlayer{position:absolute;left:0;top:0;z-index:2;width:1344px;height:756px;transform-origin:0 0;pointer-events:none;filter:brightness(var(--flora-light,1))}
-.fruit{position:absolute;width:22px;height:22px;margin:-11px;transform-origin:50% -6px;animation:fruitSway 4.2s ease-in-out var(--d) infinite}
-.fruit:before{content:"";position:absolute;left:50%;top:-9px;width:2px;height:11px;background:#5a3a24;transform:rotate(12deg)}
-.fruit b{position:absolute;inset:0;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff3c4 0 12%,color-mix(in srgb,var(--c) 30%,#ffb347) 30%,color-mix(in srgb,var(--c) 45%,#d0641f) 75%);box-shadow:0 0 14px 2px #ffb04acc,inset -3px -4px 5px #0003}
-.fruit.is-new{animation:fruitPop 1s cubic-bezier(.2,.9,.3,1.5),fruitSway 4.2s ease-in-out 1s infinite}
-@keyframes fruitSway{50%{transform:rotate(9deg)}}
-@keyframes fruitPop{0%{transform:scale(0) translateY(-30px)}60%{transform:scale(1.4)}100%{transform:scale(1)}}
 
 @media (max-width:860px){
  .hollow{padding:0}
@@ -227,7 +217,7 @@ html.hollow-open{overflow:hidden}
  .hollow__drawer{top:0;right:0;bottom:0;width:100%;border-radius:0}
  .h-add input{font-size:15px}
 }
-@media (prefers-reduced-motion:reduce){.hollow *,.fruit{animation:none!important;transition:none!important}}
+@media (prefers-reduced-motion:reduce){.hollow *{animation:none!important;transition:none!important}}
 
 /* ===== Pages: quiet, Notion-like ===== */
 .hollow__main[data-view=pages]{padding:0;overflow:hidden}
