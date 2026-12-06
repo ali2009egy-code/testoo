@@ -548,3 +548,123 @@ html.hollow-open{overflow:hidden}
 @media (min-width:861px){.h-pages{grid-template-columns:280px 1fr}}
 .h-pbody--wide{max-width:1040px}
 .h-paper--week .h-pbody--wide{max-width:1400px}
+
+/* ===== My tasks, Google Tasks ideas in the hollow's style ===== */
+.h-r{display:block;min-height:0;padding:0;gap:0}
+.h-r__line{position:relative;display:flex;align-items:center;gap:12px;min-height:46px;padding:6px 4px 6px 2px}
+.h-r__main{flex:1;min-width:0;display:flex;flex-direction:column}
+.h-r__main .h-r__t{flex:none;padding:3px 0}
+.h-r__d{margin:-1px 0 3px;font:600 12.5px/1.35 var(--font-ui);color:#a8916f;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.h-r__mprops{display:none}
+.h-p--rep svg{width:13px;height:13px}
+.h-star{flex:none;display:grid;place-items:center;width:30px;height:30px;padding:0;border:0;border-radius:8px;cursor:pointer;background:transparent;color:#cdbb98;opacity:0;transition:opacity .15s,color .2s,transform .3s cubic-bezier(.2,.9,.3,1.6)}
+.h-star svg{width:17px;height:17px}
+.h-r:hover .h-star,.h-star:focus-visible{opacity:1}
+.h-star:hover{color:#c4923a;background:#f6ecd3}
+.h-star.is-on{opacity:1;color:#e3a73a;transform:rotate(-8deg)}
+.h-star.is-on svg{fill:currentColor}
+.h-r.is-done .h-star{display:none}
+.h-r__grip{flex:none;display:grid;place-items:center;width:16px;height:26px;margin:0 -6px 0 -4px;color:#cdbb98;cursor:grab;opacity:0;touch-action:none;transition:opacity .15s}
+.h-r__grip svg{width:14px;height:14px}
+.h-r:hover .h-r__grip{opacity:1}
+.h-r.is-lift{position:relative;z-index:3;background:#fff8e2;box-shadow:0 14px 28px -16px #2a1d1299,0 0 0 1px #e9c46a}
+.h-r.is-lift .h-r__grip{cursor:grabbing;opacity:1}
+
+/* subtasks hang from their task like small leaves on a twig */
+.h-subs{margin:-4px 0 8px 14px;padding:0 0 0 22px;list-style:none;border-left:1.5px solid #e6dabf}
+.h-sub{position:relative;display:flex;align-items:center;gap:10px;min-height:32px;padding:2px 0}
+.h-sub:before{content:"";position:absolute;left:-22px;top:50%;width:16px;border-top:1.5px solid #e6dabf}
+.h-sub__t{flex:1;min-width:0;padding:3px 0;border:0;cursor:pointer;background:transparent;text-align:left;font:600 14px var(--font-ui);color:#4a3520;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.h-sub.is-done .h-sub__t,.h-sub.is-done input{color:#b9a37a;text-decoration:line-through;text-decoration-color:#cdbb98}
+.h-leaf--sm{width:22px;height:22px}
+.h-leaf--sm span{width:15px;height:15px;border-width:1.8px}
+.h-leaf--sm.is-done span:after{width:4px;height:7px;margin:0 0 0 3.5px}
+
+/* list header, sort button */
+.h-lhead{display:flex;align-items:center;gap:6px}
+.h-lhead .h-ptitle{outline:none;border-radius:6px}
+.h-lhead .h-ptitle[contenteditable]:hover{background:#f6ecd355}
+.h-lmenu{display:grid;place-items:center;width:34px;height:34px;padding:0;border:0;border-radius:9px;cursor:pointer;background:transparent;color:#b9a37a}
+.h-lmenu svg{width:18px;height:18px}
+.h-lmenu:hover{background:#f3e7c9;color:#3a2817}
+.h-sortb{display:inline-flex;align-items:center;gap:5px;height:28px;margin-left:auto;padding:0 10px;border:0;border-radius:7px;cursor:pointer;background:transparent;font:700 12.5px var(--font-ui);color:#a8916f}
+.h-sortb svg{width:11px;height:11px}
+.h-sortb:hover{background:#f6ecd3;color:#5e3b1c}
+.h-ldot{display:inline-block;width:11px;height:11px;border-radius:0 70%;background:var(--c);transform:rotate(-12deg)}
+.h-ldot--big{width:44px;height:44px;border-radius:0 70%;box-shadow:inset 0 -6px 0 #0000001a}
+.h-nav--list span{display:grid;place-items:center}
+.h-nav small.is-quiet{color:#a8916f;background:transparent}
+.h-quiet--list{margin:2px 2px 0;font-size:13px}
+
+/* the composer: a round + like Google Tasks, details and quick chips on demand */
+.h-new{align-items:flex-start;gap:12px;padding:10px 4px}
+.h-new__plus{flex:none;display:grid;place-items:center;width:30px;height:30px;margin-top:0;padding:0;border:0;border-radius:50%;cursor:pointer;background:#e9f0d4;color:#55711f;box-shadow:inset 0 0 0 1.5px #c8d8a0;transition:background .2s,color .2s,transform .3s cubic-bezier(.2,.9,.3,1.6)}
+.h-new__plus svg{width:16px;height:16px}
+.h-new__plus:hover{transform:rotate(90deg)}
+.h-new.is-on .h-new__plus,.h-new:focus-within .h-new__plus{background:#55711f;color:#fffdf8;box-shadow:0 6px 14px -6px #55711f}
+.h-new__body{flex:1;min-width:0}
+.h-new input[data-add-in]{width:100%;height:30px}
+.h-new__det{display:none;width:100%;height:24px;border:0;background:transparent;font:600 13.5px var(--font-ui);color:#7a6248;outline:none}
+.h-new__det::placeholder{color:#cdbb98}
+.h-new__chips{display:none;flex-wrap:wrap;align-items:center;gap:6px;margin-top:6px}
+.h-new.is-on .h-new__det{display:block}
+.h-new.is-on .h-new__chips{display:flex}
+.h-new__chips small{font:600 12px var(--font-ui);color:#cdbb98}
+.h-nc{display:inline-flex;align-items:center;gap:5px;height:28px;padding:0 11px;border:1px solid #e6dabf;border-radius:999px;cursor:pointer;background:#fffdf8;font:700 12.5px var(--font-ui);color:#7a6248;transition:background .15s,border-color .15s,color .15s}
+.h-nc svg{width:14px;height:14px}
+.h-nc:hover{border-color:#cdbb98;color:#3a2817}
+.h-nc[aria-pressed=true],.h-nc.is-on{background:#e9f0d4;border-color:#b9cf86;color:#55711f}
+.h-nc--star[aria-pressed=true]{background:#fff3d4;border-color:#ecc56a;color:#a0742f}
+.h-nc--star[aria-pressed=true] svg{fill:currentColor}
+.h-nc--date{padding-right:4px}
+.h-nc--date input{width:122px;height:24px;border:0;background:transparent;font:700 12px var(--font-ui);color:inherit;outline:none}
+.h-new kbd{margin-top:8px}
+.h-new .h-add__parse{position:static;margin-top:6px}
+.h-new .h-add__parse:not(:empty)+*{margin-top:0}
+.h-empty--leaf{display:flex;align-items:center;gap:12px;padding:16px 4px;color:#a8916f}
+.h-empty--leaf i{width:18px;height:18px;border-radius:0 70%;background:#e9f0d4;box-shadow:inset 0 0 0 1.8px #b9cf86;transform:rotate(-12deg)}
+.h-empty--leaf p{margin:0;font:italic 600 14px var(--font-display)}
+
+/* popover bits */
+.h-pop__i svg{width:15px;height:15px;color:#a8916f}
+.h-pop__k{display:block;padding:6px 8px 2px;font:800 10px var(--font-ui);letter-spacing:.16em;text-transform:uppercase;color:#b9a37a}
+.h-pop__ok{margin-left:auto;color:#55711f;font-weight:800}
+.h-pop__i.is-off{opacity:.45;cursor:default}
+.h-pop__dots{display:flex;gap:4px;padding:4px 8px 6px}
+.h-pop__dots button{display:grid;place-items:center;width:28px;height:28px;padding:0;border:0;border-radius:8px;cursor:pointer;background:transparent}
+.h-pop__dots button .h-ldot{width:14px;height:14px}
+.h-pop__dots button[aria-pressed=true]{background:#f3e7c9;box-shadow:inset 0 0 0 1.5px #d9c49c}
+
+/* drawer: star, details, subtasks */
+.h-dr__top{gap:6px}
+.h-star--dr{opacity:1;margin-left:4px}
+.h-dr__top .hollow__seal{margin-left:auto}
+.h-dr__det{display:block;width:100%;margin:-4px 0 12px;padding:4px 0;border:0;border-bottom:1px dashed transparent;background:transparent;resize:none;overflow:hidden;font:600 14.5px/1.5 var(--font-ui);color:#5e3b1c;outline:none}
+.h-dr__det::placeholder{color:#b9a37a}
+.h-dr__det:focus{border-bottom-color:#d9c49c}
+.h-prop__v input[type=time]{margin-left:6px}
+.h-dr__subs{margin:4px 0 0;padding:0;list-style:none}
+.h-dr__subs .h-sub{padding:2px 0;border-bottom:1px solid #eee3cb}
+.h-dr__subs .h-sub:before{display:none}
+.h-dr__subs input{flex:1;min-width:0;height:32px;border:0;background:transparent;font:600 14px var(--font-ui);color:#3a2817;outline:none}
+.h-dr__subs .h-ra--x{opacity:0}
+.h-dr__subs .h-sub:hover .h-ra--x,.h-dr__subs .h-ra--x:focus-visible{opacity:1}
+.h-subform{display:flex;align-items:center;gap:10px;margin:2px 0 6px;padding:4px 0}
+.h-subform span{display:grid;place-items:center;width:22px;height:22px;color:#b9a37a}
+.h-subform span svg{width:14px;height:14px}
+.h-subform input{flex:1;height:30px;border:0;background:transparent;font:600 14px var(--font-ui);color:#3a2817;outline:none}
+.h-subform input::placeholder{color:#cdbb98}
+.h-subform:focus-within span{color:#55711f}
+
+@media (max-width:860px){
+ .h-r__mprops{display:flex;flex-wrap:wrap;gap:4px 10px;margin-top:1px}
+ .h-r__mprops .h-p{font-size:11.5px}
+ .h-r__mprops .h-p--pri{display:none}
+ .h-star{opacity:1}
+ .h-star:not(.is-on){color:#ddcfb0}
+ .h-r__grip{opacity:1}
+ .h-r__acts .h-ra[data-focus]{display:none}
+ .h-subs{margin-left:12px}
+ .h-new__chips small{display:none}
+ .h-sortb{margin-left:0}
+}

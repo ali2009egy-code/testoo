@@ -73,14 +73,31 @@
   var S = load() || {};
   S.tasks = S.tasks || []; S.pages = S.pages || []; S.view = S.view || 'list'; S.active = S.active || null; S.filter = S.filter || null;
   if (!S.seeded) { S.seeded = true; seed(); }
+  var LC = ['#6f8f2a', '#c4862e', '#4f7fa8', '#9a5aa8', '#b0412f', '#3f8f7a'];
+  S.lists = S.lists && S.lists.length ? S.lists : [{ id: 'main', name: 'My tasks', c: LC[0] }];
+  S.sort = S.sort || 'date'; if (S.listId === undefined) S.listId = null;
+  S.tasks.forEach(function (t) { if (!t.list) t.list = 'main'; if (!t.subs) t.subs = []; if (t.ord == null) t.ord = t.created || 0; });
+  function listById(id) { for (var k = 0; k < S.lists.length; k++) if (S.lists[k].id === id) return S.lists[k]; return null; }
+  function inView(t) { if (S.listId === '*') return !!t.star; if (S.listId) return t.list === S.listId; return true; }
+  var REP = { daily: 'Every day', weekdays: 'School days (Sun–Thu)', weekly: 'Every week', monthly: 'Every month' };
+  function nextDue(t) {
+    var d = t.due ? dparse(t.due) : today(), r = t.rep;
+    if (d < today()) d = today();
+    if (r === 'daily') d = addDays(d, 1);
+    else if (r === 'weekdays') { do { d = addDays(d, 1); } while (d.getDay() === 5 || d.getDay() === 6); }
+    else if (r === 'weekly') d = addDays(d, 7);
+    else if (r === 'monthly') { d = new Date(d); d.setMonth(d.getMonth() + 1); }
+    return dkey(d);
+  }
+  function tlabel(t) { if (!t.time) return ''; var q = t.time.split(':'), h = +q[0]; return (h % 12 || 12) + (q[1] !== '00' ? ':' + q[1] : '') + (h < 12 ? ' AM' : ' PM'); }
   var saveT = 0;
   function save(now) { clearTimeout(saveT); var f = function () { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} }; if (now) f(); else saveT = setTimeout(f, 250); }
   function seed() {
     var t = today();
     S.tasks.push(
       { id: uid(), title: 'Solve 20 physics questions', subj: 'Physics', due: dkey(t), pri: 2, created: Date.now(), bank: { id: 'physics-g11-s1', n: 20, base: answered('physics-g11-s1') }, blocks: [] },
-      { id: uid(), title: 'Read the biology chapter on cells', subj: 'Biology', due: dkey(addDays(t, 1)), pri: 1, created: Date.now(), blocks: [{ id: uid(), t: 'todo', text: 'Cell membrane' }, { id: uid(), t: 'todo', text: 'Organelles' }, { id: uid(), t: 'todo', text: 'Make a summary page' }] },
-      { id: uid(), title: 'Plan the week', due: null, pri: 0, created: Date.now(), blocks: [] }
+      { id: uid(), title: 'Read the biology chapter on cells', subj: 'Biology', due: dkey(addDays(t, 1)), pri: 1, created: Date.now(), notes: 'Chapter 3. Write a one-page summary at the end.', subs: [{ id: uid(), title: 'Cell membrane' }, { id: uid(), title: 'Organelles' }, { id: uid(), title: 'Make a summary page' }], blocks: [] },
+      { id: uid(), title: 'Plan the week', due: null, pri: 0, star: true, starAt: Date.now(), rep: 'weekly', created: Date.now(), blocks: [] }
     );
     S.pages.push({ id: uid(), icon: '🌱', title: 'Welcome to the Hollow', cover: { k: 'paint', v: '50% 18%' }, updated: Date.now(), created: Date.now(), blocks: [
       { id: uid(), t: 'p', text: 'This is a page. Write anything here, like in Notion.' },
@@ -142,6 +159,10 @@
     leaf: '<svg viewBox="0 0 24 24"><path d="M5 19c0-8 5-13 15-14-1 10-6 15-14 15" fill="currentColor"/></svg>',
     grip: '<svg viewBox="0 0 24 24" fill="currentColor"><circle cx="9" cy="6" r="1.6"/><circle cx="15" cy="6" r="1.6"/><circle cx="9" cy="12" r="1.6"/><circle cx="15" cy="12" r="1.6"/><circle cx="9" cy="18" r="1.6"/><circle cx="15" cy="18" r="1.6"/></svg>'
   };
+  I.star = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M12 3.6l2.6 5.3 5.8.8-4.2 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8-4.2-4.1 5.8-.8z"/></svg>';
+  I.dots = '<svg viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="5.5" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="12" cy="18.5" r="1.8"/></svg>';
+  I.plus = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>';
+  I.rep = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 2l3 3-3 3"/><path d="M4 11V9a4 4 0 0 1 4-4h12"/><path d="M7 22l-3-3 3-3"/><path d="M20 13v2a4 4 0 0 1-4 4H4"/></svg>';
   var root = el('section', 'hollow'); root.hidden = true; root.setAttribute('role', 'dialog'); root.setAttribute('aria-modal', 'true'); root.setAttribute('aria-label', 'The Hollow, your planner');
   root.innerHTML =
     '<div class="hollow__room">' +
@@ -168,7 +189,9 @@
   function props(t) {
     var out = [], p = bankProgress(t), b = t.blocks || [], todo = b.filter(function (x) { return x.t === 'todo'; }), late = t.due && !t.done && dparse(t.due) < today();
     if (t.subj) out.push('<span class="h-p h-p--subj" style="--c:' + scol(t.subj) + '"><i></i>' + esc(t.subj) + '</span>');
-    if (t.due) out.push('<span class="h-p' + (late ? ' is-late' : '') + '">' + dlabel(t.due) + '</span>');
+    if (t.due) out.push('<span class="h-p' + (late ? ' is-late' : '') + '">' + dlabel(t.due) + (t.time ? ', ' + tlabel(t) : '') + '</span>');
+    if (t.rep) out.push('<span class="h-p h-p--rep" title="' + REP[t.rep] + '">' + I.rep + '</span>');
+    if ((t.subs || []).length) out.push('<span class="h-p" title="Subtasks">' + t.subs.filter(function (x) { return x.done; }).length + '/' + t.subs.length + '</span>');
     if (p) out.push('<span class="h-p h-p--bank" title="Questions answered in the bank"><i class="h-mini"><b style="width:' + Math.round(p.got / p.n * 100) + '%"></b></i>' + p.got + '/' + p.n + '</span>');
     if (t.focused || t.mins || (S.active && S.active.id === t.id)) out.push('<span class="h-p' + (S.active && S.active.id === t.id ? ' is-focus' : '') + '">' + (t.focused || 0) + (t.mins ? '/' + t.mins : '') + ' min</span>');
     if (todo.length) out.push('<span class="h-p">' + todo.filter(function (x) { return x.checked; }).length + '/' + todo.length + ' steps</span>');
@@ -176,10 +199,16 @@
     return out.join('');
   }
   function taskRow(t) {
-    return '<li class="h-r' + (t.done ? ' is-done' : '') + (S.active && S.active.id === t.id ? ' is-active' : '') + '" data-task="' + t.id + '" style="--c:' + scol(t.subj) + '">' + check(t) +
-      '<button type="button" class="h-r__t" data-open="' + t.id + '">' + esc(t.title) + '</button><span class="h-r__props">' + props(t) + '</span>' +
-      '<span class="h-r__acts">' + (t.done ? '' : '<button type="button" class="h-ra" data-focus="' + t.id + '" aria-label="Focus on this task" title="Focus on this">' + I.play + '</button>') + '<button type="button" class="h-ra" data-open="' + t.id + '" aria-label="Open" title="Open">' + I.chev + '</button><button type="button" class="h-ra h-ra--x" data-del="' + t.id + '" aria-label="Delete task" title="Delete">' + I.trash + '</button></span></li>';
+    var order = S.sort === 'order' && !t.done, subs = t.subs || [], note = (t.notes || '').split('\n')[0];
+    return '<li class="h-r' + (t.done ? ' is-done' : '') + (S.active && S.active.id === t.id ? ' is-active' : '') + '" data-task="' + t.id + '" style="--c:' + scol(t.subj) + '"><div class="h-r__line">' +
+      (order ? '<span class="h-r__grip" data-grip="' + t.id + '" title="Drag to reorder">' + I.grip + '</span>' : '') + check(t) +
+      '<div class="h-r__main"><button type="button" class="h-r__t" data-open="' + t.id + '">' + esc(t.title) + '</button>' + (note ? '<p class="h-r__d">' + esc(note) + '</p>' : '') + '<span class="h-r__mprops">' + props(t) + '</span></div>' +
+      '<span class="h-r__props">' + props(t) + '</span>' +
+      '<span class="h-r__acts">' + (t.done ? '' : '<button type="button" class="h-ra" data-focus="' + t.id + '" aria-label="Focus on this task" title="Focus on this">' + I.play + '</button>') + '<button type="button" class="h-ra" data-tmenu="' + t.id + '" aria-label="More options" title="More">' + I.dots + '</button></span>' +
+      '<button type="button" class="h-star' + (t.star ? ' is-on' : '') + '" data-star="' + t.id + '" aria-pressed="' + !!t.star + '" aria-label="' + (t.star ? 'Unstar' : 'Star') + ' task" title="' + (t.star ? 'Starred' : 'Star') + '">' + I.star + '</button></div>' +
+      (subs.length && !t.done ? '<ul class="h-subs">' + subs.map(function (x) { return '<li class="h-sub' + (x.done ? ' is-done' : '') + '">' + subCheck(t, x) + '<button type="button" class="h-sub__t" data-open="' + t.id + '">' + esc(x.title) + '</button></li>'; }).join('') + '</ul>' : '') + '</li>';
   }
+  function subCheck(t, x) { return '<button type="button" class="h-leaf h-leaf--sm' + (x.done ? ' is-done' : '') + '" data-subdone="' + t.id + ':' + x.id + '" aria-pressed="' + !!x.done + '" aria-label="' + (x.done ? 'Mark step as not done' : 'Mark step as done') + '"><span aria-hidden="true"></span></button>'; }
   function setMeta() {
     var t = today(), dt = dkey(t), due = S.tasks.filter(function (x) { return !x.done && x.due && x.due <= dt; }).length, wk = weekStart(t).getTime(), done = S.tasks.filter(function (x) { return x.done && x.doneAt >= wk; }).length;
     $('[data-meta]', root).innerHTML = '<span><b>' + due + '</b> for today</span>';
@@ -207,21 +236,48 @@
       shown.map(function (t, i) { return '<i class="h-vine__leaf' + (t.done ? ' is-on' : '') + (i % 2 ? ' is-down' : '') + '" title="' + esc(t.title) + '"></i>'; }).join('') +
       '<span class="h-vine__txt">' + (got === day.length ? 'Today’s vine is full' : got + ' of ' + day.length + ' leaves grown today') + '</span></div>';
   }
+  var compose = { due: null, star: false };
+  var SORTS = [['order', 'My order'], ['date', 'Date'], ['starred', 'Starred recently'], ['title', 'Title']];
   function viewList() {
-    var list = S.tasks.filter(function (t) { return !S.filter || t.subj === S.filter; }), td = today(), dt = dkey(td);
-    var nToday = S.tasks.filter(function (t) { return !t.done && t.due && t.due <= dt; }).length, nOpen = S.tasks.filter(function (t) { return !t.done; }).length;
+    var td = today(), dt = dkey(td), real = S.listId && S.listId !== '*' ? listById(S.listId) : null;
+    if (S.listId && S.listId !== '*' && !real) S.listId = null;
+    var base = S.tasks.filter(function (t) { return inView(t) && (!S.filter || t.subj === S.filter); });
+    var open = base.filter(function (t) { return !t.done; }), doneL = base.filter(function (t) { return t.done; }).sort(function (a, b) { return b.doneAt - a.doneAt; });
+    var nToday = open.filter(function (t) { return t.due && t.due <= dt; }).length;
+    var icon = S.listId === '*' ? '⭐' : real ? '<i class="h-ldot h-ldot--big" style="--c:' + real.c + '"></i>' : '🍃', name = S.listId === '*' ? 'Starred' : real ? real.name : 'All tasks';
+    var sortName = SORTS.filter(function (x) { return x[0] === S.sort; })[0][1];
     var html = '<article class="h-paper h-paper--tasks"><div class="h-pbody h-pbody--wide">' +
-      pageHead('🍃', 'My tasks', td.toLocaleDateString('en', { weekday: 'long', day: 'numeric', month: 'long' }) + ' · ' + (nToday ? nToday + ' for today' : 'nothing due today') + ' · ' + nOpen + ' open', { k: 'paint', v: '50% 14%' }) +
-      vineHTML() +
-      '<div class="h-tf">' + ['All'].concat(SUBJ.filter(function (sb) { return S.tasks.some(function (t) { return t.subj === sb; }); })).map(function (sb) { var on = sb === 'All' ? !S.filter : S.filter === sb; return '<button type="button" class="h-tf__b" data-filter="' + (sb === 'All' ? '' : sb) + '" aria-pressed="' + on + '"' + (sb !== 'All' ? ' style="--c:' + scol(sb) + '"' : '') + '>' + (sb !== 'All' ? '<i></i>' : '') + sb + '</button>'; }).join('') + '</div>' +
-      '<form class="h-new" data-add autocomplete="off"><span class="h-new__plus" aria-hidden="true">+</span><input data-add-in placeholder="New task… try “20 physics questions tomorrow !!”" aria-label="Add a task"><kbd>Enter</kbd><div class="h-add__parse" data-parse></div></form>';
-    GROUPS.forEach(function (g) {
-      var items = list.filter(function (t) { return groupOf(t) === g[0]; }).sort(function (a, b) { return g[0] === 'done' ? b.doneAt - a.doneAt : (b.pri || 0) - (a.pri || 0) || String(a.due || '').localeCompare(String(b.due || '')) || a.created - b.created; });
-      if (!items.length && g[0] !== 'today') return;
-      var openG = openGroups[g[0]] !== false;
-      html += '<section class="h-g h-g--' + g[0] + '"><button type="button" class="h-g__head" data-group="' + g[0] + '" aria-expanded="' + openG + '"><span class="h-g__chev"><svg viewBox="0 0 12 12"><path d="M4 2.5l4 3.5-4 3.5" fill="currentColor"/></svg></span><h3>' + g[1] + '</h3><small>' + items.length + '</small></button>' +
-        (openG ? (items.length ? '<ul class="h-rs">' + items.slice(0, g[0] === 'done' ? 30 : 200).map(taskRow).join('') + '</ul>' : '<p class="h-empty">A clear day. Add a task above, or plan the week.</p>') : '') + '</section>';
+      '<div class="h-cover h-cover--slim" style="' + coverStyle({ k: 'paint', v: '50% 14%' }) + '"></div>' +
+      '<div class="h-phead h-phead--fixed has-cover"><span class="h-picon h-picon--static">' + icon + '</span>' +
+      '<div class="h-lhead"><h1 class="h-ptitle"' + (real ? ' contenteditable="true" spellcheck="false" data-ltitle' : '') + '>' + esc(name) + '</h1><button type="button" class="h-lmenu" data-lmenu aria-label="List options" title="List options">' + I.dots + '</button></div>' +
+      '<p class="h-psub">' + td.toLocaleDateString('en', { weekday: 'long', day: 'numeric', month: 'long' }) + ' · ' + (nToday ? nToday + ' for today' : 'nothing due today') + ' · ' + open.length + ' open</p></div>' +
+      (S.listId ? '' : vineHTML()) +
+      '<div class="h-tf">' + ['All'].concat(SUBJ.filter(function (sb) { return S.tasks.some(function (t) { return t.subj === sb; }); })).map(function (sb) { var on = sb === 'All' ? !S.filter : S.filter === sb; return '<button type="button" class="h-tf__b" data-filter="' + (sb === 'All' ? '' : sb) + '" aria-pressed="' + on + '"' + (sb !== 'All' ? ' style="--c:' + scol(sb) + '"' : '') + '>' + (sb !== 'All' ? '<i></i>' : '') + sb + '</button>'; }).join('') +
+      '<button type="button" class="h-sortb" data-lmenu>Sort: ' + sortName + ' <svg viewBox="0 0 12 12"><path d="M3 4.5l3 3 3-3" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></button></div>' +
+      '<form class="h-new" data-add autocomplete="off"><button type="button" class="h-new__plus" data-newgo aria-label="Add a task">' + I.plus + '</button><div class="h-new__body">' +
+        '<input data-add-in placeholder="Add a task" aria-label="Add a task">' +
+        '<input class="h-new__det" data-add-det placeholder="Details" aria-label="Details">' +
+        '<div class="h-new__chips"><button type="button" class="h-nc" data-nd="0" aria-pressed="' + (compose.due === dt) + '">Today</button><button type="button" class="h-nc" data-nd="1" aria-pressed="' + (compose.due === dkey(addDays(td, 1))) + '">Tomorrow</button>' +
+        '<label class="h-nc h-nc--date">' + I.cal + '<input type="date" data-nd-pick value="' + (compose.due || '') + '" aria-label="Pick a date"></label>' +
+        '<button type="button" class="h-nc h-nc--star" data-nstar aria-pressed="' + (compose.star || S.listId === '*') + '">' + I.star + 'Star</button>' +
+        '<small>or type “20 physics questions tomorrow !!”</small></div>' +
+        '<div class="h-add__parse" data-parse></div></div><kbd>Enter</kbd><button type="submit" hidden></button></form>';
+    var sections = [];
+    if (S.sort === 'date') GROUPS.forEach(function (g) { if (g[0] === 'done') return; var items = open.filter(function (t) { return groupOf(t) === g[0]; }).sort(function (a, b) { return String(a.due || '').localeCompare(String(b.due || '')) || String(a.time || '99').localeCompare(String(b.time || '99')) || (b.pri || 0) - (a.pri || 0) || a.created - b.created; }); if (items.length || g[0] === 'today') sections.push([g[0], g[1], items]); });
+    else {
+      var cmp = S.sort === 'order' ? function (a, b) { return a.ord - b.ord; } : S.sort === 'starred' ? function (a, b) { return (b.star ? b.starAt || 1 : 0) - (a.star ? a.starAt || 1 : 0) || a.ord - b.ord; } : function (a, b) { return a.title.localeCompare(b.title); };
+      sections.push(['flat', null, open.slice().sort(cmp)]);
+    }
+    sections.forEach(function (sec) {
+      var openG = openGroups[sec[0]] !== false, items = sec[2];
+      html += '<section class="h-g h-g--' + sec[0] + '">' + (sec[1] ? '<button type="button" class="h-g__head" data-group="' + sec[0] + '" aria-expanded="' + openG + '"><span class="h-g__chev"><svg viewBox="0 0 12 12"><path d="M4 2.5l4 3.5-4 3.5" fill="currentColor"/></svg></span><h3>' + sec[1] + '</h3><small>' + items.length + '</small></button>' : '') +
+        (openG || !sec[1] ? (items.length ? '<ul class="h-rs" data-rs="' + sec[0] + '">' + items.map(taskRow).join('') + '</ul>' : '<div class="h-empty h-empty--leaf"><i></i><p>' + (S.listId === '*' ? 'No starred tasks. Tap the star on a task to keep it here.' : open.length ? 'A clear day. Add a task above, or plan the week.' : 'All done here. Nicely done.') + '</p></div>') : '') + '</section>';
     });
+    if (doneL.length) {
+      var od = openGroups.done === true;
+      html += '<section class="h-g h-g--done"><button type="button" class="h-g__head" data-group="done" aria-expanded="' + od + '"><span class="h-g__chev"><svg viewBox="0 0 12 12"><path d="M4 2.5l4 3.5-4 3.5" fill="currentColor"/></svg></span><h3>Completed</h3><small>' + doneL.length + '</small></button>' +
+        (od ? '<ul class="h-rs">' + doneL.slice(0, 50).map(taskRow).join('') + '</ul>' : '') + '</section>';
+    }
     return html + '</div></article>';
   }
 
@@ -286,10 +342,13 @@
   function rel(ts) { var m = Math.round((Date.now() - ts) / 60000); return m < 1 ? 'just now' : m < 60 ? m + ' min ago' : m < 1440 ? Math.round(m / 60) + ' h ago' : new Date(ts).toLocaleDateString('en', { day: 'numeric', month: 'short' }); }
   function sideHTML() {
     var L = live(), favs = L.filter(function (p) { return p.fav; }), trash = S.pages.filter(function (p) { return p.trashed; }).length, dt = dkey(today());
-    var nT = S.tasks.filter(function (t) { return !t.done && t.due && t.due <= dt; }).length, nW = S.tasks.filter(function (t) { var w0 = dkey(weekStart(today())), w1 = dkey(addDays(weekStart(today()), 6)); return !t.done && t.due && t.due >= w0 && t.due <= w1; }).length;
+    var nS = S.tasks.filter(function (t) { return !t.done && t.star; }).length, nT = S.tasks.filter(function (t) { return !t.done && t.due && t.due <= dt; }).length, nW = S.tasks.filter(function (t) { var w0 = dkey(weekStart(today())), w1 = dkey(addDays(weekStart(today()), 6)); return !t.done && t.due && t.due >= w0 && t.due <= w1; }).length;
     return '<aside class="h-side"><button type="button" class="h-find" data-find><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.2-4.2"/></svg><span>Search</span><kbd>Ctrl K</kbd></button>' +
-      '<button type="button" class="h-nav" data-go="list" aria-current="' + (S.view === 'list') + '"><span>🍃</span><b>My tasks</b>' + (nT ? '<small>' + nT + '</small>' : '') + '</button>' +
+      '<button type="button" class="h-nav" data-go="list" data-lid="" aria-current="' + (S.view === 'list' && !S.listId) + '"><span>🍃</span><b>All tasks</b>' + (nT ? '<small>' + nT + '</small>' : '') + '</button>' +
+      '<button type="button" class="h-nav" data-go="list" data-lid="*" aria-current="' + (S.view === 'list' && S.listId === '*') + '"><span>⭐</span><b>Starred</b>' + (nS ? '<small class="is-quiet">' + nS + '</small>' : '') + '</button>' +
       '<button type="button" class="h-nav" data-go="week" aria-current="' + (S.view === 'week') + '"><span>🗓️</span><b>This week</b>' + (nW ? '<small>' + nW + '</small>' : '') + '</button>' +
+      '<h4>Lists</h4>' + S.lists.map(function (L) { var n = S.tasks.filter(function (t) { return t.list === L.id && !t.done; }).length; return '<button type="button" class="h-nav h-nav--list" data-go="list" data-lid="' + L.id + '" aria-current="' + (S.view === 'list' && S.listId === L.id) + '"><span><i class="h-ldot" style="--c:' + L.c + '"></i></span><b>' + esc(L.name) + '</b>' + (n ? '<small class="is-quiet">' + n + '</small>' : '') + '</button>'; }).join('') +
+      '<button type="button" class="h-quiet h-quiet--list" data-newlist>+ New list</button>' +
       (favs.length ? '<h4>Favourites</h4><ul class="h-tree">' + favs.map(function (p) { return '<li><div class="h-row' + (S.view === 'pages' && p.id === curPage ? ' is-cur' : '') + '" style="--d:0"><span class="h-row__arrow is-leaf"></span><button type="button" class="h-row__go" data-page="' + p.id + '"><span>' + (p.icon || '📄') + '</span><b>' + esc(p.title || 'Untitled') + '</b></button></div></li>'; }).join('') + '</ul>' : '') +
       '<h4>Pages</h4><ul class="h-tree">' + treeHTML(null, 0) + '</ul>' +
       '<button type="button" class="h-quiet" data-newpage>+ New page</button>' +
@@ -374,7 +433,7 @@
     var g = G(); if (g && !calm.matches) g.fromTo(pop, { y: -4, opacity: 0 }, { y: 0, opacity: 1, duration: .18 });
   }
   function closePop() { pop.hidden = true; pop.onclick = null; }
-  document.addEventListener('mousedown', function (e) { if (!pop.hidden && !pop.contains(e.target) && !e.target.closest('[data-pagemenu],[data-pmenu],[data-icon-pick],[data-cover-pick],[data-trash]')) closePop(); }, true);
+  document.addEventListener('mousedown', function (e) { if (!pop.hidden && !pop.contains(e.target) && !e.target.closest('[data-pagemenu],[data-pmenu],[data-icon-pick],[data-cover-pick],[data-trash],[data-tmenu],[data-lmenu]')) closePop(); }, true);
   function pageMenu(anchor, p) {
     var w = editor ? editor.words() : { words: 0, chars: 0 };
     openPop(anchor, '<div class="h-fonts">' + [['serif', 'Ag', 'Book'], ['sans', 'Ag', 'Clean'], ['mono', 'Ag', 'Mono']].map(function (f) { return '<button type="button" data-font="' + f[0] + '" aria-pressed="' + ((p.font || 'serif') === f[0]) + '" class="font-' + f[0] + '"><b>' + f[1] + '</b><small>' + f[2] + '</small></button>'; }).join('') + '</div>' +
@@ -481,27 +540,34 @@
      ================================================================ */
   var drawerId = null;
   var drEditor = null;
-  function openDrawer(id) {
+  function openDrawer(id, quiet) {
     var t = byId(id); if (!t) return; drawerId = id; t.blocks = t.blocks || [];
     var banks = (BANKS[t.subj] || []).concat(Object.keys(BANKS).filter(function (s) { return s !== t.subj; }).reduce(function (a, s) { return a.concat(BANKS[s]); }, []));
     var p = bankProgress(t);
     drawer.innerHTML = '<div class="h-dr" style="--c:' + scol(t.subj) + '"><div class="h-dr__ribbon"></div>' +
-      '<div class="h-dr__top">' + check(t) + '<button type="button" class="hollow__seal hollow__seal--sm" data-drclose aria-label="Close task">' + I.close + '</button></div>' +
+      '<div class="h-dr__top">' + check(t) + '<button type="button" class="h-star h-star--dr' + (t.star ? ' is-on' : '') + '" data-star="' + t.id + '" aria-pressed="' + !!t.star + '" aria-label="' + (t.star ? 'Unstar' : 'Star') + ' task">' + I.star + '</button><button type="button" class="hollow__seal hollow__seal--sm" data-drclose aria-label="Close task">' + I.close + '</button></div>' +
       '<h2 class="h-dr__title" contenteditable="true" spellcheck="true" data-ttitle data-ph="Task name">' + esc(t.title) + '</h2>' +
+      '<textarea class="h-dr__det" data-prop="notes" rows="1" placeholder="Add details" aria-label="Details">' + esc(t.notes || '') + '</textarea>' +
       '<div class="h-props">' +
+        prop('List', '<select data-prop="list">' + S.lists.map(function (L) { return '<option value="' + L.id + '"' + (t.list === L.id ? ' selected' : '') + '>' + esc(L.name) + '</option>'; }).join('') + '</select>') +
         prop('Subject', '<select data-prop="subj"><option value="">None</option>' + SUBJ.map(function (s) { return '<option' + (t.subj === s ? ' selected' : '') + '>' + s + '</option>'; }).join('') + '</select>') +
-        prop('Date', '<input type="date" data-prop="due" value="' + (t.due || '') + '"><span class="h-quick"><button type="button" data-qd="0">Today</button><button type="button" data-qd="1">Tomorrow</button><button type="button" data-qd="x">Clear</button></span>') +
+        prop('Date', '<input type="date" data-prop="due" value="' + (t.due || '') + '"><input type="time" data-prop="time" value="' + (t.time || '') + '" aria-label="Time"><span class="h-quick"><button type="button" data-qd="0">Today</button><button type="button" data-qd="1">Tomorrow</button><button type="button" data-qd="x">Clear</button></span>') +
+        prop('Repeat', '<select data-prop="rep"><option value="">Does not repeat</option>' + Object.keys(REP).map(function (k) { return '<option value="' + k + '"' + (t.rep === k ? ' selected' : '') + '>' + REP[k] + '</option>'; }).join('') + '</select>' + (t.rep ? '<small class="h-note">When you finish it, the next one appears by itself.</small>' : '')) +
         prop('Priority', '<span class="h-seg">' + [0, 1, 2, 3].map(function (n) { return '<button type="button" data-pri="' + n + '" aria-pressed="' + ((t.pri || 0) === n) + '">' + (n ? '<span class="h-pri h-pri--' + n + '">' + I.flag + '</span>' + ['', 'Low', 'Medium', 'High'][n] : 'None') + '</button>'; }).join('') + '</span>') +
         prop('Test bank', '<select data-prop="bank"><option value="">Not linked</option>' + banks.map(function (b) { return '<option value="' + b.id + '"' + (t.bank && t.bank.id === b.id ? ' selected' : '') + '>' + b.name + '</option>'; }).join('') + '</select>' + (t.bank ? '<label class="h-inl">Goal <input type="number" min="1" max="500" data-prop="bankn" value="' + t.bank.n + '"> questions</label><div class="h-prog"><i style="width:' + Math.round(p.got / p.n * 100) + '%"></i></div><small class="h-note">' + p.got + ' answered since you linked it. It ticks itself when you reach the goal.</small><button type="button" class="h-btn h-btn--ghost" data-openbank="' + t.bank.id + '">' + I.bank + 'Open the bank</button>' : '')) +
         prop('Focus', '<label class="h-inl">Plan <input type="number" min="0" max="600" step="5" data-prop="mins" value="' + (t.mins || '') + '" placeholder="0"> min</label><span class="h-note">' + (t.focused || 0) + ' min focused so far</span>' + (t.done ? '' : '<button type="button" class="h-btn" data-focus="' + t.id + '">' + I.play + 'Focus on this</button>')) +
       '</div>' +
+      '<h4 class="h-dr__h">Subtasks</h4><ul class="h-dr__subs">' + (t.subs || []).map(function (x) { return '<li class="h-sub' + (x.done ? ' is-done' : '') + '">' + subCheck(t, x) + '<input data-subedit="' + x.id + '" value="' + esc(x.title) + '" aria-label="Subtask"><button type="button" class="h-ra h-ra--x" data-subdel="' + t.id + ':' + x.id + '" aria-label="Remove subtask" title="Remove">' + I.close + '</button></li>'; }).join('') + '</ul>' +
+      '<form class="h-subform" data-subform autocomplete="off"><span aria-hidden="true">' + I.plus + '</span><input data-subadd placeholder="Add a subtask" aria-label="Add a subtask"></form>' +
       '<h4 class="h-dr__h">Notes and steps</h4><div class="h-dr__doc" data-drdoc></div>' +
       '<div class="h-dr__foot"><button type="button" class="h-btn h-btn--danger" data-del="' + t.id + '">' + I.trash + 'Delete task</button><small>Created ' + new Date(t.created || Date.now()).toLocaleDateString('en', { day: 'numeric', month: 'short' }) + '</small></div></div>';
     drawer.hidden = false; root.classList.add('has-drawer');
     if (drEditor) drEditor.destroy();
     drEditor = window.__Notes.mount($('[data-drdoc]', drawer), t, { placeholder: 'Add notes, or / for steps and more', onChange: function () { save(); refreshRowSoon(); }, pages: function () { return live(); }, tasks: function () { return S.tasks.filter(function (x) { return x.id !== t.id; }); }, page: function (id) { return pageById(id); }, openPage: function (id) { closeDrawer(); S.view = 'pages'; curPage = id; render(); }, openRef: function (ref) { var k = ref.split(':'); if (k[0] === 'page') { closeDrawer(); S.view = 'pages'; curPage = k[1]; render(); } else openDrawer(k[1]); } });
-    var g = G(); if (g && !calm.matches) g.fromTo(drawer, { x: 60, opacity: 0 }, { x: 0, opacity: 1, duration: .4, ease: 'power3.out' });
+    var det = $('[data-prop="notes"]', drawer); if (det) fitArea(det);
+    var g = G(); if (!quiet && g && !calm.matches) g.fromTo(drawer, { x: 60, opacity: 0 }, { x: 0, opacity: 1, duration: .4, ease: 'power3.out' });
   }
+  function fitArea(a) { a.style.height = 'auto'; a.style.height = a.scrollHeight + 'px'; }
   function prop(name, body) { return '<div class="h-prop"><span class="h-prop__k">' + name + '</span><div class="h-prop__v">' + body + '</div></div>'; }
   function closeDrawer() { drawer.hidden = true; drawerId = null; root.classList.remove('has-drawer'); render(); }
   var rowT = 0;
@@ -511,19 +577,29 @@
     if (e.target.hasAttribute('data-ttitle')) { t.title = e.target.innerText.trim(); save(); refreshRowSoon(); }
     if (e.target.dataset.prop === 'bankn') { var n = parseInt(e.target.value, 10); if (n > 0 && t.bank) { t.bank.n = n; save(); refreshRowSoon(); } }
     if (e.target.dataset.prop === 'mins') { t.mins = parseInt(e.target.value, 10) || 0; save(); refreshRowSoon(); }
+    if (e.target.dataset.prop === 'notes') { t.notes = e.target.value; fitArea(e.target); save(); refreshRowSoon(); }
+    if (e.target.dataset.subedit) { var x = (t.subs || []).filter(function (y) { return y.id === e.target.dataset.subedit; })[0]; if (x) { x.title = e.target.value; save(); refreshRowSoon(); } }
   });
-  drawer.addEventListener('keydown', function (e) { if (e.target.hasAttribute('data-ttitle') && e.key === 'Enter') { e.preventDefault(); if (drEditor) drEditor.focusStart(); } });
+  drawer.addEventListener('submit', function (e) {
+    if (!e.target.hasAttribute('data-subform')) return; e.preventDefault(); var t = byId(drawerId), inp = $('[data-subadd]', drawer), v = inp.value.trim(); if (!t || !v) return;
+    t.subs = t.subs || []; t.subs.push({ id: uid(), title: v }); save(); openDrawer(t.id, true); render(); var i2 = $('[data-subadd]', drawer); if (i2) i2.focus();
+  });
+  drawer.addEventListener('keydown', function (e) {
+    if (e.target.dataset && e.target.dataset.subedit && e.key === 'Enter') { e.preventDefault(); var i3 = $('[data-subadd]', drawer); if (i3) i3.focus(); return; } if (e.target.hasAttribute('data-ttitle') && e.key === 'Enter') { e.preventDefault(); if (drEditor) drEditor.focusStart(); } });
   drawer.addEventListener('change', function (e) {
     var t = byId(drawerId); if (!t) return; var pr = e.target.dataset.prop;
-    if (pr === 'subj') { t.subj = e.target.value || null; save(); openDrawer(t.id); render(); }
+    if (pr === 'subj') { t.subj = e.target.value || null; save(); openDrawer(t.id, true); render(); }
     if (pr === 'due') { t.due = e.target.value || null; save(); render(); }
-    if (pr === 'bank') { var id = e.target.value; t.bank = id ? { id: id, n: (t.bank && t.bank.n) || 20, base: answered(id) } : null; if (id && !t.subj) { for (var s in BANKS) if (BANKS[s].some(function (b) { return b.id === id; })) t.subj = s; } save(); openDrawer(t.id); render(); }
+    if (pr === 'time') { t.time = e.target.value || null; save(); render(); }
+    if (pr === 'rep') { t.rep = e.target.value || null; if (t.rep && !t.due) t.due = dkey(today()); save(); openDrawer(t.id, true); render(); }
+    if (pr === 'list') { t.list = e.target.value; save(); render(); }
+    if (pr === 'bank') { var id = e.target.value; t.bank = id ? { id: id, n: (t.bank && t.bank.n) || 20, base: answered(id) } : null; if (id && !t.subj) { for (var s in BANKS) if (BANKS[s].some(function (b) { return b.id === id; })) t.subj = s; } save(); openDrawer(t.id, true); render(); }
   });
   drawer.addEventListener('click', function (e) {
     var t = byId(drawerId), b = e.target.closest('button'); if (!t || !b) return;
     if (b.hasAttribute('data-drclose')) { closeDrawer(); return; }
-    if (b.dataset.qd) { t.due = b.dataset.qd === 'x' ? null : dkey(addDays(today(), +b.dataset.qd)); save(); openDrawer(t.id); render(); return; }
-    if (b.dataset.pri) { t.pri = +b.dataset.pri; save(); openDrawer(t.id); render(); return; }
+    if (b.dataset.qd) { t.due = b.dataset.qd === 'x' ? null : dkey(addDays(today(), +b.dataset.qd)); save(); openDrawer(t.id, true); render(); return; }
+    if (b.dataset.pri) { t.pri = +b.dataset.pri; save(); openDrawer(t.id, true); render(); return; }
     if (b.dataset.openbank) { openBank(b.dataset.openbank); return; }
   });
   function openBank(id) { close(true); setTimeout(function () { location.hash = '#bank-' + id; }, 360); }
@@ -534,22 +610,34 @@
   root.addEventListener('click', function (e) {
     var b = e.target.closest('button,[data-open]'); if (!b) return; var d = b.dataset;
     if (b.hasAttribute('data-close')) { close(); return; }
-    if (d.go) { S.view = d.go; save(); closePop(); render(); var pp = $('.h-paper', main); if (pp) pp.scrollTop = 0; return; }
+    if (d.star) { var ts = byId(d.star); if (ts) { ts.star = !ts.star; ts.starAt = ts.star ? Date.now() : null; save(); if (ts.star) burst(b, '#e3a73a', 8); render(); if (drawerId === ts.id) openDrawer(ts.id, true); } return; }
+    if (d.subdone) { var sp = d.subdone.split(':'), tt = byId(sp[0]), sx = tt && (tt.subs || []).filter(function (y) { return y.id === sp[1]; })[0]; if (sx) { sx.done = !sx.done; save(); b.classList.toggle('is-done', sx.done); b.setAttribute('aria-pressed', String(sx.done)); var li = b.closest('.h-sub'); if (li) li.classList.toggle('is-done', sx.done); if (sx.done) burst(b, scol(tt.subj), 8); setTimeout(function () { if (drawerId === tt.id) openDrawer(tt.id, true); refreshRowSoon(); }, 300); if (sx.done && tt.subs.every(function (y) { return y.done; }) && !tt.done) toastUndo('Every step is done. Tick the task too?', function () { toggleDone(tt.id, $('[data-done="' + tt.id + '"]', main) || b); }, 'Tick it'); } return; }
+    if (d.subdel) { var sq = d.subdel.split(':'), tq = byId(sq[0]); if (tq) { tq.subs = (tq.subs || []).filter(function (y) { return y.id !== sq[1]; }); save(); openDrawer(tq.id, true); render(); } return; }
+    if (d.tmenu) { taskMenu(b, byId(d.tmenu)); return; }
+    if (b.hasAttribute('data-lmenu')) { listMenu(b); return; }
+    if (b.hasAttribute('data-newlist')) { var L = { id: uid(), name: 'New list', c: LC[S.lists.length % LC.length] }; S.lists.push(L); S.view = 'list'; S.listId = L.id; save(); render(); setTimeout(function () { var h = $('[data-ltitle]', main); if (h) { h.focus(); var r = document.createRange(); r.selectNodeContents(h); var sl = getSelection(); sl.removeAllRanges(); sl.addRange(r); } }, 30); return; }
+    if (d.nd != null) { var nk = dkey(addDays(today(), +d.nd)); compose.due = compose.due === nk ? null : nk; paintCompose(); return; }
+    if (b.hasAttribute('data-nstar')) { compose.star = !compose.star; paintCompose(); return; }
+    if (b.hasAttribute('data-newgo')) { var ni = $('[data-add-in]', main); if (ni) { b.closest('.h-new').classList.add('is-on'); if (ni.value.trim()) ni.form.requestSubmit(); else ni.focus(); } return; }
+    if (d.go) { S.view = d.go; if (d.lid != null) S.listId = d.lid || null; save(); closePop(); render(); var pp = $('.h-paper', main); if (pp) pp.scrollTop = 0; return; }
     if (d.done) { toggleDone(d.done, b); return; }
     if (d.focus) { var t = byId(d.focus); if (t) focusOn(t); return; }
     if (d.del) { delTask(d.del); return; }
     if (d.open && !e.target.closest('[contenteditable]')) { openDrawer(d.open); return; }
     if (d.filter != null && (b.classList.contains('h-filter') || b.classList.contains('h-tf__b'))) { S.filter = d.filter || null; save(); render(); return; }
     if (d.group) { openGroups[d.group] = b.getAttribute('aria-expanded') !== 'true'; render(); return; }
+    if (d.open && b.classList.contains('h-sub__t')) { openDrawer(d.open); return; }
     if (d.wk != null) { weekOff = d.wk === '0' ? 0 : weekOff + (+d.wk); render(); return; }
     if (d.dayadd) { quickDay(d.dayadd, b); return; }
     if (d.page) { S.view = 'pages'; curPage = d.page; save(); closePop(); render(); return; }
   });
   main.addEventListener('submit', function (e) {
     if (!e.target.hasAttribute('data-add')) return; e.preventDefault();
-    var inp = $('[data-add-in]', e.target), v = inp.value.trim(); if (!v) return;
-    addTask(parseQuick(v)); inp.value = ''; $('[data-parse]', main).innerHTML = '';
-    setTimeout(function () { var i2 = $('[data-add-in]', main); if (i2) i2.focus(); }, 0);
+    var inp = $('[data-add-in]', e.target), det = $('[data-add-det]', e.target), v = inp.value.trim(); if (!v) { inp.focus(); return; }
+    var q = parseQuick(v); if (!q.due && compose.due) q.due = compose.due; q.star = compose.star || S.listId === '*'; q.notes = det.value.trim();
+    q.list = S.listId && S.listId !== '*' ? S.listId : 'main';
+    compose = { due: null, star: false }; addTask(q);
+    setTimeout(function () { var i2 = $('[data-add-in]', main); if (i2) { i2.focus(); i2.closest('.h-new').classList.add('is-on'); } }, 0);
   });
   main.addEventListener('input', function (e) {
     if (e.target.hasAttribute('data-add-in')) {
@@ -558,12 +646,29 @@
       if (q.q && q.subj && BANKS[q.subj]) bits.push('<span class="h-chip h-chip--bank">' + I.bank + q.q + ' questions in the bank</span>'); if (q.mins) bits.push('<span class="h-chip">' + I.clock + q.mins + ' min</span>');
       $('[data-parse]', main).innerHTML = e.target.value.trim() && bits.length ? '<small>I understood</small>' + bits.join('') : '';
     }
+    if (e.target.hasAttribute('data-ltitle')) { var Lc = listById(S.listId); if (Lc) { Lc.name = e.target.innerText.trim() || 'Untitled list'; save(); $$('[data-lid="' + Lc.id + '"] b', main).forEach(function (s3) { s3.textContent = Lc.name; }); } }
     if (e.target.hasAttribute('data-ptitle')) { var p = pageById(curPage); if (p) { p.title = e.target.innerText.trim(); p.updated = Date.now(); save(); $$('[data-page="' + p.id + '"] b', main).forEach(function (s2) { s2.textContent = p.title || 'Untitled'; }); var cr = $('.h-crumbs > span', main); if (cr) cr.textContent = (p.icon || '📄') + ' ' + (p.title || 'Untitled'); } }
   });
+  function paintCompose() {
+    var dt = dkey(today()), f = $('.h-new', main); if (!f) return; f.classList.add('is-on');
+    $$('[data-nd]', f).forEach(function (c) { c.setAttribute('aria-pressed', String(compose.due === dkey(addDays(today(), +c.dataset.nd)))); });
+    var pk = $('[data-nd-pick]', f); pk.value = compose.due || ''; pk.parentNode.classList.toggle('is-on', !!compose.due && compose.due !== dt && compose.due !== dkey(addDays(today(), 1)));
+    $('[data-nstar]', f).setAttribute('aria-pressed', String(compose.star || S.listId === '*'));
+    var i = $('[data-add-in]', f); if (i) i.focus();
+  }
+  main.addEventListener('change', function (e) { if (e.target.hasAttribute('data-nd-pick')) { compose.due = e.target.value || null; paintCompose(); } });
+  main.addEventListener('focusin', function (e) { var f = e.target.closest && e.target.closest('.h-new'); if (f && e.target.hasAttribute('data-add-in') && f.dataset.armed) f.classList.add('is-on'); });
+  main.addEventListener('pointerdown', function (e) { var f = e.target.closest('.h-new'); if (f) { f.dataset.armed = '1'; f.classList.add('is-on'); } }, true);
+  main.addEventListener('focusout', function (e) { var f = e.target.closest && e.target.closest('.h-new'); if (!f) return; setTimeout(function () { if (!f.contains(document.activeElement) && !$('[data-add-in]', f).value && !$('[data-add-det]', f).value && !compose.due && !compose.star) f.classList.remove('is-on'); }, 150); });
+  main.addEventListener('keydown', function (e) {
+    if (e.target.hasAttribute('data-ltitle') && e.key === 'Enter') { e.preventDefault(); e.target.blur(); return; }
+    if (e.target.hasAttribute('data-add-in') && e.key === 'Escape' && $('.h-new.is-on', main)) { e.stopPropagation(); e.target.value = ''; compose = { due: null, star: false }; $('.h-new', main).classList.remove('is-on'); e.target.blur(); }
+  }, true);
   main.addEventListener('keydown', function (e) { if (e.target.hasAttribute('data-ptitle') && (e.key === 'Enter' || e.key === 'ArrowDown')) { e.preventDefault(); var st = $('[data-starts]', main); if (st) st.remove(); if (editor) editor.focusStart(); } });
 
   function addTask(q, silent) {
-    var t = { id: uid(), title: q.title, subj: q.subj, due: q.due, pri: q.pri, mins: q.mins || 0, created: Date.now(), blocks: [] };
+    var t = { id: uid(), title: q.title, subj: q.subj, due: q.due, pri: q.pri, mins: q.mins || 0, created: Date.now(), blocks: [], subs: [], list: q.list || (S.listId && S.listId !== '*' ? S.listId : 'main'), notes: q.notes || '', star: !!q.star, starAt: q.star ? Date.now() : null };
+    t.ord = Math.min.apply(null, S.tasks.map(function (x) { return x.ord || 0; }).concat([0])) - 1;
     if (q.q && q.subj && BANKS[q.subj]) { var bk = BANKS[q.subj][0]; t.bank = { id: bk.id, n: q.q, base: answered(bk.id) }; }
     S.tasks.push(t); save(); render();
     var row = $('[data-task="' + t.id + '"],[data-card="' + t.id + '"]', main), g = G();
@@ -580,6 +685,9 @@
   }
   function toggleDone(id, btn) {
     var t = byId(id); if (!t) return; t.done = !t.done; t.doneAt = t.done ? Date.now() : null; t.auto = false;
+    var spawned = null;
+    if (t.done && t.rep && !t.repNext) { spawned = JSON.parse(JSON.stringify(t)); spawned.id = uid(); spawned.done = false; spawned.doneAt = null; spawned.focused = 0; spawned.star = t.star; spawned.due = nextDue(t); spawned.created = Date.now(); spawned.subs = (spawned.subs || []).map(function (x) { return { id: uid(), title: x.title }; }); (spawned.blocks || []).forEach(function (b2) { if (b2.t === 'todo') b2.checked = false; }); if (spawned.bank) spawned.bank.base = answered(spawned.bank.id); delete spawned.repNext; t.repNext = spawned.id; S.tasks.push(spawned); }
+    if (!t.done && t.repNext) { var nx = byId(t.repNext); if (nx && !nx.done) S.tasks.splice(S.tasks.indexOf(nx), 1); delete t.repNext; }
     if (t.done && S.active && S.active.id === t.id) { syncLinks(); S.active = null; }
     save();
     if (t.done) { burst(btn, scol(t.subj), 14); paintFruit(t.id); }
@@ -587,7 +695,7 @@
     var row = btn.closest('.h-r,.h-card'); if (row) row.classList.toggle('is-done', t.done);
     btn.classList.toggle('is-done', t.done); btn.setAttribute('aria-pressed', String(t.done));
     setTimeout(function () { var pp = $('.h-paper', main), sc = pp ? pp.scrollTop : 0; render(); pp = $('.h-paper', main); if (pp) pp.scrollTop = sc; if (drawerId === id) openDrawer(id); }, t.done ? 650 : 0);
-    if (t.done) toastUndo('Done. Nice work.', function () { t.done = false; t.doneAt = null; save(); paintFruit(); render(); });
+    if (t.done) toastUndo(spawned ? 'Done. The next one is ' + (/^(Today|Tomorrow)$/.test(dlabel(spawned.due)) ? dlabel(spawned.due).toLowerCase() : 'on ' + dlabel(spawned.due)) + '.' : 'Done. Nice work.', function () { t.done = false; t.doneAt = null; if (t.repNext) { var nx2 = byId(t.repNext); if (nx2) S.tasks.splice(S.tasks.indexOf(nx2), 1); delete t.repNext; } save(); render(); });
   }
   function delTask(id) {
     var t = byId(id); if (!t) return; var i = S.tasks.indexOf(t); S.tasks.splice(i, 1); if (S.active && S.active.id === id) S.active = null; save();
@@ -626,10 +734,48 @@
     }
   }
   var toastT = 0, toastFn = null, toastEl = $('[data-toast]', root);
-  function toastUndo(t, fn) {
-    toastFn = fn; toastEl.innerHTML = '<span>' + esc(t) + (fn ? '<button type="button" data-tundo>Undo</button>' : '') + '</span>'; toastEl.hidden = false;
+  function taskMenu(anchor, t) {
+    if (!t) return;
+    openPop(anchor, '<button type="button" class="h-pop__i" data-tm="sub">' + I.plus + 'Add a subtask</button>' +
+      '<button type="button" class="h-pop__i" data-tm="star">' + I.star + (t.star ? 'Remove star' : 'Star it') + '</button>' +
+      '<button type="button" class="h-pop__i" data-tm="today">' + I.cal + 'Do it today</button>' +
+      '<hr><small class="h-pop__k">Move to</small>' + S.lists.map(function (L) { return '<button type="button" class="h-pop__i" data-tm="mv" data-to="' + L.id + '"><i class="h-ldot" style="--c:' + L.c + '"></i>' + esc(L.name) + (t.list === L.id ? '<span class="h-pop__ok">✓</span>' : '') + '</button>'; }).join('') +
+      '<hr><button type="button" class="h-pop__i is-danger" data-tm="del">' + I.trash + 'Delete</button>', function (e) {
+      var b = e.target.closest('[data-tm]'); if (!b) return; var k = b.dataset.tm; closePop();
+      if (k === 'sub') { openDrawer(t.id); setTimeout(function () { var i = $('[data-subadd]', drawer); if (i) i.focus(); }, 60); }
+      else if (k === 'star') { t.star = !t.star; t.starAt = t.star ? Date.now() : null; save(); render(); }
+      else if (k === 'today') { t.due = dkey(today()); save(); render(); }
+      else if (k === 'mv') { t.list = b.dataset.to; save(); render(); toastUndo('Moved to ' + listById(t.list).name + '.'); }
+      else if (k === 'del') delTask(t.id);
+    });
+  }
+  function listMenu(anchor) {
+    var real = S.listId && S.listId !== '*' ? listById(S.listId) : null, nDone = S.tasks.filter(function (t) { return t.done && inView(t); }).length;
+    openPop(anchor, '<small class="h-pop__k">Sort by</small>' + SORTS.map(function (x) { return '<button type="button" class="h-pop__i" data-lm="sort" data-v="' + x[0] + '">' + x[1] + (S.sort === x[0] ? '<span class="h-pop__ok">✓</span>' : '') + '</button>'; }).join('') +
+      (real ? '<hr><small class="h-pop__k">Colour</small><div class="h-pop__dots">' + LC.map(function (c) { return '<button type="button" data-lm="c" data-v="' + c + '" style="--c:' + c + '" aria-label="Colour" aria-pressed="' + (real.c === c) + '"><i class="h-ldot"></i></button>'; }).join('') + '</div>' +
+        '<button type="button" class="h-pop__i" data-lm="ren">Rename list</button>' + (real.id !== 'main' ? '<button type="button" class="h-pop__i is-danger" data-lm="dellist">Delete list</button>' : '') : '') +
+      '<hr><button type="button" class="h-pop__i' + (nDone ? '' : ' is-off') + '" data-lm="clear"' + (nDone ? '' : ' disabled') + '>Delete all completed tasks' + (nDone ? ' (' + nDone + ')' : '') + '</button>', function (e) {
+      var b = e.target.closest('[data-lm]'); if (!b) return; var k = b.dataset.lm; closePop();
+      if (k === 'sort') { S.sort = b.dataset.v; save(); render(); }
+      else if (k === 'c') { real.c = b.dataset.v; save(); render(); }
+      else if (k === 'ren') { var h = $('[data-ltitle]', main); if (h) { h.focus(); var r = document.createRange(); r.selectNodeContents(h); var sl = getSelection(); sl.removeAllRanges(); sl.addRange(r); } }
+      else if (k === 'dellist') { var at = S.lists.indexOf(real), gone = S.tasks.filter(function (t) { return t.list === real.id; }); S.lists.splice(at, 1); S.tasks = S.tasks.filter(function (t) { return t.list !== real.id; }); S.listId = null; save(); render(); toastUndo('List deleted' + (gone.length ? ' with ' + gone.length + ' task' + (gone.length > 1 ? 's' : '') : '') + '.', function () { S.lists.splice(at, 0, real); S.tasks = S.tasks.concat(gone); S.listId = real.id; save(); render(); }); }
+      else if (k === 'clear') { var old = S.tasks.filter(function (t) { return t.done && inView(t); }); S.tasks = S.tasks.filter(function (t) { return !(t.done && inView(t)); }); save(); render(); toastUndo(old.length + ' completed task' + (old.length > 1 ? 's' : '') + ' deleted.', function () { S.tasks = S.tasks.concat(old); save(); render(); }); }
+    });
+  }
+  /* reorder in "My order" (pointer based, works with touch) */
+  var rdrag = null;
+  main.addEventListener('pointerdown', function (e) { var g = e.target.closest('[data-grip]'); if (!g) return; e.preventDefault(); var li = g.closest('.h-r'); rdrag = { li: li, ul: li.parentNode }; li.classList.add('is-lift'); });
+  addEventListener('pointermove', function (e) {
+    if (!rdrag) return; var li = rdrag.li, after = null, sibs = Array.prototype.filter.call(rdrag.ul.children, function (x) { return x !== li; });
+    for (var k = 0; k < sibs.length; k++) { var r = sibs[k].getBoundingClientRect(); if (e.clientY < r.top + r.height / 2) { after = sibs[k]; break; } }
+    if (li.nextSibling !== after) rdrag.ul.insertBefore(li, after);
+  });
+  addEventListener('pointerup', function () { if (!rdrag) return; Array.prototype.forEach.call(rdrag.ul.children, function (x, k) { var t = byId(x.dataset.task); if (t) t.ord = k; }); rdrag.li.classList.remove('is-lift'); rdrag = null; save(); });
+  function toastUndo(t, fn, label) {
+    toastFn = fn; toastEl.innerHTML = '<span>' + esc(t) + (fn ? '<button type="button" data-tundo>' + (label || 'Undo') + '</button>' : '') + '</span>'; toastEl.hidden = false;
     toastEl.style.animation = 'none'; void toastEl.offsetWidth; toastEl.style.animation = '';
-    clearTimeout(toastT); toastT = setTimeout(function () { toastEl.hidden = true; toastFn = null; }, 2200);
+    clearTimeout(toastT); toastT = setTimeout(function () { toastEl.hidden = true; toastFn = null; }, label ? 4000 : 2200);
   }
   toastEl.addEventListener('click', function (e) { if (e.target.closest('[data-tundo]') && toastFn) { var f = toastFn; toastFn = null; toastEl.hidden = true; f(); } });
 
