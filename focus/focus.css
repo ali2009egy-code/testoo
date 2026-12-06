@@ -174,7 +174,7 @@ html.sky-open,html.sky-open body{background:#10150b}
 .sky__pill span{font-size:11px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:#55711f}
 
 /* the owl sleeps through the night */
-.owl-zzz{position:absolute;left:0;top:0;z-index:4;pointer-events:none;width:0;height:0;opacity:0;transition:opacity .8s}
+.owl-zzz{position:absolute;left:0;top:0;z-index:4;pointer-events:none;width:0;height:0;opacity:0;transition:opacity 2.2s}
 .owl-zzz.is-on{opacity:1}
 .owl-zzz i{position:absolute;left:0;bottom:0;font:italic 700 18px/1 var(--font-display);color:#e9eefc;text-shadow:0 0 8px #9fb2ff,0 1px 2px #0008;opacity:0;animation:owlZ 3.6s ease-in-out infinite}
 .owl-zzz i:nth-child(2){animation-delay:1.2s;font-size:22px}

@@ -287,16 +287,56 @@
 
   var userLit = null, lastAuto = null, expectLit = null;
   var lastDim = '';
+  /* The owl falls asleep and wakes like a real one: eyes grow heavy, it nods off and
+     catches itself, droops again, then settles; asleep it breathes slowly and now and
+     then peeks. Waking, it stirs, blinks the sleep away, looks around and stretches. */
+  var KEYS = ['lid', 'tilt', 'drop', 'px', 'py', 'tuft', 'tuft2', 'ruffle'];
+  var FALL = [
+    [1.8, { lid: .4, drop: 1, py: 1.2, tilt: .008 }], [.5, {}],
+    [.4, { lid: .1, drop: -.5, py: -.3, tuft: .22, tuft2: .16, tilt: -.012 }],
+    [1.1, { lid: .18, drop: 0, py: .3, tuft: 0, tuft2: 0, tilt: 0 }],
+    [2.3, { lid: .7, drop: 1.9, py: 1.6, tilt: .022 }], [.45, { lid: .58, drop: 1.4 }],
+    [.8, { lid: .86, drop: 2.5 }], [.35, { lid: .78 }],
+    [1.8, { lid: 1, drop: 3.1, tilt: .034, py: 2, tuft: -.16, tuft2: -.2 }]
+  ];
+  var WAKE = [
+    [.5, { ruffle: .03, tuft: .12, tuft2: -.06 }], [.7, { lid: .82, ruffle: 0 }], [.5, { lid: .93 }],
+    [1.1, { lid: .5, drop: 1.5, tilt: .016, py: .8 }], [.12, { lid: 1 }], [.2, { lid: .4 }],
+    [.7, { lid: .36, px: -1.7, py: .3 }], [.8, { px: 1.7, lid: .3 }], [.12, { lid: 1 }], [.22, { lid: .16 }],
+    [.9, { lid: .05, px: 0, py: 0, drop: 0, tilt: 0 }],
+    [.6, { tuft: .32, tuft2: .3, ruffle: .035, drop: -.6 }], [.9, { tuft: 0, tuft2: 0, ruffle: 0, lid: 0, drop: 0 }]
+  ];
+  var PEEK = [[.6, { lid: .84, tuft: .08 }], [.5, {}], [.9, { lid: 1, tuft: 0 }]];
+  var owl = { cur: { lid: 0, tilt: 0, drop: 0, px: 0, py: 0, tuft: 0, tuft2: 0, ruffle: 0 }, target: 0, seq: null, k: 0, t: 0, from: null, clock: 0, settled: 0, nextPeek: 18 };
+  var calmMotion = matchMedia('(prefers-reduced-motion: reduce)');
+  function play(seq) { owl.seq = seq; owl.k = 0; owl.t = 0; owl.from = Object.assign({}, owl.cur); }
   function sleepOwl(app, R, target, dt, night) {
     // the flowers on the canopy dim with the night too
     var dim = (1 - .5 * Math.min(1, night || 0)).toFixed(2);
     if (dim !== lastDim) { lastDim = dim; document.documentElement.style.setProperty('--flora-light', dim); }
-    var v = window.__owlSleep || 0;
-    v += (target - v) * (1 - Math.exp(-dt * 2.2));
-    if (target === 1 && v > .97) v = 1;
-    if (target === 0 && v < .02) v = 0;
-    window.__owlSleep = v;
-    if (app && app.scene) placeZzz(app, R, v > .6);
+    dt = Math.min(dt || 0, .1); owl.clock += dt;
+    if (target !== owl.target) {
+      owl.target = target; owl.settled = 0;
+      if (calmMotion.matches) play([[3, target ? { lid: 1, drop: 1.5 } : { lid: 0, drop: 0, tilt: 0, py: 0, px: 0, tuft: 0, tuft2: 0, ruffle: 0 }]]);
+      else play(target ? FALL : WAKE);
+    }
+    if (owl.seq) {
+      var step = owl.seq[owl.k]; owl.t += dt;
+      var u = Math.min(1, owl.t / step[0]), e = u * u * (3 - 2 * u);
+      KEYS.forEach(function (key) { if (step[1][key] != null) owl.cur[key] = owl.from[key] + (step[1][key] - owl.from[key]) * e; });
+      if (u >= 1) { owl.k++; owl.t = 0; owl.from = Object.assign({}, owl.cur); if (owl.k >= owl.seq.length) owl.seq = null; }
+    } else if (owl.target === 1) {
+      owl.settled += dt;
+      if (!calmMotion.matches && owl.settled > owl.nextPeek) { owl.settled = 0; owl.nextPeek = 16 + Math.random() * 20; play(PEEK); }
+    }
+    var asleep = owl.target === 1 && owl.cur.lid > .97;
+    var br = owl.target === 1 || owl.cur.lid > .5 ? Math.sin(owl.clock * 2 * Math.PI / 4.4) : 0, deep = Math.min(1, owl.cur.lid);
+    window.__owlSleep = owl.cur.lid < .005 ? 0 : owl.cur.lid;
+    window.__owlPose = (owl.cur.lid < .005 && !owl.seq) ? null : {
+      lid: owl.cur.lid, tilt: owl.cur.tilt, drop: owl.cur.drop + br * .35 * deep, px: owl.cur.px, py: owl.cur.py,
+      tuft: owl.cur.tuft, tuft2: owl.cur.tuft2, ruffle: owl.cur.ruffle + br * .008 * deep, breath: br * .011 * deep
+    };
+    if (app && app.scene) placeZzz(app, R, asleep && !owl.seq && owl.settled > .8);
   }
   function restoreNight(app) {
     userLit = null; lastAuto = null; expectLit = null;
