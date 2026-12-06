@@ -292,3 +292,67 @@ html.wb-open{overflow:hidden}
  .wb__stamps{grid-template-columns:repeat(3,1fr)}
 }
 @media (prefers-reduced-motion:reduce){.wb *{animation:none!important;transition:none!important}}
+
+/* clear, eraser modes */
+.wb__tool--danger{color:#9b2219}
+.wb__tool--danger:hover{background:#f6d9d3}
+.wb__seg{display:flex;gap:4px;padding:4px;margin-bottom:12px;border-radius:12px;background:#efe1bf88}
+.wb__seg button{flex:1;height:34px;border:0;border-radius:9px;cursor:pointer;background:transparent;font:800 12px var(--font-ui);color:#7a6248}
+.wb__seg button[aria-pressed=true]{background:#fffaf0;color:#3f5517;box-shadow:0 2px 6px -3px #3a2817,inset 0 0 0 1.5px #6f8f2a}
+.wb__clears{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.wb__clears .wb__btn{padding:0 10px;font-size:13px}
+.wb__toast span{pointer-events:auto}
+.wb__toast button{margin-left:6px;height:28px;padding:0 12px;border:0;border-radius:999px;cursor:pointer;font:800 12.5px var(--font-ui);color:#3f2a1a;background:linear-gradient(180deg,#fff1c2,#e3b75e)}
+
+/* clean screen */
+.wb.is-mini .wb__top,.wb.is-mini .wb__dock,.wb.is-mini .wb__pages,.wb.is-mini .wb__zoom{opacity:0;pointer-events:none;transform:translateY(12px)}
+.wb__mini{position:absolute;z-index:7;left:0;top:0;display:flex;align-items:center;gap:2px;padding:5px 6px 5px 4px;border-radius:999px;background:linear-gradient(180deg,#fffaf0f5,#f3e7c9f5);box-shadow:0 14px 30px -14px #3a2817aa,0 0 0 1px #8a5a2b2b,inset 0 1px 0 #fffc;animation:wbMini .45s cubic-bezier(.2,.9,.3,1.4)}
+.wb__mini[hidden]{display:none}
+@keyframes wbMini{from{opacity:0;scale:.85}}
+.wb__mini-grip{display:grid;grid-template-columns:repeat(3,3px);gap:3px;padding:10px 7px;cursor:grab;touch-action:none}
+.wb__mini-grip i{width:3px;height:3px;border-radius:50%;background:#b9a37a;box-shadow:0 6px 0 #b9a37a}
+.wb__mini>button{display:grid;place-items:center;width:38px;height:38px;border:0;border-radius:50%;cursor:pointer;background:transparent;color:#5e3b1c;transition:background .2s,transform .2s}
+.wb__mini>button svg{width:20px;height:20px}
+.wb__mini>button:hover{background:#efe1bf}
+.wb__mini>button[aria-pressed=true]{color:#fff;background:radial-gradient(circle at 35% 25%,#8fb04a,#55711f 70%)}
+.wb__mini>button.is-danger{color:#9b2219}
+.wb__mini>button.is-gold{color:#3f2a1a;background:linear-gradient(180deg,#fff1c2,#e3b75e 60%,#c4923a);box-shadow:inset 0 0 0 1.5px #c9a04a}
+.wb__mini>button:disabled{opacity:.35}
+.wb__mini-sep{width:1px;height:24px;margin:0 4px;background:#c9a04a66}
+.wb__mini-cols{display:flex;gap:5px;padding:0 2px}
+.wb__mini-cols button{width:24px;height:24px;border:0;border-radius:50%;cursor:pointer;background:var(--c);box-shadow:inset 0 0 0 1.5px #0002;transition:transform .2s}
+.wb__mini-cols button:hover{transform:scale(1.12)}
+.wb__mini-cols button[aria-pressed=true]{box-shadow:0 0 0 2px #fffaf0,0 0 0 4px #55711f}
+
+/* HUD */
+.wb__hud{position:absolute;z-index:9;left:50%;bottom:96px;translate:-50% 0;display:flex;align-items:center;gap:8px;padding:8px 16px;border-radius:999px;font:800 14px var(--font-ui);color:#fff7e2;background:#2a1d12e6;box-shadow:0 10px 24px -10px #000;opacity:0;transform:translateY(8px) scale(.95);transition:opacity .2s,transform .25s cubic-bezier(.2,.9,.3,1.5);pointer-events:none;white-space:nowrap}
+.wb__hud.is-on{opacity:1;transform:none}
+.wb__hud i{width:14px;height:14px;border-radius:50%;background:var(--c);box-shadow:0 0 0 2px #fff7e2}
+.wb.is-mini .wb__hud{bottom:auto;top:24px}
+
+/* cheat sheet */
+.wb__keys{position:absolute;z-index:10;inset:0;display:grid;place-items:center;padding:16px;background:#2a1d1259}
+.wb__keys[hidden]{display:none}
+.wb__keys-card{position:relative;width:min(860px,100%);max-height:calc(100dvh - 40px);overflow:auto;padding:26px 28px 24px;border-radius:22px;background:linear-gradient(180deg,#fffaf0,#f3e7c9);box-shadow:0 40px 80px -30px #000,inset 0 0 0 1px #8a5a2b2b,inset 0 0 0 8px #fffaf000,inset 0 0 0 9px #c9a04a44;animation:wbMini .4s cubic-bezier(.2,.9,.3,1.3)}
+.wb__keys-x{position:absolute;top:14px;right:14px}
+.wb__keys-card h3{margin:2px 0 4px;font:600 28px/1.1 var(--font-display)}
+.wb__keys-sub{margin:0 0 16px;font:italic 15px/1.4 var(--font-display);color:#7a6248}
+.wb__keys-cols{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+.wb__keys-cols h4{margin:0 0 8px;font:800 11px var(--font-ui);letter-spacing:.2em;text-transform:uppercase;color:#a0742f}
+.wb__keys-cols h4:not(:first-child){margin-top:14px}
+.wb__keys-cols ul{display:grid;gap:6px;margin:0;padding:0;list-style:none}
+.wb__keys-cols li{display:flex;align-items:center;gap:8px;font-size:13.5px;font-weight:700;color:#3a2817}
+.wb__keys-cols li span{margin-left:4px}
+.wb__keys-colors{grid-template-columns:1fr 1fr}
+.wb__keys-colors i{width:14px;height:14px;border-radius:50%;background:var(--c);box-shadow:inset 0 0 0 1.5px #0003}
+.wb kbd{display:inline-grid;place-items:center;min-width:26px;height:26px;padding:0 7px;border-radius:7px;font:800 12px var(--font-ui);color:#3a2817;background:#fff;box-shadow:inset 0 -2px 0 #d9c49c,0 0 0 1px #d9c49c}
+.wb kbd+kbd{margin-left:-4px}
+@media (max-width:760px){.wb__keys-cols{grid-template-columns:1fr}.wb__chip[data-keys]{display:none}.wb__hud{bottom:150px}}
+@media (max-width:520px){
+ .wb__mini>button{width:34px;height:34px}
+ .wb__mini>button[data-tool=laser],.wb__mini-cols button:nth-child(n+4){display:none}
+ .wb__mini-cols button{width:22px;height:22px}
+ .wb__mini-sep{margin:0 2px}
+ .wb__title{width:28vw}
+ .wb__brand small{letter-spacing:.12em}
+}
