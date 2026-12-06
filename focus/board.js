@@ -76,7 +76,8 @@
 
   /* ---------------- state ---------------- */
   var B = load();
-  function blankPage() { return { id: uid(), bg: B && B.pages && B.pages[0] ? B.pages[0].bg : 'grid', items: [] }; }
+  // pictures used to sit inside the saved board; move them to the image store
+  setTimeout(function () { if (window.__Assets) window.__Assets.migrate(B).then(function (ch) { if (ch) save(); }); }, 1500);
   function load() {
     var s; try { s = JSON.parse(localStorage.getItem(KEY) || 'null'); } catch (e) { s = null; }
     if (!s || !s.pages || !s.pages.length) s = { title: 'Today\'s lesson', pages: [{ id: uid(), bg: 'grid', items: [] }], cur: 0 };
@@ -407,7 +408,9 @@
   var images = {};
   function imgOf(src) {
     if (images[src]) return images[src];
-    var im = new Image(); im.onload = function () { dirty(); thumbSoon(); }; im.src = src; images[src] = im; return im;
+    var im = new Image(); im.onload = function () { dirty(); thumbSoon(); }; images[src] = im;
+    if (window.__Assets && window.__Assets.isRef(src)) window.__Assets.load(src).then(function (u) { im.src = u; }); else im.src = src;
+    return im;
   }
   function drawBg(c, bg, x0, y0, x1, y1, z) {
     var col = { plain: '#fdfaf2', grid: '#fdfaf2', lines: '#fdfaf2', dots: '#fdfaf2', graphp: '#fbfdf8', chalk: '#24453a', night: '#15193a' }[bg] || '#fdfaf2';
@@ -432,12 +435,6 @@
     for (var mx = Math.floor(x0 / M) * M; mx < x1; mx += M) { c.moveTo(mx, y0); c.lineTo(mx, y1); }
     for (var my = Math.floor(y0 / M) * M; my < y1; my += M) { c.moveTo(x0, my); c.lineTo(x1, my); }
     c.stroke();
-  }
-  function strokePath(c, p) {
-    c.beginPath(); c.moveTo(p[0], p[1]);
-    if (p.length <= 6) { c.lineTo(p[p.length - 3] + .01, p[p.length - 2]); return; }
-    for (var k = 3; k < p.length - 3; k += 3) { var mx = (p[k] + p[k + 3]) / 2, my = (p[k + 1] + p[k + 4]) / 2; c.quadraticCurveTo(p[k], p[k + 1], mx, my); }
-    c.lineTo(p[p.length - 3], p[p.length - 2]);
   }
   function hasPressure(p) { for (var k = 2; k < p.length; k += 3) if (p[k] !== .5) return true; return false; }
   function inkPaths(it) {
@@ -1669,7 +1666,8 @@
         c.getContext('2d').drawImage(im, 0, 0, c.width, c.height);
         var url = c.toDataURL(f.type === 'image/png' ? 'image/png' : 'image/jpeg', .86);
         var w = Math.min(640, c.width), h = w * c.height / c.width, ce = center(), off = (imgN++ % 5) * 24;
-        setTool('select'); addItem({ t: 'img', x: ce[0] - w / 2 + off, y: ce[1] - h / 2 + off, w: w, h: h, src: url });
+        var place = function (src) { setTool('select'); addItem({ t: 'img', x: ce[0] - w / 2 + off, y: ce[1] - h / 2 + off, w: w, h: h, src: src }); };
+        if (window.__Assets) window.__Assets.put(url).then(place); else place(url);
       }; im.src = r.result;
     };
     r.readAsDataURL(f);

@@ -106,7 +106,7 @@
       else if (b.t === 'callout') pre = '<button type="button" class="n-cico" data-cico aria-label="Change icon">' + (b.icon || '💡') + '</button>';
       var inner = pre + txt;
       if (b.t === 'divider') inner = '<hr>';
-      if (b.t === 'image') inner = b.src ? '<figure><img src="' + b.src + '" alt=""><figcaption class="n-t" contenteditable="true" data-ph="Add a caption">' + (b.html || '') + '</figcaption></figure>' : '<button type="button" class="n-upload" data-upload>▣ Choose an image</button>';
+      if (b.t === 'image') inner = b.src ? '<figure><img ' + (window.__Assets ? window.__Assets.imgAttrs(b.src) : 'src="' + b.src + '"') + ' alt=""><figcaption class="n-t" contenteditable="true" data-ph="Add a caption">' + (b.html || '') + '</figcaption></figure>' : '<button type="button" class="n-upload" data-upload>▣ Choose an image</button>';
       if (b.t === 'table') { var rows = b.rows || [['', ''], ['', '']]; inner = '<div class="n-tablewrap"><table><tbody>' + rows.map(function (r, ri) { return '<tr>' + r.map(function (c, ci) { return '<td><div class="n-cell" contenteditable="true" data-r="' + ri + '" data-c="' + ci + '">' + (c || '') + '</div></td>'; }).join('') + '</tr>'; }).join('') + '</tbody></table><button type="button" class="n-tadd n-tadd--row" data-trow aria-label="Add a row">+</button><button type="button" class="n-tadd n-tadd--col" data-tcol aria-label="Add a column">+</button></div>'; }
       if (b.t === 'page' || b.t === 'link') { var p = opts.page ? opts.page(b.ref) : null; inner = '<button type="button" class="n-pagelink" data-goto="' + (b.ref || '') + '"><span>' + (p ? p.icon || '📄' : '📄') + '</span><b>' + esc(p ? p.title || 'Untitled' : 'Missing page') + '</b>' + (b.t === 'link' ? '<em>↗</em>' : '') + '</button>'; }
       if (b.t === 'toc') { inner = '<nav class="n-toc">' + (B.filter(function (x) { return /^h[123]$/.test(x.t) && plain(x.html).trim(); }).map(function (h) { return '<button type="button" data-jump="' + h.id + '" class="n-toc--' + h.t + '">' + esc(plain(h.html)) + '</button>'; }).join('') || '<small>Add headings and they appear here.</small>') + '</nav>'; }
@@ -478,7 +478,7 @@
     /* ---------------- images ---------------- */
     function pickImage(cb) { var inp = el('input'); inp.type = 'file'; inp.accept = 'image/*'; inp.onchange = function () { if (inp.files[0]) imageFile(inp.files[0], cb); }; inp.click(); }
     function imageFile(f, cb) {
-      var r = new FileReader(); r.onload = function () { var im = new Image(); im.onload = function () { var M = 1400, s = Math.min(1, M / Math.max(im.width, im.height)), c = document.createElement('canvas'); c.width = Math.round(im.width * s); c.height = Math.round(im.height * s); c.getContext('2d').drawImage(im, 0, 0, c.width, c.height); cb(c.toDataURL('image/jpeg', .85)); }; im.src = r.result; }; r.readAsDataURL(f);
+      var r = new FileReader(); r.onload = function () { var im = new Image(); im.onload = function () { var M = 1400, s = Math.min(1, M / Math.max(im.width, im.height)), c = document.createElement('canvas'); c.width = Math.round(im.width * s); c.height = Math.round(im.height * s); c.getContext('2d').drawImage(im, 0, 0, c.width, c.height); var d = c.toDataURL('image/jpeg', .85); if (window.__Assets) window.__Assets.put(d).then(cb); else cb(d); }; im.src = r.result; }; r.readAsDataURL(f);
     }
     function sparkle(node) {
       var r = node.getBoundingClientRect();

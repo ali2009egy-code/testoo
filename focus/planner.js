@@ -73,6 +73,8 @@
   var S = load() || {};
   S.tasks = S.tasks || []; S.pages = S.pages || []; S.view = S.view || 'list'; S.active = S.active || null; S.filter = S.filter || null;
   if (!S.seeded) { S.seeded = true; seed(); }
+  // pictures used to sit inside this saved state; move them to the image store
+  setTimeout(function () { if (window.__Assets) window.__Assets.migrate(S).then(function (ch) { if (ch) save(true); }); }, 1500);
   var LC = ['#6f8f2a', '#c4862e', '#4f7fa8', '#9a5aa8', '#b0412f', '#3f8f7a'];
   S.lists = S.lists && S.lists.length ? S.lists : [{ id: 'main', name: 'My tasks', c: LC[0] }];
   S.sort = S.sort || 'date'; if (S.listId === undefined) S.listId = null;
@@ -137,26 +139,18 @@
     active: function () { syncLinks(); var t = S.active && byId(S.active.id); return t && !t.done ? t : null; }
   };
 
-  function paintFruit() {}
 
   /* ================================================================
      DOM
      ================================================================ */
   var I = {
-    list: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6h11M9 12h11M9 18h11"/><path d="M4 6l1 1 2-2M4 12l1 1 2-2M4 18l1 1 2-2"/></svg>',
-    week: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4M8 14h2M14 14h2M8 17h2"/></svg>',
-    page: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h9l4 4v14H6z"/><path d="M14 3v5h5M9 13h7M9 17h5"/></svg>',
     plus: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>',
     close: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>',
     play: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5l11 7-11 7z"/></svg>',
-    note: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20l1-5L16 4a2 2 0 0 1 3 3L8 18z"/></svg>',
     trash: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg>',
     flag: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M5 21V4h11l-2 4 2 4H7v9z"/></svg>',
     cal: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>',
     bank: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19V6a2 2 0 0 1 2-2h12v15H6a2 2 0 0 0-2 2zM8 8h6"/></svg>',
-    clock: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>',
-    chev: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg>',
-    left: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 6l-6 6 6 6"/></svg>',
     leaf: '<svg viewBox="0 0 24 24"><path d="M5 19c0-8 5-13 15-14-1 10-6 15-14 15" fill="currentColor"/></svg>',
     grip: '<svg viewBox="0 0 24 24" fill="currentColor"><circle cx="9" cy="6" r="1.6"/><circle cx="15" cy="6" r="1.6"/><circle cx="9" cy="12" r="1.6"/><circle cx="15" cy="12" r="1.6"/><circle cx="9" cy="18" r="1.6"/><circle cx="15" cy="18" r="1.6"/></svg>'
   };
@@ -180,13 +174,7 @@
   var main = $('[data-main]', root), drawer = $('[data-drawer]', root);
 
   /* ---------------- shared bits ---------------- */
-  function chipSubj(s) { return s ? '<span class="h-chip h-chip--subj" style="--c:' + scol(s) + '"><i></i>' + esc(s) + '</span>' : ''; }
-  function chipDue(t) { if (!t.due) return ''; var d = dparse(t.due), late = !t.done && d < today(); return '<span class="h-chip' + (late ? ' is-late' : '') + (t.due === dkey(today()) ? ' is-today' : '') + '">' + I.cal + dlabel(t.due) + '</span>'; }
-  function chipPri(p) { return p ? '<span class="h-pri h-pri--' + p + '" title="Priority ' + p + '">' + I.flag + '</span>' : ''; }
-  function chipBank(t) { var p = bankProgress(t); if (!p) return ''; return '<span class="h-chip h-chip--bank" title="' + esc(bankById(t.bank.id) ? bankById(t.bank.id).name : '') + '">' + I.bank + p.got + '/' + p.n + '<i class="h-bar"><b style="width:' + Math.round(p.got / p.n * 100) + '%"></b></i></span>'; }
-  function chipFocus(t) { var a = S.active && S.active.id === t.id; if (!t.focused && !t.mins && !a) return ''; return '<span class="h-chip h-chip--focus' + (a ? ' is-active' : '') + '">' + I.clock + (t.focused || 0) + (t.mins ? '/' + t.mins : '') + ' min</span>'; }
   function check(t) { return '<button type="button" class="h-leaf' + (t.done ? ' is-done' : '') + '" data-done="' + t.id + '" aria-label="' + (t.done ? 'Mark as not done' : 'Mark as done') + '" aria-pressed="' + !!t.done + '"><span aria-hidden="true"></span></button>'; }
-  function blocksCount(t) { var b = t.blocks || [], todo = b.filter(function (x) { return x.t === 'todo'; }), d = todo.filter(function (x) { return x.checked; }).length; return todo.length ? '<span class="h-chip">' + d + '/' + todo.length + ' steps</span>' : b.some(function (x) { return x.text || (x.html && window.__Notes.plain(x.html).trim()); }) ? '<span class="h-chip">' + I.note + 'Notes</span>' : ''; }
   function props(t) {
     var out = [], p = bankProgress(t), b = t.blocks || [], todo = b.filter(function (x) { return x.t === 'todo'; }), late = t.due && !t.done && dparse(t.due) < today();
     if (t.subj) out.push('<span class="h-p h-p--subj" style="--c:' + scol(t.subj) + '"><i></i>' + esc(t.subj) + '</span>');
@@ -211,7 +199,7 @@
   }
   function subCheck(t, x) { return '<button type="button" class="h-leaf h-leaf--sm' + (x.done ? ' is-done' : '') + '" data-subdone="' + t.id + ':' + x.id + '" aria-pressed="' + !!x.done + '" aria-label="' + (x.done ? 'Mark step as not done' : 'Mark step as done') + '"><span aria-hidden="true"></span></button>'; }
   function setMeta() {
-    var t = today(), dt = dkey(t), due = S.tasks.filter(function (x) { return !x.done && x.due && x.due <= dt; }).length, wk = weekStart(t).getTime(), done = S.tasks.filter(function (x) { return x.done && x.doneAt >= wk; }).length;
+    var t = today(), dt = dkey(t), due = S.tasks.filter(function (x) { return !x.done && x.due && x.due <= dt; }).length;
     $('[data-meta]', root).innerHTML = '<span><b>' + due + '</b> for today</span>';
   }
 
@@ -237,7 +225,6 @@
       shown.map(function (t, i) { return '<i class="h-vine__leaf' + (t.done ? ' is-on' : '') + (i % 2 ? ' is-down' : '') + '" title="' + esc(t.title) + '"></i>'; }).join('') +
       '<span class="h-vine__txt">' + (got === day.length ? 'Today’s vine is full' : got + ' of ' + day.length + ' leaves grown today') + '</span></div>';
   }
-  var compose = { due: null, star: false };
   var SORTS = [['order', 'My order'], ['date', 'Date'], ['starred', 'Starred recently'], ['title', 'Title']];
   function viewList() {
     var td = today(), dt = dkey(td), real = S.listId && S.listId !== '*' ? listById(S.listId) : null;
@@ -315,7 +302,7 @@
   function coverStyle(cv) {
     if (!cv) return '';
     if (cv.k === 'paint') return 'background:url(assets/original/testoo_aboveground_original.jpg) ' + cv.v + '/cover no-repeat';
-    if (cv.k === 'img') return 'background:url(' + cv.v + ') center/cover no-repeat';
+    if (cv.k === 'img') { var A = window.__Assets, u = A ? A.url(cv.v) : cv.v; return u ? 'background:url(' + u + ') center/cover no-repeat' : 'background:#efe1bf center/cover no-repeat" data-asset-bg="' + cv.v; }
     return 'background:' + cv.v;
   }
   function live() { return S.pages.filter(function (p) { return !p.trashed; }); }
@@ -457,7 +444,7 @@
       var b = e.target.closest('button'); if (!b) return;
       if (b.dataset.cv != null) { var c = COVERS[+b.dataset.cv]; p.cover = { k: c[1], v: c[2] }; }
       else if (b.hasAttribute('data-cv-x')) p.cover = null;
-      else if (b.hasAttribute('data-cv-up')) { var inp = el('input'); inp.type = 'file'; inp.accept = 'image/*'; inp.onchange = function () { var f = inp.files[0]; if (!f) return; var r = new FileReader(); r.onload = function () { var im = new Image(); im.onload = function () { var s2 = Math.min(1, 1600 / im.width), c2 = document.createElement('canvas'); c2.width = Math.round(im.width * s2); c2.height = Math.round(im.height * s2); c2.getContext('2d').drawImage(im, 0, 0, c2.width, c2.height); p.cover = { k: 'img', v: c2.toDataURL('image/jpeg', .82) }; save(); render(); }; im.src = r.result; }; r.readAsDataURL(f); }; inp.click(); closePop(); return; }
+      else if (b.hasAttribute('data-cv-up')) { var inp = el('input'); inp.type = 'file'; inp.accept = 'image/*'; inp.onchange = function () { var f = inp.files[0]; if (!f) return; var r = new FileReader(); r.onload = function () { var im = new Image(); im.onload = function () { var s2 = Math.min(1, 1600 / im.width), c2 = document.createElement('canvas'); c2.width = Math.round(im.width * s2); c2.height = Math.round(im.height * s2); c2.getContext('2d').drawImage(im, 0, 0, c2.width, c2.height); var d2 = c2.toDataURL('image/jpeg', .82), setCv = function (v) { p.cover = { k: 'img', v: v }; save(); render(); }; if (window.__Assets) window.__Assets.put(d2).then(setCv); else setCv(d2); }; im.src = r.result; }; r.readAsDataURL(f); }; inp.click(); closePop(); return; }
       else return;
       p.updated = Date.now(); save(); closePop(); render();
     }, true);
@@ -526,7 +513,6 @@
     if (S.view === 'pages') mountPage(); else if (editor) { editor.destroy(); editor = null; }
   }
 
-  function closeSlash() {}
 
   /* ================================================================
      Task drawer (properties + notes)
@@ -613,53 +599,24 @@
     if (d.lsmenu) { sideListMenu(b, listById(d.lsmenu)); return; }
     if (b.hasAttribute('data-lmenu')) { listMenu(b); return; }
     if (b.hasAttribute('data-newlist')) { var L = { id: uid(), name: 'New list', c: LC[S.lists.length % LC.length] }; S.lists.push(L); S.view = 'list'; S.listId = L.id; save(); render(); setTimeout(function () { var h = $('[data-ltitle]', main); if (h) { h.focus(); var r = document.createRange(); r.selectNodeContents(h); var sl = getSelection(); sl.removeAllRanges(); sl.addRange(r); } }, 30); return; }
-    if (d.nd != null) { var nk = dkey(addDays(today(), +d.nd)); compose.due = compose.due === nk ? null : nk; paintCompose(); return; }
-    if (b.hasAttribute('data-nstar')) { compose.star = !compose.star; paintCompose(); return; }
-    if (b.hasAttribute('data-newgo')) { var ni = $('[data-add-in]', main); if (ni) { b.closest('.h-new').classList.add('is-on'); if (ni.value.trim()) ni.form.requestSubmit(); else ni.focus(); } return; }
     if (d.go) { S.view = d.go; if (d.lid != null) S.listId = d.lid || null; save(); closePop(); render(); var pp = $('.h-paper', main); if (pp) pp.scrollTop = 0; return; }
     if (d.done) { toggleDone(d.done, b); return; }
     if (d.focus) { var t = byId(d.focus); if (t) focusOn(t); return; }
     if (d.del) { delTask(d.del); return; }
     if (d.open && !e.target.closest('[contenteditable]')) { openDrawer(d.open); return; }
-    if (d.filter != null && (b.classList.contains('h-filter') || b.classList.contains('h-tf__b'))) { S.filter = d.filter || null; save(); render(); return; }
+    if (d.filter != null && b.classList.contains('h-tf__b')) { S.filter = d.filter || null; save(); render(); return; }
     if (d.group) { openGroups[d.group] = b.getAttribute('aria-expanded') !== 'true'; render(); return; }
     if (d.open && b.classList.contains('h-sub__t')) { openDrawer(d.open); return; }
     if (d.wk != null) { weekOff = d.wk === '0' ? 0 : weekOff + (+d.wk); render(); return; }
     if (d.dayadd) { quickDay(d.dayadd, b); return; }
     if (d.page) { S.view = 'pages'; curPage = d.page; save(); closePop(); render(); return; }
   });
-  main.addEventListener('submit', function (e) {
-    if (!e.target.hasAttribute('data-add')) return; e.preventDefault();
-    var inp = $('[data-add-in]', e.target), det = $('[data-add-det]', e.target), v = inp.value.trim(); if (!v) { inp.focus(); return; }
-    var q = parseQuick(v); if (!q.due && compose.due) q.due = compose.due; q.star = compose.star || S.listId === '*'; q.notes = det.value.trim();
-    q.list = S.listId && S.listId !== '*' ? S.listId : homeList();
-    compose = { due: null, star: false }; addTask(q);
-    setTimeout(function () { var i2 = $('[data-add-in]', main); if (i2) { i2.focus(); i2.closest('.h-new').classList.add('is-on'); } }, 0);
-  });
   main.addEventListener('input', function (e) {
-    if (e.target.hasAttribute('data-add-in')) {
-      var q = parseQuick(e.target.value), bits = [];
-      if (q.subj) bits.push(chipSubj(q.subj)); if (q.due) bits.push('<span class="h-chip is-today">' + I.cal + dlabel(q.due) + '</span>'); if (q.pri) bits.push(chipPri(q.pri) + '<span class="h-chip">Priority ' + ['', 'low', 'medium', 'high'][q.pri] + '</span>');
-      if (q.q && q.subj && BANKS[q.subj]) bits.push('<span class="h-chip h-chip--bank">' + I.bank + q.q + ' questions in the bank</span>'); if (q.mins) bits.push('<span class="h-chip">' + I.clock + q.mins + ' min</span>');
-      $('[data-parse]', main).innerHTML = e.target.value.trim() && bits.length ? '<small>I understood</small>' + bits.join('') : '';
-    }
     if (e.target.hasAttribute('data-ltitle')) { var Lc = listById(S.listId); if (Lc) { Lc.name = e.target.innerText.trim() || 'Untitled list'; save(); $$('[data-lid="' + Lc.id + '"] b', main).forEach(function (s3) { s3.textContent = Lc.name; }); } }
     if (e.target.hasAttribute('data-ptitle')) { var p = pageById(curPage); if (p) { p.title = e.target.innerText.trim(); p.updated = Date.now(); save(); $$('[data-page="' + p.id + '"] b', main).forEach(function (s2) { s2.textContent = p.title || 'Untitled'; }); var cr = $('.h-crumbs > span', main); if (cr) cr.textContent = (p.icon || '📄') + ' ' + (p.title || 'Untitled'); } }
   });
-  function paintCompose() {
-    var dt = dkey(today()), f = $('.h-new', main); if (!f) return; f.classList.add('is-on');
-    $$('[data-nd]', f).forEach(function (c) { c.setAttribute('aria-pressed', String(compose.due === dkey(addDays(today(), +c.dataset.nd)))); });
-    var pk = $('[data-nd-pick]', f); pk.value = compose.due || ''; pk.parentNode.classList.toggle('is-on', !!compose.due && compose.due !== dt && compose.due !== dkey(addDays(today(), 1)));
-    $('[data-nstar]', f).setAttribute('aria-pressed', String(compose.star || S.listId === '*'));
-    var i = $('[data-add-in]', f); if (i) i.focus();
-  }
-  main.addEventListener('change', function (e) { if (e.target.hasAttribute('data-nd-pick')) { compose.due = e.target.value || null; paintCompose(); } });
-  main.addEventListener('focusin', function (e) { var f = e.target.closest && e.target.closest('.h-new'); if (f && e.target.hasAttribute('data-add-in') && f.dataset.armed) f.classList.add('is-on'); });
-  main.addEventListener('pointerdown', function (e) { var f = e.target.closest('.h-new'); if (f) { f.dataset.armed = '1'; f.classList.add('is-on'); } }, true);
-  main.addEventListener('focusout', function (e) { var f = e.target.closest && e.target.closest('.h-new'); if (!f) return; setTimeout(function () { if (!f.contains(document.activeElement) && !$('[data-add-in]', f).value && !$('[data-add-det]', f).value && !compose.due && !compose.star) f.classList.remove('is-on'); }, 150); });
   main.addEventListener('keydown', function (e) {
     if (e.target.hasAttribute('data-ltitle') && e.key === 'Enter') { e.preventDefault(); e.target.blur(); return; }
-    if (e.target.hasAttribute('data-add-in') && e.key === 'Escape' && $('.h-new.is-on', main)) { e.stopPropagation(); e.target.value = ''; compose = { due: null, star: false }; $('.h-new', main).classList.remove('is-on'); e.target.blur(); }
   }, true);
   main.addEventListener('keydown', function (e) { if (e.target.hasAttribute('data-ptitle') && (e.key === 'Enter' || e.key === 'ArrowDown')) { e.preventDefault(); var st = $('[data-starts]', main); if (st) st.remove(); if (editor) editor.focusStart(); } });
 
@@ -687,8 +644,7 @@
     if (!t.done && t.repNext) { var nx = byId(t.repNext); if (nx && !nx.done) S.tasks.splice(S.tasks.indexOf(nx), 1); delete t.repNext; }
     if (t.done && S.active && S.active.id === t.id) { syncLinks(); S.active = null; }
     save();
-    if (t.done) { burst(btn, scol(t.subj), 14); paintFruit(t.id); }
-    else paintFruit();
+    if (t.done) burst(btn, scol(t.subj), 14);
     var row = btn.closest('.h-r,.h-card'); if (row) row.classList.toggle('is-done', t.done);
     btn.classList.toggle('is-done', t.done); btn.setAttribute('aria-pressed', String(t.done));
     setTimeout(function () { var pp = $('.h-paper', main), sc = pp ? pp.scrollTop : 0; render(); pp = $('.h-paper', main); if (pp) pp.scrollTop = sc; if (drawerId === id) openDrawer(id); }, t.done ? 650 : 0);
@@ -696,8 +652,8 @@
   }
   function delTask(id) {
     var t = byId(id); if (!t) return; var i = S.tasks.indexOf(t); S.tasks.splice(i, 1); if (S.active && S.active.id === id) S.active = null; save();
-    if (drawerId === id) closeDrawer(); else render(); paintFruit();
-    toastUndo('Task deleted.', function () { S.tasks.splice(i, 0, t); save(); render(); paintFruit(); });
+    if (drawerId === id) closeDrawer(); else render();
+    toastUndo('Task deleted.', function () { S.tasks.splice(i, 0, t); save(); render(); });
   }
   /* drag cards between days (pointer based, works with touch) */
   var drag = null;
@@ -841,11 +797,11 @@
     root.hidden = false; document.documentElement.classList.add('hollow-open'); render();
     if (window.__scenePause) try { window.__scenePause(true); } catch (e) {}
     if (!calm.matches) { root.classList.add('is-opening'); void root.offsetWidth; root.classList.add('is-open'); setTimeout(function () { root.classList.remove('is-opening'); }, 900); } else root.classList.add('is-open');
-    setTimeout(function () { var f = $('[data-add-in]', main) || $('[data-view="' + S.view + '"]', root); f && f.focus({ preventScroll: true }); }, 500);
+    setTimeout(function () { var f = $('.h-nav[aria-current=true]', main) || $('.h-side button', main); f && f.focus({ preventScroll: true }); }, 500);
   }
   function close(quick) {
-    if (!isOpen) return; isOpen = false; closeSlash(); if (drawerId) { drawer.hidden = true; drawerId = null; root.classList.remove('has-drawer'); }
-    save(true); paintFruit();
+    if (!isOpen) return; isOpen = false; if (drawerId) { drawer.hidden = true; drawerId = null; root.classList.remove('has-drawer'); }
+    save(true);
     root.classList.remove('is-open'); root.classList.add('is-closing');
     setTimeout(function () { root.classList.remove('is-closing'); root.hidden = true; document.documentElement.classList.remove('hollow-open'); if (window.__scenePause) try { window.__scenePause(false); } catch (e) {} if (!quick && lastFocus && lastFocus.focus) try { lastFocus.focus({ preventScroll: true }); } catch (e) {} }, calm.matches ? 0 : 380);
   }
@@ -856,8 +812,8 @@
     if (e.key === 'Tab') { var f = $$('button:not([disabled]),input,select,[contenteditable=true],[tabindex="0"]', root).filter(function (n) { return n.offsetParent !== null; }); if (!f.length) return; var a = f[0], z = f[f.length - 1]; if (e.shiftKey && document.activeElement === a) { e.preventDefault(); z.focus(); } else if (!e.shiftKey && document.activeElement === z) { e.preventDefault(); a.focus(); } }
   });
   addEventListener('storage', function (e) { if (isOpen && (e.key === 'testoo.focus' || /-tb-v1$/.test(e.key || ''))) { if (syncLinks()) render(); } });
-  addEventListener('focus', function () { if (syncLinks()) { if (isOpen) render(); paintFruit(); } });
+  addEventListener('focus', function () { if (syncLinks() && isOpen) render(); });
   // the bank lives in an iframe on the same page: check progress when it closes
-  addEventListener('hashchange', function () { if (syncLinks()) paintFruit(); if (location.hash === '#planner') { history.replaceState(null, '', location.pathname + location.search); open(); } });
+  addEventListener('hashchange', function () { syncLinks(); if (location.hash === '#planner') { history.replaceState(null, '', location.pathname + location.search); open(); } });
   if (location.hash === '#planner') setTimeout(open, 1500);
 })();
