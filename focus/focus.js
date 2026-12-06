@@ -21,7 +21,8 @@
   ];
   var SP = {}; SPECIES.forEach(function (s) { SP[s.id] = s; });
   var MARK = ['#3f6fb0', '#b0412f', '#5d8a2a', '#8a4fa8', '#c08a1f', '#2f8a86', '#a8543f', '#6b5a9e'];
-  var SUBJECTS = ['Mathematics', 'Physics', 'Chemistry', 'Biology', 'Languages', 'History', 'Geography', 'Arts'];
+  var SUBJECTS = ['Mathematics', 'Physics', 'Chemistry', 'Biology', 'English', 'Arabic', 'Geology', 'Mechanics'];
+  var RENAMED = { Languages: 'English', History: 'Arabic', Geography: 'Geology', Arts: 'Mechanics' };
   var SOUNDS = [['off', 'Silence'], ['rain', 'Rain'], ['forest', 'Forest'], ['stream', 'Stream'], ['wind', 'Wind'], ['hearth', 'Hearth'], ['brown', 'Brown noise']];
   var LINES = ['Put the phone down. Your {f} is growing.', 'Stay here and it will bloom.', 'One problem at a time.', 'Roots grow in silence.', 'Close the other tabs. The tree is watching.', 'Breathe. Read the question twice.'];
   var NOTES = {
@@ -41,6 +42,9 @@
   if (S.cfg.f && !S.cfg.min) S.cfg.min = S.cfg.f;
   S.log = S.log || {};
   S.garden = S.garden || [];
+  if (RENAMED[S.cfg.subject]) S.cfg.subject = RENAMED[S.cfg.subject];
+  S.garden.forEach(function (e) { if (RENAMED[e.subj]) e.subj = RENAMED[e.subj]; });
+  if (S.run && RENAMED[S.run.subject]) S.run.subject = RENAMED[S.run.subject];
   S.dew = S.dew || 0;
   S.owned = S.owned || ['jasmine'];
   S.run = S.run || null;

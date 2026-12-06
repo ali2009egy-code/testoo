@@ -14,19 +14,19 @@
   function G() { return window.__gsap || null; }
 
   /* ---------------- subjects and banks ---------------- */
-  var SUBJ = ['Mathematics', 'Physics', 'Chemistry', 'Biology', 'Languages', 'History', 'Geography', 'Arts'];
+  var SUBJ = ['Mathematics', 'Physics', 'Chemistry', 'Biology', 'English', 'Arabic', 'Geology', 'Mechanics'];
   var SCOL = ['#3f6fb0', '#b0412f', '#5d8a2a', '#8a4fa8', '#c08a1f', '#2f8a86', '#a8543f', '#6b5a9e'];
   var SWORDS = [
-    [/\b(math|maths|mathematics|calc|algebra)\b|رياض|رياضة|جبر|تفاضل/i, 'Mathematics'],
+    [/\b(mechanics|mech|statics|dynamics|kinematics)\b|ميكانيكا|ميكانيك|استاتيكا|ديناميكا/i, 'Mechanics'],
+    [/\b(math|maths|mathematics|calc|calculus|algebra|trig)\b|رياض|رياضة|جبر|تفاضل|تكامل/i, 'Mathematics'],
     [/\b(physics|phys)\b|فيزي/i, 'Physics'],
     [/\b(chem|chemistry)\b|كيمي/i, 'Chemistry'],
     [/\b(bio|biology)\b|احياء|أحياء/i, 'Biology'],
-    [/\b(english|french|arabic|language|languages)\b|انجليزي|إنجليزي|عربي|فرنساوي|لغ/i, 'Languages'],
-    [/\b(history)\b|تاريخ/i, 'History'],
-    [/\b(geography|geo|geology)\b|جغرافيا|جيولوجيا/i, 'Geography'],
-    [/\b(art|arts|drawing)\b|رسم|فنون/i, 'Arts']
+    [/\b(geology|geo)\b|جيولوجي/i, 'Geology'],
+    [/\b(english|eng)\b|انجليزي|إنجليزي|انجلش/i, 'English'],
+    [/\b(arabic)\b|عربي/i, 'Arabic']
   ];
-  var BANKS = { Physics: [{ id: 'physics-g11-s1', name: 'Physics · G11 · S1', key: 'testoo-phys-tb-v1' }], Biology: [{ id: 'biology-g11-s1', name: 'Biology · G11 · S1', key: 'bionexus-g2-tb-v1' }] };
+  var RENAMED = { Languages: 'English', History: 'Arabic', Geography: 'Geology', Arts: 'Mechanics' };  var BANKS = { Physics: [{ id: 'physics-g11-s1', name: 'Physics · G11 · S1', key: 'testoo-phys-tb-v1' }], Biology: [{ id: 'biology-g11-s1', name: 'Biology · G11 · S1', key: 'bionexus-g2-tb-v1' }] };
   function bankById(id) { for (var s in BANKS) for (var k = 0; k < BANKS[s].length; k++) if (BANKS[s][k].id === id) return BANKS[s][k]; return null; }
   function answered(id) { var b = bankById(id); if (!b) return 0; try { var st = JSON.parse(localStorage.getItem(b.key) || '{}'), n = 0; for (var q in st) if (st[q] && st[q].r) n++; return n; } catch (e) { return 0; } }
   function scol(s) { var i = SUBJ.indexOf(s); return i >= 0 ? SCOL[i] : '#8a7258'; }
@@ -79,6 +79,8 @@
   var LC = ['#6f8f2a', '#c4862e', '#4f7fa8', '#9a5aa8', '#b0412f', '#3f8f7a'];
   S.lists = S.lists && S.lists.length ? S.lists : [{ id: 'main', name: 'My tasks', c: LC[0] }];
   S.sort = S.sort || 'date'; if (S.listId === undefined) S.listId = null;
+  S.tasks.forEach(function (t) { if (RENAMED[t.subj]) t.subj = RENAMED[t.subj]; });
+  if (RENAMED[S.filter]) S.filter = RENAMED[S.filter];
   S.tasks.forEach(function (t) { if (!t.list || !S.lists.some(function (L) { return L.id === t.list; })) t.list = S.lists[0].id; if (!t.subs) t.subs = []; if (t.ord == null) t.ord = t.created || 0; });
   function homeList() { return S.lists[0] ? S.lists[0].id : 'main'; }
   function listById(id) { for (var k = 0; k < S.lists.length; k++) if (S.lists[k].id === id) return S.lists[k]; return null; }
