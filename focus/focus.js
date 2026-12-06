@@ -916,7 +916,7 @@
           var ang = (k - (fl.length - 1) / 2) * 13, len = 26 + (k % 3) * 9;
           return '<span class="pot__stem' + (e.ok ? '' : ' is-wilted') + '" style="--a:' + ang.toFixed(0) + 'deg;--l:' + len + 'px"><i>' + miniFlower(SP[e.sp] || SPECIES[0], 24) + '</i></span>';
         }).join('') : '<span class="pot__seed"></span>') +
-        '</div><svg class="pot__clay" viewBox="0 0 60 42" aria-hidden="true"><path d="M4 4h52l-3 7H7z" fill="#c8693f"/><path d="M8 11h44l-6 29H14z" fill="url(#potG)"/><path d="M4 4h52" stroke="#e8956b" stroke-width="1.4"/></svg>' +
+        '</div><svg class="pot__clay" viewBox="0 0 60 42" aria-hidden="true"><path d="M4 4h52l-3 7H7z" fill="#c8693f"/><path d="M8 11h44l-6 29H14z" fill="url(#potG)"/><path d="M4 4h52" stroke="#e8956b" stroke-width="1.4"/></svg><span class="pot__plank" aria-hidden="true"></span>' +
         '<b>' + x.d.toLocaleDateString('en', { weekday: 'short' }) + '</b><small>' + (x.m ? x.m + ' min' : '—') + '</small></div>';
     });
     html += '</div><svg width="0" height="0" style="position:absolute"><defs><linearGradient id="potG" x1="0" x2="1"><stop offset="0" stop-color="#a24f2c"/><stop offset=".45" stop-color="#cf7646"/><stop offset="1" stop-color="#8e4324"/></linearGradient></defs></svg>';
