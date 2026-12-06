@@ -118,3 +118,50 @@ html.reel-open .nav__links a[aria-current=page]:after{display:none}
 .reel__preview b{color:#3f2a1a;font-weight:700;unicode-bidi:isolate}
 .reel__card img.is-broken{visibility:hidden}
 .reel__card .reel__thumb{display:block;border-radius:6px;background:linear-gradient(135deg,#e9dcbf,#d9c49c)}
+/* best match from the picked library */
+.reel__pick{margin-top:14px}
+.reel__pick[hidden]{display:none}
+.reel__pickcard{display:grid;grid-template-columns:168px 1fr;gap:14px;align-items:center;width:100%;padding:10px;border:1.5px solid #c9a04a;border-radius:12px;background:#fffbea;color:inherit;text-align:left;cursor:pointer;box-shadow:0 8px 18px -14px #8a5a2b;transition:background-color .15s,transform .15s}
+.reel__pickcard:hover{background:#fff6d4}
+.reel__pickcard:active{transform:translateY(1px)}
+.reel__pickcard:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+.reel__pickcard .reel__thumb{position:relative;overflow:hidden}
+.reel__pickcard img{display:block;width:100%;height:auto;aspect-ratio:16/9;object-fit:cover;border-radius:6px}
+.reel__playmark{position:absolute;left:50%;top:50%;width:38px;height:38px;margin:-19px 0 0 -19px;border-radius:50%;background:#3f2a1ad9;box-shadow:0 2px 8px #0006}
+.reel__playmark:after{content:"";position:absolute;left:15px;top:11px;border-style:solid;border-width:8px 0 8px 13px;border-color:transparent transparent transparent #fff1c2}
+.reel__pickbody{display:grid;gap:3px;min-width:0}
+.reel__pickkicker{color:#6f8f2a;font-size:12.5px;font-weight:800}
+.reel__picktopic{font:600 19px/1.2 var(--font-display)}
+.reel__pickmeta{color:#6e5641;font-size:13px;line-height:1.35}
+.reel__alt{margin:8px 0 0 2px;padding:2px 0;border:0;background:none;color:#8a5a2b;font:700 13px/1.3 var(--font-ui);text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+.reel__alt:hover{color:#3f2a1a}
+.reel__alt:focus-visible{outline:2px solid var(--focus)}
+.reel__preview[hidden]{display:none}
+
+/* the picked library for the chosen subject */
+.reel__browse:empty{display:none}
+.reel__soon{margin:14px 0 0;padding:10px 12px;border-radius:10px;background:#8a5a2b0d;color:#8a7258;font-size:13.5px}
+.reel__lib{margin-top:16px;border:1px solid #e2d4b7;border-radius:12px;background:#fffdf680}
+.reel__lib summary{display:flex;align-items:baseline;justify-content:space-between;gap:10px;padding:12px 14px;cursor:pointer;list-style:none;font:600 16px/1.2 var(--font-display)}
+.reel__lib summary::-webkit-details-marker{display:none}
+.reel__lib summary:before{content:"";flex:none;align-self:center;width:7px;height:7px;margin-right:2px;border-right:2px solid #8a5a2b;border-bottom:2px solid #8a5a2b;transform:rotate(-45deg);transition:transform .2s}
+.reel__lib[open] summary:before{transform:rotate(45deg)}
+.reel__lib summary span{margin-left:auto;color:#8a7258;font:700 12.5px/1 var(--font-ui)}
+.reel__lib summary:focus-visible{outline:2px solid var(--focus);border-radius:12px}
+.reel__lo{padding:0 14px 10px}
+.reel__lo h4{margin:6px 0 4px;color:#6f8f2a;font:800 12.5px/1 var(--font-ui)}
+.reel__lo ul{margin:0;padding:0;list-style:none}
+.reel__lo button{display:flex;align-items:baseline;justify-content:space-between;gap:12px;width:100%;padding:7px 8px;border:0;border-radius:8px;background:none;color:#3f2a1a;text-align:left;cursor:pointer;font:600 14px/1.3 var(--font-ui)}
+.reel__lo button:hover{background:#8a5a2b14}
+.reel__lo button:focus-visible{outline:2px solid var(--focus)}
+.reel__loch{flex:none;color:#8a7258;font-size:12px;font-weight:600}
+.reel__now-ch{margin:4px 0 0;color:#6f8f2a;font-size:13px;font-weight:700}
+@media (max-width:640px){
+ .reel__pickcard{grid-template-columns:120px 1fr;gap:10px}
+ .reel__picktopic{font-size:17px}
+ .reel__loch{display:none}
+}
+.reel__thumb{position:relative;display:block;aspect-ratio:16/9;border-radius:6px;background:linear-gradient(135deg,#e9dcbf,#d9c49c);overflow:hidden}
+.reel__thumb img{position:absolute;inset:0;width:100%!important;height:100%!important;object-fit:cover}
+.reel__preview:empty{min-height:0;margin:0}
+.reel__thumb img.is-broken{visibility:hidden}

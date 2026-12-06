@@ -25,7 +25,8 @@
     if (lang === 'ar') return 'شرح ' + c + (s ? ' ' + s[2] : '');
     return c + (s ? ' ' + s[1].toLowerCase() : '') + ' explained';
   }
-  function ytSearch(q) { return 'https://www.youtube.com/results?search_query=' + encodeURIComponent(q); }
+  // sorted by view count, so the most watched explanations come first
+  function ytSearch(q) { return 'https://www.youtube.com/results?search_query=' + encodeURIComponent(q) + '&sp=CAM%253D'; }
   function parseVideo(url) {
     var m = String(url || '').trim().match(/(?:youtu\.be\/|youtube(?:-nocookie)?\.com\/(?:watch\?(?:.*&)?v=|shorts\/|embed\/|live\/|v\/))([\w-]{11})/);
     if (!m) { m = String(url || '').trim().match(/^([\w-]{11})$/); if (!m) return null; }
@@ -33,6 +34,33 @@
     if (t) { var v = t[1]; if (/^\d+$/.test(v)) start = +v; else { var h = v.match(/(\d+)h/), mi = v.match(/(\d+)m/), se = v.match(/(\d+)s/); start = (h ? +h[1] * 3600 : 0) + (mi ? +mi[1] * 60 : 0) + (se ? +se[1] : 0); } }
     return { vid: m[1], start: start };
   }
+  /* ---------- picked videos ---------- */
+  function LIB() { return window.TESTOO_VIDEOS || []; }
+  function norm(t) {
+    return String(t || '').toLowerCase().normalize('NFKD').replace(/[\u0300-\u036f\u064b-\u065f]/g, '')
+      .replace(/[أإآ]/g, 'ا').replace(/ة/g, 'ه').replace(/ى/g, 'ي').replace(/[’'`]s\b/g, '').replace(/[’'`]/g, '').replace(/[^a-z0-9\u0600-\u06ff]+/g, ' ').trim();
+  }
+  var STOP = { the: 1, of: 1, and: 1, a: 1, an: 1, in: 1, on: 1, to: 1, what: 1, is: 1, vs: 1, explained: 1, شرح: 1, في: 1, من: 1, ال: 1 };
+  function match(q, sid) {
+    var nq = norm(q); if (nq.length < 3) return null;
+    var toks = nq.split(' ').filter(function (w) { return w.length > 1 && !STOP[w]; });
+    if (!toks.length) return null;
+    var best = null, bestScore = 0;
+    LIB().forEach(function (it) {
+      var nt = norm(it.t), hay = ' ' + nt + ' ' + norm(it.title) + ' ' + norm(it.k) + ' ', hit = 0, score = 0;
+      toks.forEach(function (w) {
+        if (w.length > 4 && w.slice(-1) === 's' && hay.indexOf(' ' + w + ' ') < 0) w = w.slice(0, -1);
+        if (hay.indexOf(' ' + w + ' ') >= 0) { hit++; score += 2 + w.length / 4; }
+        else if (w.length >= 4 && hay.indexOf(' ' + w) >= 0) { hit++; score += 1 + w.length / 6; }
+      });
+      if (!hit || hit / toks.length < 0.6) return;
+      if (nt === nq) score += 12; else if (nt.indexOf(nq) >= 0 || nq.indexOf(nt) >= 0) score += 6;
+      if (sid && it.s === sid) score += 1.5;
+      if (score > bestScore) { bestScore = score; best = it; }
+    });
+    return best;
+  }
+
   function currentSubject() {
     var h = location.hash.match(/^#subject-([\w-]+)/);
     if (!h) return '';
@@ -70,7 +98,7 @@
       '<button type="button" class="reel__close" data-close aria-label="Close" title="Close">✕</button>' +
       '<div class="reel__find" data-find>' +
         '<h2 class="reel__title" id="reel-title">Find a video</h2>' +
-        '<p class="reel__lead">Type the concept you’re stuck on. YouTube opens in a new tab with the search ready.</p>' +
+        '<p class="reel__lead">Type the concept you’re stuck on. If it’s from your curriculum, a picked video from a trusted channel plays right here.</p>' +
         '<form class="reel__search" data-search autocomplete="off">' +
           '<label class="reel__field"><span class="sr-only">Concept</span>' + ICON.search +
             '<input type="search" name="q" data-q placeholder="e.g. Coulomb’s law, meiosis, limits" maxlength="120" enterkeyhint="search"></label>' +
@@ -81,8 +109,10 @@
           '<button type="submit" class="reel__go">Search YouTube</button>' +
         '</form>' +
         '<div class="reel__subjects" role="radiogroup" aria-label="Subject" data-subjects></div>' +
-        '<p class="reel__preview" data-preview aria-live="polite"></p>' +
+        '<div class="reel__pick" data-pick aria-live="polite"></div>' +
+        '<p class="reel__preview" data-preview></p>' +
         '<div class="reel__recent" data-recent></div>' +
+        '<div class="reel__browse" data-browse></div>' +
         '<form class="reel__keep" data-keep autocomplete="off">' +
           '<p class="reel__keep-title">Found a good one? Keep it with its concept.</p>' +
           '<div class="reel__keep-row">' +
@@ -97,7 +127,7 @@
       '<div class="reel__player" data-player hidden>' +
         '<button type="button" class="reel__back" data-back>' + ICON.back + 'All videos</button>' +
         '<div class="reel__screen" data-screen></div>' +
-        '<div class="reel__now"><div><p class="reel__now-concept" data-now-concept></p><p class="reel__now-title" data-now-title></p></div>' +
+        '<div class="reel__now"><div><p class="reel__now-concept" data-now-concept></p><p class="reel__now-title" data-now-title></p><p class="reel__now-ch" data-now-ch></p></div>' +
         '<a class="reel__out" data-now-out target="_blank" rel="noopener">' + ICON.out + 'Open on YouTube</a></div>' +
       '</div>' +
     '</div>';
@@ -119,6 +149,43 @@
     var c = qIn.value.trim();
     $('[data-preview]').innerHTML = c ? 'Searching for “<b dir="auto"' + (S.lang === 'ar' ? ' lang="ar"' : '') + '>' + esc(query(c, S.lang, S.subject)) + '</b>”' : '';
   }
+  var current = null;
+  function renderPick() {
+    var box = $('[data-pick]'), go = $('.reel__go');
+    current = match(qIn.value, S.subject);
+    if (!current) {
+      box.innerHTML = ''; box.hidden = true; go.textContent = 'Search YouTube'; $('[data-preview]').hidden = false;
+      return;
+    }
+    $('[data-preview]').hidden = true;
+    go.textContent = 'Play video';
+    var sj = subj(current.s);
+    box.hidden = false;
+    box.innerHTML = '<button type="button" class="reel__pickcard" data-lib="' + LIB().indexOf(current) + '">' +
+      '<span class="reel__thumb"><img src="' + thumb({ vid: current.v }) + '" alt="" width="320" height="180" onerror="this.classList.add(\'is-broken\')"><span class="reel__playmark" aria-hidden="true"></span></span>' +
+      '<span class="reel__pickbody"><span class="reel__pickkicker">Best match' + (sj ? ' · ' + esc(sj[1]) + ' ' + esc(current.lo) : '') + '</span>' +
+      '<span class="reel__picktopic">' + esc(current.t) + '</span>' +
+      '<span class="reel__pickmeta">' + esc(current.title) + (current.ch ? ' — ' + esc(current.ch) : '') + '</span></span></button>' +
+      '<button type="button" class="reel__alt" data-alt>Search YouTube instead</button>';
+  }
+  function renderBrowse() {
+    var box = $('[data-browse]'), sid = S.subject;
+    var items = LIB().filter(function (it) { return it.s === sid; });
+    if (!sid || !items.length) {
+      var sj = subj(sid);
+      box.innerHTML = sid ? '<p class="reel__soon">Picked videos for ' + esc(sj ? sj[1] : '') + ' are coming with its test bank. Search YouTube for now.</p>' : '';
+      return;
+    }
+    var los = [], by = {};
+    items.forEach(function (it) { if (!by[it.lo]) { by[it.lo] = []; los.push(it.lo); } by[it.lo].push(it); });
+    box.innerHTML = '<details class="reel__lib"' + (qIn.value.trim() ? '' : ' open') + '><summary>All picked ' + esc(subj(sid)[1]) + ' videos <span>' + items.length + ' topics</span></summary>' +
+      los.map(function (lo) {
+        return '<div class="reel__lo"><h4>' + esc(lo) + '</h4><ul>' + by[lo].map(function (it) {
+          return '<li><button type="button" data-lib="' + LIB().indexOf(it) + '"><span class="reel__lotopic">' + esc(it.t) + '</span><span class="reel__loch">' + esc(it.ch) + '</span></button></li>';
+        }).join('') + '</ul></div>';
+      }).join('') + '</details>';
+  }
+
   function renderRecent() {
     var r = S.recent.slice(0, 8);
     $('[data-recent]').innerHTML = r.length ? '<span class="reel__label">Recent</span>' + r.map(function (x, i) {
@@ -144,16 +211,21 @@
         }).join('') + '</ul></section>';
     }).join('');
   }
-  function renderAll() { renderSubjects(); renderLang(); renderPreview(); renderRecent(); renderShelf(); }
+  function renderAll() { renderSubjects(); renderLang(); renderPreview(); renderPick(); renderRecent(); renderBrowse(); renderShelf(); }
 
   function msg(t, bad) { var m = $('[data-msg]'); m.textContent = t; m.classList.toggle('is-bad', !!bad); }
 
-  function search(c) {
-    c = (c || '').trim();
-    if (!c) { qIn.focus(); return; }
-    var url = ytSearch(query(c, S.lang, S.subject));
+  function remember(c) {
     S.recent = [{ c: c, s: S.subject, l: S.lang }].concat(S.recent.filter(function (x) { return x.c.toLowerCase() !== c.toLowerCase(); })).slice(0, 12);
     save(); renderRecent();
+  }
+  function search(c, forceYT) {
+    c = (c || '').trim();
+    if (!c) { qIn.focus(); return; }
+    var m = !forceYT && match(c, S.subject);
+    if (m) { remember(c); return playLib(m); }
+    var url = ytSearch(query(c, S.lang, S.subject));
+    remember(c);
     $('[data-keep-concept]').value = c;
     var a = document.createElement('a'); a.href = url; a.target = '_blank'; a.rel = 'noopener'; document.body.appendChild(a); a.click(); a.remove();
     root.classList.add('is-searched');
@@ -180,13 +252,18 @@
       .catch(function () {});
   }
 
+  function playLib(it) { show({ vid: it.v, start: 0, title: it.title, concept: it.t, ch: it.ch }); }
   function play(id) {
     var v = S.saved.filter(function (x) { return x.id === id; })[0];
-    if (!v) return;
-    var src = 'https://www.youtube-nocookie.com/embed/' + v.vid + '?rel=0&modestbranding=1' + (v.start ? '&start=' + v.start : '');
-    $('[data-screen]').innerHTML = '<iframe src="' + src + '" title="' + esc(v.title || v.concept) + '" allow="accelerometer; encrypted-media; gyroscope; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>';
+    if (v) show(v);
+  }
+  function show(v) {
+    var src = 'https://www.youtube-nocookie.com/embed/' + v.vid + '?rel=0&modestbranding=1&autoplay=1' + (v.start ? '&start=' + v.start : '');
+    $('[data-screen]').innerHTML = '<iframe src="' + src + '" title="' + esc(v.title || v.concept) + '" allow="autoplay; accelerometer; encrypted-media; gyroscope; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>';
     $('[data-now-concept]').textContent = v.concept;
     $('[data-now-title]').textContent = v.title || '';
+    $('[data-now-ch]').textContent = v.ch ? 'From ' + v.ch : '';
+    $('[data-keep-concept]').value = v.concept || '';
     $('[data-now-out]').href = 'https://www.youtube.com/watch?v=' + v.vid + (v.start ? '&t=' + v.start + 's' : '');
     $('[data-find]').hidden = true; $('[data-player]').hidden = false;
     $('[data-back]').focus();
@@ -227,13 +304,15 @@
     if (!t) return;
     if (t.hasAttribute('data-close')) return close();
     if (t.dataset.lang) { S.lang = t.dataset.lang; save(); renderLang(); renderPreview(); return; }
-    if (t.dataset.subj) { S.subject = S.subject === t.dataset.subj ? '' : t.dataset.subj; save(); renderSubjects(); renderPreview(); return; }
+    if (t.dataset.subj) { S.subject = S.subject === t.dataset.subj ? '' : t.dataset.subj; save(); renderSubjects(); renderPreview(); renderPick(); renderBrowse(); return; }
     if (t.dataset.again != null) {
       var r = S.recent[+t.dataset.again]; if (!r) return;
-      qIn.value = r.c; S.subject = r.s || ''; S.lang = r.l || S.lang; save(); renderSubjects(); renderLang(); renderPreview();
+      qIn.value = r.c; S.subject = r.s || ''; S.lang = r.l || S.lang; save(); renderSubjects(); renderLang(); renderPreview(); renderPick(); renderBrowse();
       return search(r.c);
     }
     if (t.dataset.play) return play(t.dataset.play);
+    if (t.dataset.lib != null) { var it = LIB()[+t.dataset.lib]; if (it) { if (qIn.value.trim()) remember(qIn.value.trim()); playLib(it); } return; }
+    if (t.hasAttribute('data-alt')) return search(qIn.value, true);
     if (t.dataset.remove) {
       S.saved = S.saved.filter(function (v) { return v.id !== t.dataset.remove; }); save(); renderShelf();
       var first = root.querySelector('[data-play]'); (first || qIn).focus();
@@ -243,7 +322,7 @@
   });
   $('[data-search]').addEventListener('submit', function (e) { e.preventDefault(); search(qIn.value); });
   $('[data-keep]').addEventListener('submit', function (e) { e.preventDefault(); keep(); });
-  qIn.addEventListener('input', renderPreview);
+  qIn.addEventListener('input', function () { renderPreview(); renderPick(); });
   // arrow keys inside the two radio groups
   root.addEventListener('keydown', function (e) {
     if (e.key === 'Escape') { e.stopPropagation(); if (!$('[data-player]').hidden) { stopPlayer(); qIn.focus(); } else close(); return; }
@@ -262,5 +341,5 @@
     }
   });
 
-  window.__watch = { open: open, close: close, query: query, parse: parseVideo, state: function () { return S; } };
+  window.__watch = { open: open, close: close, query: query, parse: parseVideo, match: match, state: function () { return S; } };
 })();
