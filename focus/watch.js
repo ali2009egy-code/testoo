@@ -1,0 +1,266 @@
+/* Testoo · Videos — look up any concept on YouTube and keep the good videos with it */
+(function () {
+  'use strict';
+  var KEY = 'testoo.watch';
+  var SUBJ = [
+    ['physics', 'Physics', 'فيزياء'], ['chemistry', 'Chemistry', 'كيمياء'], ['biology', 'Biology', 'أحياء'],
+    ['mathematics', 'Mathematics', 'رياضيات'], ['mechanics', 'Mechanics', 'ميكانيكا'], ['geology', 'Geology', 'جيولوجيا'],
+    ['english', 'English', 'لغة إنجليزية'], ['arabic', 'Arabic', 'لغة عربية']
+  ];
+  // the tree's subject ids that differ from the subject names
+  var TREE = { languages: 'english', history: 'arabic', geography: 'geology', arts: 'mechanics', math: 'mathematics' };
+
+  var S = load();
+  function load() {
+    var d; try { d = JSON.parse(localStorage.getItem(KEY) || '{}'); } catch (e) { d = {}; }
+    return { saved: Array.isArray(d.saved) ? d.saved : [], recent: Array.isArray(d.recent) ? d.recent : [], lang: d.lang === 'ar' ? 'ar' : 'en', subject: d.subject || '' };
+  }
+  function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} }
+  function esc(t) { return String(t == null ? '' : t).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  function subj(id) { for (var i = 0; i < SUBJ.length; i++) if (SUBJ[i][0] === id) return SUBJ[i]; return null; }
+  function isArabic(t) { return /[؀-ۿ]/.test(t); }
+
+  function query(concept, lang, sid) {
+    var s = subj(sid), c = concept.trim();
+    if (lang === 'ar') return 'شرح ' + c + (s ? ' ' + s[2] : '');
+    return c + (s ? ' ' + s[1].toLowerCase() : '') + ' explained';
+  }
+  function ytSearch(q) { return 'https://www.youtube.com/results?search_query=' + encodeURIComponent(q); }
+  function parseVideo(url) {
+    var m = String(url || '').trim().match(/(?:youtu\.be\/|youtube(?:-nocookie)?\.com\/(?:watch\?(?:.*&)?v=|shorts\/|embed\/|live\/|v\/))([\w-]{11})/);
+    if (!m) { m = String(url || '').trim().match(/^([\w-]{11})$/); if (!m) return null; }
+    var t = String(url).match(/[?&#](?:t|start)=(\d+(?:h\d+)?(?:m\d+)?s?|\d+)/), start = 0;
+    if (t) { var v = t[1]; if (/^\d+$/.test(v)) start = +v; else { var h = v.match(/(\d+)h/), mi = v.match(/(\d+)m/), se = v.match(/(\d+)s/); start = (h ? +h[1] * 3600 : 0) + (mi ? +mi[1] * 60 : 0) + (se ? +se[1] : 0); } }
+    return { vid: m[1], start: start };
+  }
+  function currentSubject() {
+    var h = location.hash.match(/^#subject-([\w-]+)/);
+    if (!h) return '';
+    var id = TREE[h[1]] || h[1];
+    return subj(id) ? id : '';
+  }
+
+  var ICON = {
+    play: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="3.5"/><path d="M10 9.2v5.6l4.8-2.8z" fill="currentColor" stroke="none"/></svg>',
+    search: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6"/><path d="m15 15 5 5"/></svg>',
+    out: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 5h5v5M19 5l-8 8M18 14v4a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h4"/></svg>',
+    del: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>',
+    back: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>'
+  };
+
+  /* ---------- nav button ---------- */
+  var links = document.querySelector('.nav__links');
+  var navBtn = document.createElement('button');
+  navBtn.type = 'button';
+  navBtn.className = 'nav__watch';
+  navBtn.setAttribute('aria-haspopup', 'dialog');
+  navBtn.innerHTML = ICON.play + '<span>Videos</span>';
+  if (links) links.appendChild(navBtn);
+
+  /* ---------- dialog ---------- */
+  var root = document.createElement('section');
+  root.className = 'reel';
+  root.hidden = true;
+  root.setAttribute('role', 'dialog');
+  root.setAttribute('aria-modal', 'true');
+  root.setAttribute('aria-labelledby', 'reel-title');
+  root.innerHTML =
+    '<div class="reel__scrim" data-close></div>' +
+    '<div class="reel__sheet">' +
+      '<button type="button" class="reel__close" data-close aria-label="Close" title="Close">✕</button>' +
+      '<div class="reel__find" data-find>' +
+        '<h2 class="reel__title" id="reel-title">Find a video</h2>' +
+        '<p class="reel__lead">Type the concept you’re stuck on. YouTube opens in a new tab with the search ready.</p>' +
+        '<form class="reel__search" data-search autocomplete="off">' +
+          '<label class="reel__field"><span class="sr-only">Concept</span>' + ICON.search +
+            '<input type="search" name="q" data-q placeholder="e.g. Coulomb’s law, meiosis, limits" maxlength="120" enterkeyhint="search"></label>' +
+          '<div class="reel__lang" role="radiogroup" aria-label="Language of the video">' +
+            '<button type="button" role="radio" data-lang="en">English</button>' +
+            '<button type="button" role="radio" data-lang="ar" lang="ar">عربي</button>' +
+          '</div>' +
+          '<button type="submit" class="reel__go">Search YouTube</button>' +
+        '</form>' +
+        '<div class="reel__subjects" role="radiogroup" aria-label="Subject" data-subjects></div>' +
+        '<p class="reel__preview" data-preview aria-live="polite"></p>' +
+        '<div class="reel__recent" data-recent></div>' +
+        '<form class="reel__keep" data-keep autocomplete="off">' +
+          '<p class="reel__keep-title">Found a good one? Keep it with its concept.</p>' +
+          '<div class="reel__keep-row">' +
+            '<input type="text" data-keep-concept placeholder="Concept" maxlength="80" aria-label="Concept for this video">' +
+            '<input type="url" data-keep-url placeholder="Paste the YouTube link" aria-label="YouTube link" inputmode="url">' +
+            '<button type="submit">Keep</button>' +
+          '</div>' +
+          '<p class="reel__msg" data-msg role="status"></p>' +
+        '</form>' +
+        '<div class="reel__shelf" data-shelf></div>' +
+      '</div>' +
+      '<div class="reel__player" data-player hidden>' +
+        '<button type="button" class="reel__back" data-back>' + ICON.back + 'All videos</button>' +
+        '<div class="reel__screen" data-screen></div>' +
+        '<div class="reel__now"><div><p class="reel__now-concept" data-now-concept></p><p class="reel__now-title" data-now-title></p></div>' +
+        '<a class="reel__out" data-now-out target="_blank" rel="noopener">' + ICON.out + 'Open on YouTube</a></div>' +
+      '</div>' +
+    '</div>';
+  document.body.appendChild(root);
+
+  function $(s) { return root.querySelector(s); }
+  var qIn = $('[data-q]'), lastFocus = null;
+
+  function renderSubjects() {
+    $('[data-subjects]').innerHTML = SUBJ.map(function (s) {
+      var on = S.subject === s[0];
+      return '<button type="button" role="radio" aria-checked="' + on + '" data-subj="' + s[0] + '">' + esc(s[1]) + '</button>';
+    }).join('');
+  }
+  function renderLang() {
+    root.querySelectorAll('[data-lang]').forEach(function (b) { b.setAttribute('aria-checked', String(b.dataset.lang === S.lang)); });
+  }
+  function renderPreview() {
+    var c = qIn.value.trim();
+    $('[data-preview]').innerHTML = c ? 'Searching for “<b dir="auto"' + (S.lang === 'ar' ? ' lang="ar"' : '') + '>' + esc(query(c, S.lang, S.subject)) + '</b>”' : '';
+  }
+  function renderRecent() {
+    var r = S.recent.slice(0, 8);
+    $('[data-recent]').innerHTML = r.length ? '<span class="reel__label">Recent</span>' + r.map(function (x, i) {
+      return '<button type="button" data-again="' + i + '"' + (isArabic(x.c) ? ' lang="ar"' : '') + '>' + esc(x.c) + '</button>';
+    }).join('') : '';
+  }
+  function thumb(v) { return 'https://i.ytimg.com/vi/' + v.vid + '/mqdefault.jpg'; }
+  function renderShelf() {
+    var box = $('[data-shelf]');
+    if (!S.saved.length) { box.innerHTML = '<p class="reel__empty">Videos you keep show up here, sorted by concept.</p>'; return; }
+    var groups = {}, order = [];
+    S.saved.slice().sort(function (a, b) { return b.at - a.at; }).forEach(function (v) {
+      var k = v.concept.toLowerCase();
+      if (!groups[k]) { groups[k] = []; order.push(k); }
+      groups[k].push(v);
+    });
+    box.innerHTML = '<h3 class="reel__shelf-title">Your videos</h3>' + order.map(function (k) {
+      var g = groups[k], s = subj(g[0].subject);
+      return '<section class="reel__group"><h4' + (isArabic(g[0].concept) ? ' lang="ar"' : '') + '>' + esc(g[0].concept) + (s ? '<span>' + esc(s[1]) + '</span>' : '') + '</h4><ul>' +
+        g.map(function (v) {
+          return '<li><button type="button" class="reel__card" data-play="' + esc(v.id) + '"><span class="reel__thumb"><img src="' + thumb(v) + '" alt="" loading="lazy" width="320" height="180" onerror="this.classList.add(\'is-broken\')"></span><span class="reel__card-title">' + esc(v.title || 'YouTube video') + '</span></button>' +
+            '<button type="button" class="reel__remove" data-remove="' + esc(v.id) + '" aria-label="Remove ' + esc(v.title || 'video') + '" title="Remove">' + ICON.del + '</button></li>';
+        }).join('') + '</ul></section>';
+    }).join('');
+  }
+  function renderAll() { renderSubjects(); renderLang(); renderPreview(); renderRecent(); renderShelf(); }
+
+  function msg(t, bad) { var m = $('[data-msg]'); m.textContent = t; m.classList.toggle('is-bad', !!bad); }
+
+  function search(c) {
+    c = (c || '').trim();
+    if (!c) { qIn.focus(); return; }
+    var url = ytSearch(query(c, S.lang, S.subject));
+    S.recent = [{ c: c, s: S.subject, l: S.lang }].concat(S.recent.filter(function (x) { return x.c.toLowerCase() !== c.toLowerCase(); })).slice(0, 12);
+    save(); renderRecent();
+    $('[data-keep-concept]').value = c;
+    var a = document.createElement('a'); a.href = url; a.target = '_blank'; a.rel = 'noopener'; document.body.appendChild(a); a.click(); a.remove();
+    root.classList.add('is-searched');
+  }
+
+  function keep() {
+    var concept = $('[data-keep-concept]').value.trim() || qIn.value.trim();
+    var p = parseVideo($('[data-keep-url]').value);
+    if (!p) { msg('That doesn’t look like a YouTube link. Copy it from the Share button or the address bar.', true); $('[data-keep-url]').focus(); return; }
+    if (!concept) { msg('Add the concept this video explains.', true); $('[data-keep-concept]').focus(); return; }
+    if (S.saved.some(function (v) { return v.vid === p.vid && v.concept.toLowerCase() === concept.toLowerCase(); })) { msg('This video is already kept under “' + concept + '”.', true); return; }
+    var v = { id: 'v' + Date.now().toString(36), vid: p.vid, start: p.start, concept: concept, subject: S.subject, title: '', at: Date.now() };
+    S.saved.push(v); save();
+    $('[data-keep-url]').value = '';
+    msg('Kept under “' + concept + '”.');
+    renderShelf();
+    fetchTitle(v);
+  }
+  function fetchTitle(v) {
+    if (!window.fetch) return;
+    fetch('https://www.youtube.com/oembed?format=json&url=' + encodeURIComponent('https://www.youtube.com/watch?v=' + v.vid))
+      .then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (d) { if (d && d.title) { v.title = d.title; save(); renderShelf(); } })
+      .catch(function () {});
+  }
+
+  function play(id) {
+    var v = S.saved.filter(function (x) { return x.id === id; })[0];
+    if (!v) return;
+    var src = 'https://www.youtube-nocookie.com/embed/' + v.vid + '?rel=0&modestbranding=1' + (v.start ? '&start=' + v.start : '');
+    $('[data-screen]').innerHTML = '<iframe src="' + src + '" title="' + esc(v.title || v.concept) + '" allow="accelerometer; encrypted-media; gyroscope; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>';
+    $('[data-now-concept]').textContent = v.concept;
+    $('[data-now-title]').textContent = v.title || '';
+    $('[data-now-out]').href = 'https://www.youtube.com/watch?v=' + v.vid + (v.start ? '&t=' + v.start + 's' : '');
+    $('[data-find]').hidden = true; $('[data-player]').hidden = false;
+    $('[data-back]').focus();
+  }
+  function stopPlayer() { $('[data-screen]').innerHTML = ''; $('[data-player]').hidden = true; $('[data-find]').hidden = false; }
+
+  function open() {
+    if (!root.hidden) return;
+    lastFocus = document.activeElement;
+    var cs = currentSubject(); if (cs) S.subject = cs;
+    root.classList.remove('is-searched');
+    stopPlayer(); msg(''); renderAll();
+    root.hidden = false;
+    document.documentElement.classList.add('reel-open');
+    navBtn.setAttribute('aria-expanded', 'true');
+    requestAnimationFrame(function () { root.classList.add('is-in'); qIn.focus(); });
+  }
+  function close() {
+    if (root.hidden) return;
+    stopPlayer();
+    root.classList.remove('is-in');
+    root.hidden = true;
+    document.documentElement.classList.remove('reel-open');
+    navBtn.setAttribute('aria-expanded', 'false');
+    if (lastFocus && document.contains(lastFocus) && lastFocus !== document.body) lastFocus.focus(); else navBtn.focus();
+  }
+
+  navBtn.addEventListener('click', function () { root.hidden ? open() : close(); });
+  // other nav links close the sheet
+  document.addEventListener('click', function (e) {
+    if (root.hidden) return;
+    var t = e.target.closest('.nav a,.nav button');
+    if (t && !navBtn.contains(t)) close();
+  }, true);
+
+  root.addEventListener('click', function (e) {
+    var t = e.target.closest('button,[data-close]');
+    if (!t) return;
+    if (t.hasAttribute('data-close')) return close();
+    if (t.dataset.lang) { S.lang = t.dataset.lang; save(); renderLang(); renderPreview(); return; }
+    if (t.dataset.subj) { S.subject = S.subject === t.dataset.subj ? '' : t.dataset.subj; save(); renderSubjects(); renderPreview(); return; }
+    if (t.dataset.again != null) {
+      var r = S.recent[+t.dataset.again]; if (!r) return;
+      qIn.value = r.c; S.subject = r.s || ''; S.lang = r.l || S.lang; save(); renderSubjects(); renderLang(); renderPreview();
+      return search(r.c);
+    }
+    if (t.dataset.play) return play(t.dataset.play);
+    if (t.dataset.remove) {
+      S.saved = S.saved.filter(function (v) { return v.id !== t.dataset.remove; }); save(); renderShelf();
+      var first = root.querySelector('[data-play]'); (first || qIn).focus();
+      return;
+    }
+    if (t.hasAttribute('data-back')) { stopPlayer(); var p = root.querySelector('[data-play]'); (p || qIn).focus(); }
+  });
+  $('[data-search]').addEventListener('submit', function (e) { e.preventDefault(); search(qIn.value); });
+  $('[data-keep]').addEventListener('submit', function (e) { e.preventDefault(); keep(); });
+  qIn.addEventListener('input', renderPreview);
+  // arrow keys inside the two radio groups
+  root.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape') { e.stopPropagation(); if (!$('[data-player]').hidden) { stopPlayer(); qIn.focus(); } else close(); return; }
+    var g = e.target.closest('[role=radiogroup]');
+    if (g && /^Arrow(Left|Right|Up|Down)$/.test(e.key)) {
+      var bs = [].slice.call(g.querySelectorAll('[role=radio]')), i = bs.indexOf(e.target);
+      if (i < 0) return;
+      e.preventDefault();
+      var n = bs[(i + (/Right|Down/.test(e.key) ? 1 : -1) + bs.length) % bs.length]; n.focus();
+    }
+    if (e.key === 'Tab') { // keep focus inside the sheet
+      var f = [].slice.call(root.querySelectorAll('button,input,a[href],iframe')).filter(function (x) { return x.offsetParent !== null; });
+      if (!f.length) return;
+      if (e.shiftKey && document.activeElement === f[0]) { e.preventDefault(); f[f.length - 1].focus(); }
+      else if (!e.shiftKey && document.activeElement === f[f.length - 1]) { e.preventDefault(); f[0].focus(); }
+    }
+  });
+
+  window.__watch = { open: open, close: close, query: query, parse: parseVideo, state: function () { return S; } };
+})();
