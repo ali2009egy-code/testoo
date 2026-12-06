@@ -541,3 +541,10 @@ html.hollow-open{overflow:hidden}
 }
 .h-paper button.h-picon{font-size:64px;line-height:1}
 @media (max-width:860px){.h-paper button.h-picon{font-size:48px}.h-phead.has-cover .h-picon{margin-top:-44px}}
+
+/* full screen: the room fills the whole hollow */
+.hollow{padding:0}
+.hollow__room{width:100%;height:100%;border-radius:0;box-shadow:none}
+@media (min-width:861px){.h-pages{grid-template-columns:280px 1fr}}
+.h-pbody--wide{max-width:1040px}
+.h-paper--week .h-pbody--wide{max-width:1400px}
