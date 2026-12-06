@@ -1755,17 +1755,18 @@
     x.fillText((B.title || 'Testoo') + ' · Testoo', c.width - c.height * .03, c.height - c.height * .03);
     return c;
   }
-  function download(blob, name) {
+  function download(blob, name, okMsg) {
+    if (window.__Assets) { window.__Assets.saveFile(blob, name).then(function (r) { if (r === 'saved' && okMsg) toast(okMsg); else if (r === 'busy') toast('One moment, then try again.'); else if (r === 'host') toast('Open this page in a browser to save files.'); }); return; }
     var a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click();
-    setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 4000);
+    setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 4000); if (okMsg) toast(okMsg);
   }
   function fname(ext) { return (B.title || 'Testoo board').replace(/[\\/:*?"<>|]+/g, '').trim().slice(0, 60) + ext; }
-  function exportPNG() { var c = renderPageCanvas(page(), 2400); c.toBlob(function (b) { download(b, fname(' - page ' + (B.cur + 1) + '.png')); toast('Saved this page as a picture.'); }, 'image/png'); }
+  function exportPNG() { var c = renderPageCanvas(page(), 2400); c.toBlob(function (b) { download(b, fname(' - page ' + (B.cur + 1) + '.png'), 'Saved this page as a picture.'); }, 'image/png'); }
   function exportPDF() {
     toast('Preparing your PDF…');
     setTimeout(function () {
       var jpgs = B.pages.map(function (pg) { var c = renderPageCanvas(pg, 2000), d = atob(c.toDataURL('image/jpeg', .9).split(',')[1]), u = new Uint8Array(d.length); for (var k = 0; k < d.length; k++) u[k] = d.charCodeAt(k); return { w: c.width, h: c.height, data: u }; });
-      download(buildPDF(jpgs), fname('.pdf')); toast('Saved ' + B.pages.length + ' page' + (B.pages.length > 1 ? 's' : '') + ' as a PDF.');
+      download(buildPDF(jpgs), fname('.pdf'), 'Saved ' + B.pages.length + ' page' + (B.pages.length > 1 ? 's' : '') + ' as a PDF.');
     }, 30);
   }
   function buildPDF(imgs) { // minimal PDF: one JPEG per A4-landscape page

@@ -425,7 +425,7 @@
       if (b.dataset.tg) { p[b.dataset.tg] = !p[b.dataset.tg]; save(); render(); pageMenu($('[data-pagemenu]', main), p); return; }
       if (b.dataset.pm === 'dup') { closePop(); dupPage(p.id); }
       if (b.dataset.pm === 'md') { var md = toMarkdown(p); try { navigator.clipboard.writeText(md).then(function () { toastUndo('Copied as Markdown.'); }, function () { toastUndo('Could not reach the clipboard here.'); }); } catch (er) { toastUndo('Could not reach the clipboard here.'); } closePop(); }
-      if (b.dataset.pm === 'dl') { var a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([toMarkdown(p)], { type: 'text/markdown' })); a.download = (p.title || 'Untitled').replace(/[\\/:*?"<>|]+/g, '') + '.md'; document.body.appendChild(a); a.click(); setTimeout(function () { a.remove(); }, 1000); closePop(); }
+      if (b.dataset.pm === 'dl') { var mdBlob = new Blob([toMarkdown(p)], { type: 'text/markdown' }), mdName = ((p.title || 'Untitled').replace(/[\\/:*?"<>|]+/g, '').trim() || 'Untitled') + '.md'; closePop(); if (window.__Assets) window.__Assets.saveFile(mdBlob, mdName); else { var a = document.createElement('a'); a.href = URL.createObjectURL(mdBlob); a.download = mdName; document.body.appendChild(a); a.click(); setTimeout(function () { a.remove(); }, 1000); } }
       if (b.dataset.pm === 'trash') { closePop(); trashPage(p.id); }
     });
   }

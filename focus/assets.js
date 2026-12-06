@@ -104,5 +104,25 @@
   }
   setTimeout(gc, 60000);
 
-  window.__Assets = { put: put, url: url, load: load, isRef: isRef, imgAttrs: imgAttrs, hydrate: hydrate, migrate: migrate };
+  /* saving a file for the viewer. Inside Claude the page asks through the "downloads"
+     permission (Claude shows a small confirmation); on the normal website it is a plain download. */
+  var dlNs = null, dlAsked = null;
+  function dlReady() { if (!dlAsked) dlAsked = (window.claude && window.claude.use ? Promise.resolve(window.claude.use('downloads')).catch(function () { return null; }) : Promise.resolve(null)).then(function (n) { dlNs = n; return n; }); return dlAsked; }
+  setTimeout(dlReady, 0);
+  function plain(blob, name) { var a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click(); setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 4000); }
+  function saveFile(blob, name) {
+    var go = function (ns) {
+      if (!ns) { plain(blob, name); return Promise.resolve('saved'); }
+      return ns.save({ filename: name, data: blob }).then(function (r) { return r && r.status || 'saved'; }, function (e) {
+        var c = e && e.code;
+        if (c === 'declined') return 'declined';
+        if (c === 'rate_limited') return 'busy';
+        if (c === 'host_unavailable') return 'host';
+        plain(blob, name); return 'saved';
+      });
+    };
+    return dlNs ? go(dlNs) : dlReady().then(go);
+  }
+
+  window.__Assets = { saveFile: saveFile, put: put, url: url, load: load, isRef: isRef, imgAttrs: imgAttrs, hydrate: hydrate, migrate: migrate };
 })();
