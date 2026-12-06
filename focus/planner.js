@@ -253,15 +253,7 @@
       '<p class="h-psub">' + td.toLocaleDateString('en', { weekday: 'long', day: 'numeric', month: 'long' }) + ' · ' + (nToday ? nToday + ' for today' : 'nothing due today') + ' · ' + open.length + ' open</p></div>' +
       (S.listId ? '' : vineHTML()) +
       '<div class="h-tf">' + ['All'].concat(SUBJ.filter(function (sb) { return S.tasks.some(function (t) { return t.subj === sb; }); })).map(function (sb) { var on = sb === 'All' ? !S.filter : S.filter === sb; return '<button type="button" class="h-tf__b" data-filter="' + (sb === 'All' ? '' : sb) + '" aria-pressed="' + on + '"' + (sb !== 'All' ? ' style="--c:' + scol(sb) + '"' : '') + '>' + (sb !== 'All' ? '<i></i>' : '') + sb + '</button>'; }).join('') +
-      '<button type="button" class="h-sortb" data-lmenu>Sort: ' + sortName + ' <svg viewBox="0 0 12 12"><path d="M3 4.5l3 3 3-3" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></button></div>' +
-      '<form class="h-new" data-add autocomplete="off"><button type="button" class="h-new__plus" data-newgo aria-label="Add a task">' + I.plus + '</button><div class="h-new__body">' +
-        '<input data-add-in placeholder="Add a task" aria-label="Add a task">' +
-        '<input class="h-new__det" data-add-det placeholder="Details" aria-label="Details">' +
-        '<div class="h-new__chips"><button type="button" class="h-nc" data-nd="0" aria-pressed="' + (compose.due === dt) + '">Today</button><button type="button" class="h-nc" data-nd="1" aria-pressed="' + (compose.due === dkey(addDays(td, 1))) + '">Tomorrow</button>' +
-        '<label class="h-nc h-nc--date">' + I.cal + '<input type="date" data-nd-pick value="' + (compose.due || '') + '" aria-label="Pick a date"></label>' +
-        '<button type="button" class="h-nc h-nc--star" data-nstar aria-pressed="' + (compose.star || S.listId === '*') + '">' + I.star + 'Star</button>' +
-        '<small>or type “20 physics questions tomorrow !!”</small></div>' +
-        '<div class="h-add__parse" data-parse></div></div><kbd>Enter</kbd><button type="submit" hidden></button></form>';
+      '<button type="button" class="h-sortb" data-lmenu>Sort: ' + sortName + ' <svg viewBox="0 0 12 12"><path d="M3 4.5l3 3 3-3" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></button></div>';
     var sections = [];
     if (S.sort === 'date') GROUPS.forEach(function (g) { if (g[0] === 'done') return; var items = open.filter(function (t) { return groupOf(t) === g[0]; }).sort(function (a, b) { return String(a.due || '').localeCompare(String(b.due || '')) || String(a.time || '99').localeCompare(String(b.time || '99')) || (b.pri || 0) - (a.pri || 0) || a.created - b.created; }); if (items.length || g[0] === 'today') sections.push([g[0], g[1], items]); });
     else {
@@ -528,7 +520,7 @@
     syncLinks(); setMeta();
     main.dataset.view = S.view;
     var stage = S.view === 'week' ? viewWeek() : S.view === 'pages' ? viewPages() : viewList(), side = $('.h-side', main), sc = side ? side.scrollTop : 0;
-    main.innerHTML = '<div class="h-pages">' + sideHTML() + stage + '</div>';
+    main.innerHTML = '<div class="h-pages">' + sideHTML() + stage + (S.view === 'list' ? '<button type="button" class="h-fab" data-fab aria-label="Add a task" title="Add a task">' + I.plus + '</button>' : '') + '</div>';
     var s2 = $('.h-side', main); if (s2) s2.scrollTop = sc;
     if (S.view === 'pages') mountPage(); else if (editor) { editor.destroy(); editor = null; }
   }
@@ -616,6 +608,7 @@
     if (d.subdone) { var sp = d.subdone.split(':'), tt = byId(sp[0]), sx = tt && (tt.subs || []).filter(function (y) { return y.id === sp[1]; })[0]; if (sx) { sx.done = !sx.done; save(); b.classList.toggle('is-done', sx.done); b.setAttribute('aria-pressed', String(sx.done)); var li = b.closest('.h-sub'); if (li) li.classList.toggle('is-done', sx.done); if (sx.done) burst(b, scol(tt.subj), 8); setTimeout(function () { if (drawerId === tt.id) openDrawer(tt.id, true); refreshRowSoon(); }, 300); if (sx.done && tt.subs.every(function (y) { return y.done; }) && !tt.done) toastUndo('Every step is done. Tick the task too?', function () { toggleDone(tt.id, $('[data-done="' + tt.id + '"]', main) || b); }, 'Tick it'); } return; }
     if (d.subdel) { var sq = d.subdel.split(':'), tq = byId(sq[0]); if (tq) { tq.subs = (tq.subs || []).filter(function (y) { return y.id !== sq[1]; }); save(); openDrawer(tq.id, true); render(); } return; }
     if (d.tmenu) { taskMenu(b, byId(d.tmenu)); return; }
+    if (b.hasAttribute('data-fab')) { newInline(); return; }
     if (b.hasAttribute('data-lmenu')) { listMenu(b); return; }
     if (b.hasAttribute('data-newlist')) { var L = { id: uid(), name: 'New list', c: LC[S.lists.length % LC.length] }; S.lists.push(L); S.view = 'list'; S.listId = L.id; save(); render(); setTimeout(function () { var h = $('[data-ltitle]', main); if (h) { h.focus(); var r = document.createRange(); r.selectNodeContents(h); var sl = getSelection(); sl.removeAllRanges(); sl.addRange(r); } }, 30); return; }
     if (d.nd != null) { var nk = dkey(addDays(today(), +d.nd)); compose.due = compose.due === nk ? null : nk; paintCompose(); return; }
@@ -736,6 +729,22 @@
     }
   }
   var toastT = 0, toastFn = null, toastEl = $('[data-toast]', root);
+  /* the round + : a fresh line at the top of the list, type and press Enter */
+  function newInline() {
+    var anchor = $('.h-tf', main); if (!anchor) return; var ex = $('.h-r--new', main); if (ex) { $('input', ex).focus(); return; }
+    var ul = el('ul', 'h-rs h-rs--new', '<li class="h-r h-r--new"><div class="h-r__line"><span class="h-leaf" aria-hidden="true"><span></span></span><input data-new-in placeholder="New task" aria-label="New task" autocomplete="off"></div></li>');
+    anchor.parentNode.insertBefore(ul, anchor.nextSibling);
+    var inp = $('input', ul), gone = false, pp = $('.h-paper', main);
+    if (pp && ul.getBoundingClientRect().top < pp.getBoundingClientRect().top + 40) pp.scrollTop = Math.max(0, anchor.offsetTop - 120);
+    inp.focus({ preventScroll: true });
+    function finish(again) {
+      if (gone) return; gone = true; var v = inp.value.trim();
+      if (v) { var q = parseQuick(v); if (S.listId === '*') q.star = true; q.list = S.listId && S.listId !== '*' ? S.listId : 'main'; var pp2 = $('.h-paper', main), sc = pp2 ? pp2.scrollTop : 0; addTask(q); pp2 = $('.h-paper', main); if (pp2) pp2.scrollTop = sc; if (again) newInline(); }
+      else ul.remove();
+    }
+    inp.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); finish(true); } else if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); inp.value = ''; finish(false); } });
+    inp.addEventListener('blur', function () { setTimeout(function () { finish(false); }, 120); });
+  }
   /* add subtasks right under the task, one after another */
   function subInline(t) {
     var li = $('[data-task="' + t.id + '"]', main); if (!li || t.done) { openDrawer(t.id); return; }
