@@ -530,3 +530,7 @@ html.sky-open,html.sky-open body{background:#10150b}
 @media (prefers-reduced-motion:reduce){
  .pressed__sheet,.pressed__art,.vines__track i,.ribbon,.packet.is-affordable .packet__wax{animation:none}
 }
+.sky__task{position:absolute;z-index:3;top:calc(76px + env(safe-area-inset-top,0px));left:50%;translate:-50% 0;display:flex;align-items:center;gap:8px;max-width:min(520px,86vw);padding:7px 16px 7px 8px;border-radius:999px;color:#fff7e2;background:#2a1d12b3;backdrop-filter:none;box-shadow:0 10px 24px -12px #000,inset 0 0 0 1px #e9c46a55}
+.sky__task[hidden]{display:none}
+.sky__task span{padding:3px 9px;border-radius:999px;font:800 10px var(--font-ui);letter-spacing:.16em;text-transform:uppercase;color:#3f2a1a;background:linear-gradient(180deg,#fff1c2,#e3b75e)}
+.sky__task b{overflow:hidden;white-space:nowrap;text-overflow:ellipsis;font:600 15px var(--font-display)}

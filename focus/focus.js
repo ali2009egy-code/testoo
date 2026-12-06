@@ -31,6 +31,7 @@
   var LABEL = { focus: 'Focus', break: 'Short break', long: 'Long break' };
   var CANOPY = [[493,190],[644,112],[590,237],[220,131],[1090,303],[771,120],[1123,159],[1059,224],[600,187],[372,89],[1000,339],[939,355],[826,213],[457,159],[498,376],[883,172],[602,139],[1190,97],[168,147],[1133,99],[1210,383],[162,309],[733,299],[1172,327],[133,233],[958,290],[371,152],[711,177],[1067,108],[290,103],[830,298],[1153,223],[551,113],[403,203],[655,343],[938,226],[1015,152],[456,250],[312,322],[249,258],[887,120],[767,239],[528,304],[704,360],[1203,268],[1037,272],[247,188],[410,342],[688,236],[818,147],[166,375],[365,267],[958,106],[1110,375],[571,353],[454,107],[792,355],[300,375],[1155,277],[880,268],[640,288],[203,345],[976,191],[349,207],[777,295],[1012,102],[700,128],[251,305],[1104,262],[1068,166],[525,236],[456,301],[1212,156],[180,267],[407,104],[565,182],[935,152],[1132,193],[1172,145],[859,334],[621,382],[748,190],[298,155],[851,241],[194,201],[1201,212],[1050,342],[1220,328],[909,192],[325,247]];
 
+  window.__CANOPY = CANOPY;
   /* ---------------- storage ---------------- */
   function load() { try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) { return {}; } }
   function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} }
@@ -1137,12 +1138,22 @@
     open = true; lastFocus = document.activeElement;
     sky.hidden = false; pill.hidden = true; document.documentElement.classList.add('sky-open');
     setView(S.run ? 'run' : view === 'result' ? 'result' : 'setup');
-    paintSound(); paintDew(); paint();
+    paintSound(); paintDew(); paint(); paintTask();
     if (S.run && S.run.running) wake(true);
     var g = G();
     if (g && !calm.matches) { g.fromTo(sky, { opacity: 0 }, { opacity: 1, duration: .45, ease: 'power2.out' }); g.fromTo(dial, { scale: .9, opacity: 0 }, { scale: 1, opacity: 1, duration: .7, ease: 'back.out(1.6)', delay: .05 }); }
     setTimeout(function () { var f = sky.querySelector(S.run ? (S.run.choosing ? '[data-pick-min][aria-checked=true]' : '[data-giveup]:not([hidden]),[data-play]') : '[data-plant-btn]'); f && f.focus({ preventScroll: true }); }, 60);
   }
+  // the planner can hand Bloom a task to work on
+  var taskChip = el('div', 'sky__task'); taskChip.hidden = true; sky.appendChild(taskChip);
+  function paintTask() {
+    var t = window.__planner && window.__planner.active ? window.__planner.active() : null;
+    taskChip.hidden = !t; if (t) taskChip.innerHTML = '<span>Working on</span><b>' + esc(t.title) + '</b>';
+  }
+  window.__bloom = {
+    open: function (subject) { if (subject && SUBJECTS.indexOf(subject) >= 0 && !S.run) { S.cfg.subject = subject; save(); } show(); paint(); paintTask(); },
+    subjects: SUBJECTS.slice(), colors: MARK.slice()
+  };
   function hide() {
     if (!open) return;
     open = false; sky.hidden = true; $('[data-pop]', sky).hidden = true; closeSheet(true);
