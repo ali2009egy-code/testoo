@@ -113,3 +113,7 @@ body.n-dragging,body.n-dragging *{cursor:grabbing!important}
 .n-bar::-webkit-scrollbar{display:none}
 .n-bar button{flex:none}
 @media (max-width:860px){.n-menu{width:min(290px,calc(100vw - 20px))}}
+/* a little invisible bridge so the pointer can reach + and ⋮⋮ without falling off */
+.n-gutter{padding-right:6px;margin-right:-6px}
+.n-gutter:before{content:"";position:absolute;inset:-8px -10px -8px -8px}
+.n-gutter button{position:relative}

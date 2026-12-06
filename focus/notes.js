@@ -258,11 +258,22 @@
     });
 
     /* ---------------- gutter: + and ⋮⋮ ---------------- */
+    /* the + and ⋮⋮ wait for you: they linger after you leave, and don't jump to another line while you head toward them */
+    var hideT = 0, moveT = 0;
+    function keepGutter() { clearTimeout(hideT); }
+    function hideGutterSoon() { clearTimeout(hideT); hideT = setTimeout(function () { if (!drag && !gutter.matches(':hover')) gutter.hidden = true; }, 900); }
     doc.addEventListener('mousemove', function (e) {
-      if (drag) return; var w = e.target.closest('[data-id]'); if (!w || !doc.contains(w)) return;
-      if (hoverId === w.dataset.id && !gutter.hidden) return; hoverId = w.dataset.id; placeGutter(w);
+      if (drag) return; keepGutter(); var w = e.target.closest('[data-id]'); if (!w || !doc.contains(w)) return;
+      if (hoverId === w.dataset.id && !gutter.hidden) { clearTimeout(moveT); return; }
+      var near = !gutter.hidden && e.clientX < w.getBoundingClientRect().left + 48;
+      clearTimeout(moveT);
+      if (near) { moveT = setTimeout(function () { if (!gutter.matches(':hover')) { hoverId = w.dataset.id; placeGutter(w); } }, 450); return; }
+      hoverId = w.dataset.id; placeGutter(w);
     });
-    host.addEventListener('mouseleave', function () { if (!drag && !gutter.matches(':hover')) gutter.hidden = true; });
+    host.addEventListener('mouseleave', hideGutterSoon);
+    host.addEventListener('mouseenter', keepGutter);
+    gutter.addEventListener('mouseenter', function () { keepGutter(); clearTimeout(moveT); });
+    gutter.addEventListener('mouseleave', hideGutterSoon);
     function placeGutter(w) {
       var hb = host.getBoundingClientRect(), r = w.getBoundingClientRect(), line = $('.n-t', w), lh = line ? Math.min(r.height, parseFloat(getComputedStyle(line).lineHeight) || 26) : Math.min(r.height, 28);
       gutter.hidden = false; gutter.style.top = (r.top - hb.top + host.scrollTop + (lh - 24) / 2) + 'px'; gutter.style.left = (r.left - hb.left - 52) + 'px';
