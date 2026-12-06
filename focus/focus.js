@@ -252,11 +252,11 @@
     '<header class="sky__top">' +
       '<p class="sky__brand"><i></i><span>Bloom</span></p>' +
       '<div class="sky__tools">' +
-        '<button type="button" class="sky__dew" data-garden-btn aria-label="Dew drops and your garden"><span class="sky__dew-ico">' + ICON.drop + '</span><b data-dew>0</b></button>' +
-        '<button type="button" class="sky__icon" data-garden-open aria-label="My garden">' + ICON.garden + '</button>' +
-        '<button type="button" class="sky__icon" data-sound-btn aria-haspopup="true" aria-expanded="false" aria-label="Background sound">' + ICON.sound + '</button>' +
-        '<button type="button" class="sky__icon" data-min aria-label="Keep the timer running and go back to studying">' + ICON.min + '</button>' +
-        '<button type="button" class="sky__seal" data-close aria-label="Close">✕</button>' +
+        '<button type="button" class="sky__dew" data-garden-btn aria-label="Dew drops and your garden"><i class="sky__peg" aria-hidden="true"></i><span class="sky__dew-ico">' + ICON.drop + '</span><b data-dew>0</b></button>' +
+        '<button type="button" class="sky__icon" data-garden-open aria-label="My garden"><i class="sky__peg" aria-hidden="true"></i>' + ICON.garden + '</button>' +
+        '<button type="button" class="sky__icon" data-sound-btn aria-haspopup="true" aria-expanded="false" aria-label="Background sound"><i class="sky__peg" aria-hidden="true"></i>' + ICON.sound + '</button>' +
+        '<button type="button" class="sky__icon" data-min aria-label="Keep the timer running and go back to studying"><i class="sky__peg" aria-hidden="true"></i>' + ICON.min + '</button>' +
+        '<button type="button" class="sky__seal" data-close aria-label="Close"><i class="sky__peg" aria-hidden="true"></i>✕</button>' +
       '</div>' +
     '</header>' +
     '<div class="sky__pop" data-pop hidden role="group" aria-label="Background sound"><h3>Background sound</h3><div class="sky__sounds" role="radiogroup">' +
@@ -1145,7 +1145,18 @@
   function syncPause() { window.__scenePause && window.__scenePause(open && view === 'result' ? false : false); }
 
   /* ---------------- open / close ---------------- */
+  /* the strip above the scene shows the rest of the canopy, lined up with the painting, so there is no bar */
+  function fitCanopy() {
+    var T = window.__testoo, cv = document.querySelector('#tree canvas'); if (!T || !T.pixi || !cv) return;
+    var R = T.pixi.sceneRoot, c = cv.getBoundingClientRect(), k = R.scale.x;
+    sky.style.setProperty('--cx', (c.left + R.position.x - 440 * k).toFixed(1) + 'px');
+    sky.style.setProperty('--cy', (c.top + R.position.y - 192 * k).toFixed(1) + 'px');
+    sky.style.setProperty('--cw', (2224 * k).toFixed(1) + 'px');
+    sky.classList.add('has-canopy');
+  }
+  addEventListener('resize', function () { if (!sky.hidden) setTimeout(fitCanopy, 80); });
   function show() {
+    setTimeout(fitCanopy, 0);
     if (open) return;
     open = true; lastFocus = document.activeElement;
     sky.hidden = false; pill.hidden = true; document.documentElement.classList.add('sky-open');
