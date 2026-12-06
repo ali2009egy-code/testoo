@@ -73,6 +73,7 @@
   var S = load() || {};
   S.tasks = S.tasks || []; S.pages = S.pages || []; S.view = S.view || 'list'; S.active = S.active || null; S.filter = S.filter || null;
   if (!S.seeded) { S.seeded = true; seed(); }
+  S.pages.forEach(function (pg) { if (pg.cover && pg.cover.k === 'paint') delete pg.cover; });
   // pictures used to sit inside this saved state; move them to the image store
   setTimeout(function () { if (window.__Assets) window.__Assets.migrate(S).then(function (ch) { if (ch) save(true); }); }, 1500);
   var LC = ['#6f8f2a', '#c4862e', '#4f7fa8', '#9a5aa8', '#b0412f', '#3f8f7a'];
@@ -102,7 +103,7 @@
       { id: uid(), title: 'Read the biology chapter on cells', subj: 'Biology', due: dkey(addDays(t, 1)), pri: 1, created: Date.now(), notes: 'Chapter 3. Write a one-page summary at the end.', subs: [{ id: uid(), title: 'Cell membrane' }, { id: uid(), title: 'Organelles' }, { id: uid(), title: 'Make a summary page' }], blocks: [] },
       { id: uid(), title: 'Plan the week', due: null, pri: 0, star: true, starAt: Date.now(), rep: 'weekly', created: Date.now(), blocks: [] }
     );
-    S.pages.push({ id: uid(), icon: '🌱', title: 'Welcome to the Hollow', cover: { k: 'paint', v: '50% 18%' }, updated: Date.now(), created: Date.now(), blocks: [
+    S.pages.push({ id: uid(), icon: '🌱', title: 'Welcome to the Hollow', updated: Date.now(), created: Date.now(), blocks: [
       { id: uid(), t: 'p', text: 'This is a page. Write anything here, like in Notion.' },
       { id: uid(), t: 'h2', text: 'Try these' },
       { id: uid(), t: 'bullet', text: 'Type / on an empty line to pick a block.' },
@@ -235,8 +236,7 @@
     var icon = S.listId === '*' ? '⭐' : real ? '<i class="h-ldot h-ldot--big" style="--c:' + real.c + '"></i>' : '🍃', name = S.listId === '*' ? 'Starred' : real ? real.name : 'All tasks';
     var sortName = SORTS.filter(function (x) { return x[0] === S.sort; })[0][1];
     var html = '<article class="h-paper h-paper--tasks"><div class="h-pbody h-pbody--wide">' +
-      '<div class="h-cover h-cover--slim" style="' + coverStyle({ k: 'paint', v: '50% 14%' }) + '"></div>' +
-      '<div class="h-phead h-phead--fixed has-cover"><span class="h-picon h-picon--static">' + icon + '</span>' +
+      '<div class="h-phead h-phead--fixed"><span class="h-picon h-picon--static">' + icon + '</span>' +
       '<div class="h-lhead"><h1 class="h-ptitle"' + (real ? ' contenteditable="true" spellcheck="false" data-ltitle' : '') + '>' + esc(name) + '</h1><button type="button" class="h-lmenu" data-lmenu aria-label="List options" title="List options">' + I.dots + '</button></div>' +
       '<p class="h-psub">' + td.toLocaleDateString('en', { weekday: 'long', day: 'numeric', month: 'long' }) + ' · ' + (nToday ? nToday + ' for today' : 'nothing due today') + ' · ' + open.length + ' open</p></div>' +
       (S.listId ? '' : vineHTML()) +
@@ -293,7 +293,6 @@
     ['Formula sheet', '∑', [['h2', 'Physics'], ['code', 'v = u + at'], ['code', 's = ut + ½at²'], ['h2', 'Chemistry'], ['code', 'PV = nRT'], ['callout', 'Write each formula with its units.']]]
   ];
   var COVERS = [
-    ['Canopy', 'paint', '50% 18%'], ['Owl', 'paint', '30% 42%'], ['Lantern', 'paint', '74% 66%'], ['Meadow', 'paint', '50% 96%'], ['Shelves', 'paint', '0% 60%'],
     ['Parchment', 'grad', 'linear-gradient(120deg,#f6ecd3,#e9d3a6 55%,#d9b97c)'], ['Moss', 'grad', 'linear-gradient(120deg,#cfe0a8,#8fb04a 60%,#55711f)'], ['Dusk', 'grad', 'linear-gradient(120deg,#f6c58a,#d77a61 50%,#6b4a8a)'],
     ['Night', 'grad', 'radial-gradient(1.5px 1.5px at 20% 30%,#fff,transparent),radial-gradient(1px 1px at 70% 60%,#fff,transparent),radial-gradient(1.2px 1.2px at 45% 20%,#fff,transparent),linear-gradient(160deg,#1b2350,#0b0f24)'],
     ['Ember', 'grad', 'linear-gradient(120deg,#ffe0a3,#e3963a 55%,#9b4a1f)'], ['Sea', 'grad', 'linear-gradient(120deg,#d9ecf7,#7fb3d9 55%,#2e5e8f)'], ['Ink', 'grad', 'linear-gradient(120deg,#5a3a24,#2a1a0f)']
@@ -438,8 +437,7 @@
     }, true);
   }
   function coverPicker(anchor, p) {
-    openPop(anchor, '<div class="h-pop__head"><b>Cover</b><span><button type="button" data-cv-up>Upload</button>' + (p.cover ? '<button type="button" data-cv-x>Remove</button>' : '') + '</span></div><small class="h-pop__sec">From the Living Tree</small><div class="h-covers">' +
-      COVERS.filter(function (c) { return c[1] === 'paint'; }).map(function (c, k) { return '<button type="button" data-cv="' + COVERS.indexOf(c) + '" style="' + coverStyle({ k: c[1], v: c[2] }) + '"><span>' + c[0] + '</span></button>'; }).join('') + '</div><small class="h-pop__sec">Colours</small><div class="h-covers">' +
+    openPop(anchor, '<div class="h-pop__head"><b>Cover</b><span><button type="button" data-cv-up>Upload</button>' + (p.cover ? '<button type="button" data-cv-x>Remove</button>' : '') + '</span></div><small class="h-pop__sec">Colours</small><div class="h-covers">' +
       COVERS.filter(function (c) { return c[1] === 'grad'; }).map(function (c) { return '<button type="button" data-cv="' + COVERS.indexOf(c) + '" style="' + coverStyle({ k: c[1], v: c[2] }) + '"><span>' + c[0] + '</span></button>'; }).join('') + '</div>', function (e) {
       var b = e.target.closest('button'); if (!b) return;
       if (b.dataset.cv != null) { var c = COVERS[+b.dataset.cv]; p.cover = { k: c[1], v: c[2] }; }

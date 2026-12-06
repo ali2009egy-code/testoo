@@ -614,3 +614,4 @@ html.hollow-open{overflow:hidden}
 .h-lrow__more:hover{background:#e2d0a8;color:#3a2817}
 .h-lrow:hover .h-nav small{opacity:0}
 @media (max-width:860px){.h-lrow{flex:none}.h-lrow__more{position:static;opacity:1;background:transparent}}
+.h-ptop .h-star{opacity:1}
