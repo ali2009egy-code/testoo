@@ -252,11 +252,11 @@
     '<header class="sky__top">' +
       '<p class="sky__brand"><i></i><span>Bloom</span></p>' +
       '<div class="sky__tools">' +
-        '<button type="button" class="sky__dew" data-garden-btn aria-label="Dew drops and your garden"><i class="sky__peg" aria-hidden="true"></i><span class="sky__dew-ico">' + ICON.drop + '</span><b data-dew>0</b></button>' +
-        '<button type="button" class="sky__icon" data-garden-open aria-label="My garden"><i class="sky__peg" aria-hidden="true"></i>' + ICON.garden + '</button>' +
-        '<button type="button" class="sky__icon" data-sound-btn aria-haspopup="true" aria-expanded="false" aria-label="Background sound"><i class="sky__peg" aria-hidden="true"></i>' + ICON.sound + '</button>' +
-        '<button type="button" class="sky__icon" data-min aria-label="Keep the timer running and go back to studying"><i class="sky__peg" aria-hidden="true"></i>' + ICON.min + '</button>' +
-        '<button type="button" class="sky__seal" data-close aria-label="Close"><i class="sky__peg" aria-hidden="true"></i>✕</button>' +
+        '<button type="button" class="sky__dew" data-garden-btn aria-label="Dew drops and your garden"><span class="sky__dew-ico">' + ICON.drop + '</span><b data-dew>0</b></button>' +
+        '<button type="button" class="sky__icon" data-garden-open aria-label="My garden">' + ICON.garden + '</button>' +
+
+        '<button type="button" class="sky__icon" data-min aria-label="Keep the timer running and go back to studying">' + ICON.min + '</button>' +
+
       '</div>' +
     '</header>' +
     '<div class="sky__pop" data-pop hidden role="group" aria-label="Background sound"><h3>Background sound</h3><div class="sky__sounds" role="radiogroup">' +
@@ -265,6 +265,7 @@
     '<div class="ribbon" data-toast role="status" hidden></div>' +
 
     '<main class="bloom" data-bloom>' +
+      '<button type="button" class="bloom__close" data-close aria-label="Close" title="Close">✕</button>' +
       '<p class="bloom__kicker" data-kicker></p>' +
       '<p class="bloom__line" data-line></p>' +
       '<div class="bloom__dial" data-dial>' +
@@ -282,7 +283,7 @@
           '<g class="bloom__leaves" data-leaves>' + vineLeaves + '</g>' +
           '<g class="bloom__marks"><text x="160" y="' + (160 - R_RING - 10) + '">0</text><text x="' + (160 + R_RING + 12) + '" y="164">30</text><text x="160" y="' + (160 + R_RING + 18) + '">60</text><text x="' + (160 - R_RING - 12) + '" y="164">90</text></g>' +
         '</svg>' +
-        '<div class="bloom__plant" data-plant></div>' +
+        '<div class="bloom__plant" data-plant role="button" tabindex="0" aria-label="Open my garden" title="Open my garden"></div>' +
         '<button type="button" class="bloom__knob" data-knob role="slider" aria-label="Focus length" aria-valuemin="5" aria-valuemax="120" aria-valuenow="25"><span>' + ICON.leaf + '</span></button>' +
         '<button type="button" class="bloom__seedbtn" data-seed-open aria-label="Choose a seed"><span data-seed-name>Jasmine</span> ▾</button>' +
       '</div>' +
@@ -291,6 +292,7 @@
       '<div class="bloom__actions">' +
         '<button type="button" class="bloom__plantbtn" data-plant-btn>' + ICON.sprout + '<span>Plant the seed</span></button>' +
         '<button type="button" class="bloom__giveup" data-giveup hidden>Give up</button>' +
+        '<button type="button" class="bloom__sound" data-sound-btn aria-haspopup="true" aria-expanded="false" aria-label="Background sound" title="Background sound">' + ICON.sound + '</button>' +
         '<div class="bloom__breakctl" data-breakctl hidden>' +
           '<button type="button" class="sky__ctl" data-adj="-1" aria-label="One minute less">−1</button>' +
           '<button type="button" class="sky__ctl sky__play" data-play aria-label="Pause">' + ICON.pause + '</button>' +
@@ -1221,6 +1223,8 @@
   $('[data-tag-open]', sky).addEventListener('click', function () { if (!S.run) openSheet('tag'); });
   $('[data-opts-open]', sky).addEventListener('click', function () { openSheet('opts'); });
   $('[data-garden-open]', sky).addEventListener('click', function () { openSheet('garden'); });
+  $('[data-plant]', sky).addEventListener('click', function () { openSheet('garden'); });
+  $('[data-plant]', sky).addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openSheet('garden'); } });
   $('[data-garden-btn]', sky).addEventListener('click', function () { openSheet(S.run ? 'garden' : 'seed'); });
   $('[data-scrim]', sky).addEventListener('click', function () { closeSheet(); });
   sky.addEventListener('click', function (e) { if (e.target.closest('[data-sheet-close]')) closeSheet(); });
@@ -1250,7 +1254,7 @@
     save(); paint();
   });
   $('[data-vol]', sky).addEventListener('input', function (e) { setVol(+e.target.value); save(); });
-  $('[data-sound-btn]', sky).addEventListener('click', function (e) { var pop = $('[data-pop]', sky); pop.hidden = !pop.hidden; e.currentTarget.setAttribute('aria-expanded', String(!pop.hidden)); });
+  $('[data-sound-btn]', sky).addEventListener('click', function (e) { var pop = $('[data-pop]', sky), b = e.currentTarget.getBoundingClientRect(); pop.hidden = !pop.hidden; e.currentTarget.setAttribute('aria-expanded', String(!pop.hidden)); if (!pop.hidden) { pop.style.left = Math.max(10, Math.min(innerWidth - pop.offsetWidth - 10, b.left + b.width / 2 - pop.offsetWidth / 2)) + 'px'; pop.style.top = Math.max(10, b.top - pop.offsetHeight - 10) + 'px'; } });
   sky.addEventListener('pointerdown', function (e) {
     var pop = $('[data-pop]', sky);
     if (!pop.hidden && !e.target.closest('[data-pop],[data-sound-btn]')) { pop.hidden = true; $('[data-sound-btn]', sky).setAttribute('aria-expanded', 'false'); }

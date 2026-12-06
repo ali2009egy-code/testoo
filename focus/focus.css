@@ -515,51 +515,28 @@ html.sky-open,html.sky-open body{background:#10150b}
 @media (max-height:700px) and (min-width:641px){.bloom{padding-top:18px}.bloom__dial{--d:min(240px,36dvh)}.bloom__time{font-size:40px}}
 @media (prefers-reduced-motion:reduce){.bloom__leaf.is-on path{animation:none}}
 
-/* ===== Bloom's tools: paper tags pegged to a garden twine across the canopy ===== */
-.sky__bg{background:radial-gradient(52% 50% at 50% 50%,#0000005c,transparent 78%),linear-gradient(180deg,#1b260d 0,#1b260dd9 52px,#1b260d00 132px),linear-gradient(180deg,transparent 72%,#0000008c)}
-.sky__brand{display:none}
-.sky__top{position:absolute;top:0;left:0;right:0;z-index:6;justify-content:flex-end;padding:env(safe-area-inset-top,0px) var(--gutter-r) 0 var(--gutter-l);pointer-events:none}
-.sky__tools{position:relative;gap:14px;padding:0 18px;pointer-events:auto}
-/* the twine, sagging a little between two nails */
-.sky__tools:before{content:"";position:absolute;left:0;right:0;top:12px;height:16px;pointer-events:none;
- background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 16' preserveAspectRatio='none'%3E%3Cpath d='M0 2 Q 50 15 100 2' fill='none' stroke='%23c8b083' stroke-width='1.4' vector-effect='non-scaling-stroke'/%3E%3Cpath d='M0 2.8 Q 50 15.8 100 2.8' fill='none' stroke='%23000' stroke-opacity='.35' stroke-width='1' vector-effect='non-scaling-stroke'/%3E%3C/svg%3E") 0 0/100% 100% no-repeat}
-.sky__tools:after{content:"";position:absolute;left:-2px;right:-2px;top:9px;height:7px;pointer-events:none;background:radial-gradient(circle at 3px 3px,#8a7a66 2.4px,#3a2c1e 3px,transparent 3.6px) 0 0/100% 100% no-repeat,radial-gradient(circle at calc(100% - 3px) 3px,#8a7a66 2.4px,#3a2c1e 3px,transparent 3.6px)}
-.sky__icon,.sky__dew,.sky__seal{position:relative;display:inline-grid;place-items:center;align-content:center;width:44px;height:54px;margin-top:22px;padding:8px 0 0;border:0;border-radius:3px 3px 6px 6px;cursor:pointer;color:#33251a;font:700 13px var(--font-ui);
- background:radial-gradient(circle at 50% 9px,#1b260d 2.6px,#9c8560 3.2px,transparent 3.8px),linear-gradient(178deg,#f2e8cc,#e3d3a8);
- clip-path:polygon(22% 0,78% 0,100% 16%,100% 100%,0 100%,0 16%);
- box-shadow:none;transform-origin:50% -10px;transition:transform .5s cubic-bezier(.2,1.6,.4,1)}
-.sky__tools>*:nth-child(1){margin-top:17px}.sky__tools>*:nth-child(2){margin-top:21px}.sky__tools>*:nth-child(3),.sky__tools>*:nth-child(4){margin-top:23px}.sky__tools>*:nth-child(5){margin-top:19px}
-.sky__icon:hover,.sky__dew:hover,.sky__seal:hover{transform:rotate(-6deg);background:radial-gradient(circle at 50% 9px,#1b260d 2.6px,#9c8560 3.2px,transparent 3.8px),linear-gradient(178deg,#fbf3dc,#ecdcb3)}
-.sky__icon:active,.sky__dew:active,.sky__seal:active{transform:rotate(3deg)}
-.sky__icon svg{width:19px;height:19px}
-.sky__icon[aria-pressed=true],.sky__icon[aria-expanded=true]{background:radial-gradient(circle at 50% 9px,#1b260d 2.6px,#9c8560 3.2px,transparent 3.8px),linear-gradient(178deg,#e7efcc,#d3e0a8);color:#3f5a19}
-/* wooden pegs holding each tag on the twine */
-.sky__tools>*{filter:drop-shadow(0 6px 6px #0007)}
-.sky__peg{position:absolute;top:-30px;left:50%;width:7px;height:20px;translate:-50% 0;border-radius:2px;background:linear-gradient(90deg,#b98d55,#d8b07a 45%,#9f7442);box-shadow:inset 0 -2px 0 #7a5530;pointer-events:none}
-.sky__dew{width:56px;gap:0;grid-auto-flow:row;color:#245d86}
-.sky__dew-ico{width:18px;height:18px}
-.sky__dew b{font:600 15px/1.05 var(--font-display);color:#33251a}
-.sky__seal{color:#9b2a1f;font:700 18px/1 var(--font-display)}
-.sky__seal:before{display:none}
-.sky__icon:focus-visible,.sky__seal:focus-visible,.sky__dew:focus-visible{outline:none;filter:drop-shadow(0 0 0 #fff) drop-shadow(0 0 2px #e3a73a) drop-shadow(0 0 2px #e3a73a)}
-.sky__pop{top:calc(92px + env(safe-area-inset-top,0px))}
-@media (max-width:640px){.sky__tools{gap:9px;padding:0 10px}.sky__icon,.sky__seal{width:38px;height:48px}.sky__dew{width:48px;height:48px}}
-@media (prefers-reduced-motion:reduce){.sky__icon,.sky__dew,.sky__seal{transition:none}}
-/* paper shape lives behind each tag so the wooden peg can sit above it */
-.sky__icon,.sky__dew,.sky__seal{clip-path:none;background:none;isolation:isolate;overflow:visible}
-.sky__icon:before,.sky__dew:before,.sky__seal:before{content:"";display:block;position:absolute;inset:0;z-index:-1;border-radius:3px 3px 6px 6px;
- background:radial-gradient(circle at 50% 9px,#1b260d 2.6px,#9c8560 3.2px,transparent 3.8px),linear-gradient(178deg,#f2e8cc,#e3d3a8);
- clip-path:polygon(22% 0,78% 0,100% 16%,100% 100%,0 100%,0 16%);border:0}
-.sky__icon:hover,.sky__dew:hover,.sky__seal:hover{background:none}
-.sky__icon:hover:before,.sky__dew:hover:before,.sky__seal:hover:before{background:radial-gradient(circle at 50% 9px,#1b260d 2.6px,#9c8560 3.2px,transparent 3.8px),linear-gradient(178deg,#fbf3dc,#ecdcb3)}
-.sky__icon[aria-pressed=true],.sky__icon[aria-expanded=true]{background:none}
-.sky__icon[aria-pressed=true]:before,.sky__icon[aria-expanded=true]:before{background:radial-gradient(circle at 50% 9px,#1b260d 2.6px,#9c8560 3.2px,transparent 3.8px),linear-gradient(178deg,#e7efcc,#d3e0a8)}
-.sky__peg{top:-12px;height:18px;z-index:2}
+/* ===== Bloom: no top bar; close sits on the packet's torn edge, sound beside the main button ===== */
+.sky__top{display:none}
 .sky{grid-template-rows:1fr}
-.sky>.bloom{margin-top:max(84px,calc(64px + env(safe-area-inset-top,0px)))}
-.sky__bg{background:radial-gradient(52% 50% at 50% 50%,#0000005c,transparent 78%),linear-gradient(180deg,#2a3a19 0,#2a3a19f2 46px,#2a3a1900 118px),linear-gradient(180deg,transparent 72%,#0000008c)}
-@media (max-width:640px){.sky>.bloom{margin-top:max(76px,calc(60px + env(safe-area-inset-top,0px)))}}
-.sky[data-view] .sky__bg{background:radial-gradient(52% 50% at 50% 50%,#00000052,transparent 80%),linear-gradient(180deg,#2a3a19 0,#2a3a19f0 46px,#2a3a1900 120px),linear-gradient(180deg,transparent 70%,#00000080)}
+.sky>.bloom{margin-top:max(70px,calc(56px + env(safe-area-inset-top,0px)))}
 .sky.has-canopy:before{content:"";position:absolute;left:0;right:0;top:0;height:calc(var(--nav-h,56px) + env(safe-area-inset-top,0px) + 2px);z-index:-2;pointer-events:none;
  background:linear-gradient(180deg,#1a2410 0,#1a2410 calc(var(--cy) + 2px),#1a241000 calc(var(--cy) + 30px)),url("../assets/backgrounds/extension_v2.jpg") var(--cx) var(--cy)/var(--cw) auto no-repeat,#1a2410}
-.sky.has-canopy[data-view] .sky__bg{background:radial-gradient(52% 50% at 50% 50%,#00000052,transparent 80%),linear-gradient(180deg,#0000004d 0,#00000026 60px,transparent 120px),linear-gradient(180deg,transparent 70%,#00000080)}
+.sky.has-canopy[data-view] .sky__bg{background:radial-gradient(52% 50% at 50% 50%,#00000052,transparent 80%),linear-gradient(180deg,#00000033 0,transparent 110px),linear-gradient(180deg,transparent 70%,#00000080)}
+.bloom__close{position:absolute;top:-6px;right:10px;z-index:2;display:grid;place-items:center;width:34px;height:34px;padding:0;border:0;border-radius:50%;cursor:pointer;background:none;color:var(--ink);font:400 22px/1 var(--font-display);opacity:.7;transition:opacity .2s,transform .2s}
+.bloom__close:hover{opacity:1;transform:rotate(90deg)}
+.bloom__close:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+.bloom__actions{gap:10px}
+.bloom__plantbtn,.bloom__giveup{flex:1}
+.bloom__giveup{flex:0 1 auto}
+.bloom__sound{flex:none;display:grid;place-items:center;width:44px;height:44px;padding:0;border:0;border-radius:50%;background:none;color:var(--ink);cursor:pointer;opacity:.75}
+.bloom__sound:hover,.bloom__sound[aria-expanded=true]{opacity:1}
+.bloom__sound svg{width:22px;height:22px}
+.bloom__sound:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+.sky__pop{position:fixed;right:auto}
+.bloom__plant{pointer-events:auto;cursor:pointer;border-radius:50%}
+.bloom__plant:focus-visible{outline:2px dashed var(--ink);outline-offset:6px}
+/* the time: just the numbers, pressed into the paper */
+.bloom__time{margin:12px auto 0;padding:0;background:none;box-shadow:none;border-radius:0;font-weight:500;font-size:clamp(56px,8.5vw,72px);letter-spacing:-.02em;color:#2b1d10;text-shadow:0 1px 0 #fffaf0,0 -1px 0 #00000014}
+.bloom__time:after{display:none}
+@media (max-width:640px){.bloom__time{font-size:54px}}
+@media (max-height:700px) and (min-width:641px){.bloom__time{font-size:44px}}
