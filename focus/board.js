@@ -944,6 +944,7 @@
     drawPage(ctx, page(), x0, y0, x1, y1, cam.z);
     if (live) drawItem(ctx, live);
     // selection
+    if (sel.length && tool !== 'select') sel = [];
     if (sel.length) {
       var bb = selBounds(); ctx.save(); ctx.strokeStyle = '#c4923a'; ctx.lineWidth = 1.6 / cam.z; ctx.setLineDash([6 / cam.z, 5 / cam.z]);
       ctx.strokeRect(bb.x - 6 / cam.z, bb.y - 6 / cam.z, bb.w + 12 / cam.z, bb.h + 12 / cam.z); ctx.setLineDash([]);
@@ -1118,7 +1119,7 @@
   cv.addEventListener('pointercancel', up);
   cv.addEventListener('lostpointercapture', function (e) { if (pointers[e.pointerId]) up(e); });
   cv.addEventListener('pointerleave', function () { lp.x = -9; fxDirty(); if (spotOn) { spotX = spotY = -999; } });
-  cv.addEventListener('dblclick', function (e) { var q = pagePos(e), w = toWorld(q[0], q[1]), it = topHit(w[0], w[1]); if (it) { sel = [it.id]; edit(it); } else if (tool === 'select' || tool === 'text') { startText(w[0], w[1]); } });
+  cv.addEventListener('dblclick', function (e) { if (tool !== 'select' && tool !== 'text') return; var q = pagePos(e), w = toWorld(q[0], q[1]), it = topHit(w[0], w[1]); if (it) { sel = [it.id]; edit(it); } else if (tool === 'select' || tool === 'text') { startText(w[0], w[1]); } });
   cv.addEventListener('wheel', function (e) {
     e.preventDefault(); closePop();
     if (graphEdit && !e.ctrlKey && !e.metaKey) {
@@ -1969,9 +1970,9 @@
   var toastT = 0;
   var toastFn = null;
   function toast(t, act, fn) {
-    var n = $('[data-toast]', root); toastFn = fn || null;
+    var n = $('[data-toast]', root); toastFn = fn || null; hudEl.classList.remove('is-on'); clearTimeout(hudT);
     n.innerHTML = '<span>' + I.leaf + esc(t) + (act ? '<button type="button" data-toast-act>' + esc(act) + '</button>' : '') + '</span>'; n.hidden = false;
-    n.style.animation = 'none'; void n.offsetWidth; n.style.animation = ''; clearTimeout(toastT); toastT = setTimeout(function () { n.hidden = true; toastFn = null; }, cfg.quickToasts ? (act ? 2200 : 1600) : (act ? 4500 : 3000));
+    n.style.animation = 'none'; void n.offsetWidth; n.style.animation = ''; clearTimeout(toastT); toastT = setTimeout(function () { n.hidden = true; toastFn = null; }, cfg.quickToasts ? (act ? 1400 : 1000) : (act ? 3500 : 2500));
   }
   $('[data-toast]', root).addEventListener('click', function (e) { if (e.target.closest('[data-toast-act]') && toastFn) { var f = toastFn; toastFn = null; $('[data-toast]', root).hidden = true; f(); } });
   var clearArm = false;
@@ -2006,11 +2007,11 @@
     if (root.hidden) return;
     var typing = isTyping();
     if (!typing && e.key !== 'Tab') e.stopPropagation();
-    if (e.repeat && /^[a-z0-9?]$/i.test(e.key)) return;
+    if (e.repeat && /^(Key|Digit)/.test(e.code || '')) return;
     if (typing && e.key === 'Escape') return;
     if (e.key === 'Escape') { if (!setEl.hidden) { closeSettings(); return; } if (graphEdit) { closeGraph(); return; } if (!sheet.hidden) { toggleKeys(false); return; } if (!pop.hidden) { closePop(); e.preventDefault(); return; } if (editing) { commitEditor(); return; } if (presenting) { present(false); return; } if (sel.length) { sel = []; dirty(); } return; }
     if (typing || !setEl.hidden) return;
-    var mod = e.ctrlKey || e.metaKey, k = e.key.toLowerCase();
+    var mod = e.ctrlKey || e.metaKey, cd = e.code || '', k = /^Key[A-Z]$/.test(cd) ? cd.slice(3).toLowerCase() : /^Digit[0-9]$/.test(cd) ? cd.slice(5) : /^Numpad[0-9]$/.test(cd) ? cd.slice(6) : e.key.toLowerCase();
     if (mod && k === 'z') { e.preventDefault(); e.shiftKey ? redo() : undo(); return; }
     if (mod && k === 'y') { e.preventDefault(); redo(); return; }
     if (mod && k === 'd') { e.preventDefault(); dupSel(); return; }
@@ -2023,13 +2024,13 @@
     if (e.key === ' ' && !space) { space = true; root.classList.add('is-panning'); e.preventDefault(); return; }
     if (e.key === 'PageDown' || (presenting && e.key === 'ArrowRight')) { e.preventDefault(); goPage(B.cur + 1); if (presenting) fit(); hud('Page ' + (B.cur + 1) + ' of ' + B.pages.length); return; }
     if (e.key === 'PageUp' || (presenting && e.key === 'ArrowLeft')) { e.preventDefault(); goPage(B.cur - 1); if (presenting) fit(); hud('Page ' + (B.cur + 1) + ' of ' + B.pages.length); return; }
-    if (e.key === '?' || (e.key === '/' && e.shiftKey)) { toggleKeys(); return; }
+    if (e.key === '?' || ((cd === 'Slash' || e.key === '/' || e.key === '؟') && e.shiftKey) || e.key === '؟') { toggleKeys(); return; }
     if (sel.length && /^Arrow/.test(e.key)) { e.preventDefault(); var st = e.shiftKey ? 10 : 1, before = snap(); selItems().forEach(function (it) { moveItem(it, e.key === 'ArrowLeft' ? -st : e.key === 'ArrowRight' ? st : 0, e.key === 'ArrowUp' ? -st : e.key === 'ArrowDown' ? st : 0); }); commit(before); return; }
     if (spotOn && (e.key === '[' || e.key === ']')) { spotR = clamp(spotR + (e.key === ']' ? 20 : -20), 60, 480); fxDirty(); return; }
     if (e.altKey) return;
     if (e.shiftKey && k === 'n') { $('[data-addpage]', root).click(); hud('New page'); return; }
     if (k in COLKEYS) { applyColor(PALETTE[COLKEYS[k]]); return; }
-    if (/^[1-4]$/.test(e.key)) { applySize(+e.key); return; }
+    if (/^[1-4]$/.test(k)) { applySize(+k); return; }
     if (k === 'x') { clearPage(); return; }
     if (k === 'f') { setMini(!root.classList.contains('is-mini')); return; }
     if (k === 'm') { magic = !magic; savePrefs(); hud('Shape magic ' + (magic ? 'on' : 'off')); return; }

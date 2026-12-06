@@ -552,3 +552,13 @@ html.wb-open{overflow:hidden}
  .wb__topacts{gap:2px}
  .wb__chip{padding:0 8px}
 }
+
+/* messages: a small quiet pill above the tools, gone in a moment */
+.wb__toast{top:auto;bottom:96px;filter:none;animation:wbToast .22s ease-out}
+.wb.is-mini .wb__toast{bottom:auto;top:20px}
+.wb__toast span{padding:7px 7px 7px 14px;border-radius:999px;font:800 12.5px var(--font-ui);color:#fff7e2;background:#2a1d12e8;box-shadow:0 10px 24px -12px #000}
+.wb__toast span:not(:has(button)){padding-right:14px}
+.wb__toast svg{display:none}
+.wb__toast button{height:24px;padding:0 10px;font-size:12px}
+@keyframes wbToast{from{opacity:0;transform:translateY(6px)}}
+@media (max-width:760px){.wb__toast{bottom:150px}}
