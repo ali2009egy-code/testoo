@@ -13,7 +13,7 @@
 html[data-night=on] .nav__focus{background:linear-gradient(180deg,#2d3a1c,#202a14);color:#e3efc4;border-color:#7c9a34}
 
 /* ---------- overlay ---------- */
-html.sky-open .nav,html.sky-open .hint{visibility:hidden}
+html.sky-open .hint{visibility:hidden}
 html.sky-open,html.sky-open body{background:#10150b}
 .sky{--glow:#f0b452;--glow2:#ffdf9a;position:fixed;inset:0;z-index:90;display:grid;grid-template-rows:auto 1fr;place-items:center;color:#fbf3df;font-family:var(--font-ui);overflow:hidden;isolation:isolate}
 .sky[hidden]{display:none}
@@ -540,3 +540,9 @@ html.sky-open,html.sky-open body{background:#10150b}
 .bloom__time:after{display:none}
 @media (max-width:640px){.bloom__time{font-size:54px}}
 @media (max-height:700px) and (min-width:641px){.bloom__time{font-size:44px}}
+
+/* the Testoo bar stays on top while Bloom is open; Bloom fills the space under it */
+.sky{top:calc(var(--nav-h,56px) + env(safe-area-inset-top,0px))}
+.sky.has-canopy:before{display:none}
+.sky>.bloom{margin-top:24px}
+@media (max-width:640px){.sky>.bloom{margin-top:16px}}
