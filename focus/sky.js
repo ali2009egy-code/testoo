@@ -154,7 +154,7 @@
     '    vec2 stepv = dir / n * 0.94;',
     '    vec2 p = src + stepv * hash(scr + fract(uTime * 0.37));',
     '    float acc = 0.0; float w = 1.0; float wsum = 0.0;',
-    '    for(int i = 0; i < 48; i++){',
+    '    for(int i = 0; i < 24; i++){',
     '      if(float(i) >= n) break;',
     '      p += stepv;',
     '      float s = skyAt(p) * exp(-distance(p, uLight.xy) / (uLightSize * 9.0));',
@@ -173,6 +173,8 @@
   /* ---------------- runtime ---------------- */
   var IMGS = { sky: 'assets/runtime/sky_mask.png', sa: 'assets/runtime/look_sunset_a.png', sb: 'assets/runtime/look_sunset_b.png', na: 'assets/runtime/look_night_a.png', nb: 'assets/runtime/look_night_b.png' };
   var img = {}, pending = 0, maskReady = false;
+  // if the graphics card drops the page, switch the living sky off for this visit
+  addEventListener('webglcontextlost', function () { window.__skyOff = true; }, true);
   Object.keys(IMGS).forEach(function (k) { pending++; var im = new Image(); im.onload = function () { if (--pending === 0) maskReady = true; }; im.src = IMGS[k]; img[k] = im; });
 
   var cur = null, U2 = null, filter2 = null, amount = 0, lastT = performance.now(), litByUs = false, filter = null, U = null, coarse = matchMedia('(pointer: coarse)').matches;
@@ -190,7 +192,7 @@
       uExpo: { value: 1, type: 'f32' }, uSat: { value: 1, type: 'f32' }, uCon: { value: 1, type: 'f32' },
       uTop: { value: new Float32Array(3), type: 'vec3<f32>' }, uHor: { value: new Float32Array(3), type: 'vec3<f32>' },
       uSkyAmt: { value: 0, type: 'f32' }, uRays: { value: 0, type: 'f32' }, uStars: { value: 0, type: 'f32' }, uVig: { value: 0, type: 'f32' },
-      uTime: { value: 0, type: 'f32' }, uSteps: { value: coarse ? 22 : 36, type: 'f32' }, uMix: { value: 0, type: 'f32' }
+      uTime: { value: 0, type: 'f32' }, uSteps: { value: coarse ? 16 : 24, type: 'f32' }, uMix: { value: 0, type: 'f32' }
     }); }
     U = group(); U2 = group(); U2.uniforms.uSteps = 0;
     var res = (R.app && R.app.renderer && R.app.renderer.resolution) || 1;
@@ -237,7 +239,7 @@
     if (Math.abs(target - amount) < .002) amount = target;
 
     var app = window.__testoo;
-    if (amount <= 0 || !maskReady || !window.__PX) {
+    if (amount <= 0 || !maskReady || !window.__PX || window.__skyOff) {
       if (R.__skyOn) { R.__skyOn = false; R.nightOn = undefined; R.__paint.filters = null; if (R.extension) R.extension.filters = null; if (R.shelves) R.shelves.root.filters = null; restoreNight(app); }
       // outside focus sessions the owl follows the lantern's night
       sleepOwl(app, R, app && app.scene && app.scene.night > .5 ? 1 : 0, dt, app && app.scene ? app.scene.night : 0);
