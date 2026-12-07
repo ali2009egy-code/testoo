@@ -103,10 +103,6 @@
         '<form class="reel__search" data-search autocomplete="off">' +
           '<label class="reel__field"><span class="sr-only">Concept</span>' + ICON.search +
             '<input type="search" name="q" data-q placeholder="e.g. Coulomb’s law, meiosis, limits" maxlength="120" enterkeyhint="search"></label>' +
-          '<div class="reel__lang" role="radiogroup" aria-label="Language of the video">' +
-            '<button type="button" role="radio" data-lang="en">English</button>' +
-            '<button type="button" role="radio" data-lang="ar" lang="ar">عربي</button>' +
-          '</div>' +
           '<button type="submit" class="reel__go">Search YouTube</button>' +
         '</form>' +
         '<div class="reel__subjects" role="radiogroup" aria-label="Subject" data-subjects></div>' +
@@ -143,12 +139,12 @@
       return '<button type="button" role="radio" aria-checked="' + on + '" data-subj="' + s[0] + '">' + esc(s[1]) + '</button>';
     }).join('');
   }
+  function langOf(c) { return isArabic(c) ? 'ar' : 'en'; }
   function renderLang() {
-    root.querySelectorAll('[data-lang]').forEach(function (b) { b.setAttribute('aria-checked', String(b.dataset.lang === S.lang)); });
   }
   function renderPreview() {
     var c = qIn.value.trim();
-    $('[data-preview]').innerHTML = c ? 'Searching for “<b dir="auto"' + (S.lang === 'ar' ? ' lang="ar"' : '') + '>' + esc(query(c, S.lang, S.subject)) + '</b>”' : '';
+    $('[data-preview]').innerHTML = c ? 'Searching for “<b dir="auto"' + (langOf(c) === 'ar' ? ' lang="ar"' : '') + '>' + esc(query(c, langOf(c), S.subject)) + '</b>”' : '';
   }
   var current = null;
   function renderPick() {
@@ -228,7 +224,7 @@
   function msg(t, bad) { var m = $('[data-msg]'); m.textContent = t; m.classList.toggle('is-bad', !!bad); }
 
   function remember(c) {
-    S.recent = [{ c: c, s: S.subject, l: S.lang }].concat(S.recent.filter(function (x) { return x.c.toLowerCase() !== c.toLowerCase(); })).slice(0, 12);
+    S.recent = [{ c: c, s: S.subject }].concat(S.recent.filter(function (x) { return x.c.toLowerCase() !== c.toLowerCase(); })).slice(0, 12);
     save(); renderRecent();
   }
   function search(c, forceYT) {
@@ -236,7 +232,7 @@
     if (!c) { qIn.focus(); return; }
     var m = !forceYT && match(c, S.subject);
     if (m) { remember(c); return playLib(m); }
-    var url = ytSearch(query(c, S.lang, S.subject));
+    var url = ytSearch(query(c, langOf(c), S.subject));
     remember(c);
     $('[data-keep-concept]').value = c;
     var a = document.createElement('a'); a.href = url; a.target = '_blank'; a.rel = 'noopener'; document.body.appendChild(a); a.click(); a.remove();
@@ -315,12 +311,11 @@
     var t = e.target.closest('button,[data-close]');
     if (!t) return;
     if (t.hasAttribute('data-close')) return close();
-    if (t.dataset.lang) { S.lang = t.dataset.lang; save(); renderLang(); renderPreview(); return; }
     if (t.dataset.term) { S.term = t.dataset.term; save(); renderBrowse(); var b = $('[data-term="' + S.term + '"]'); if (b) b.focus(); return; }
     if (t.dataset.subj) { S.subject = S.subject === t.dataset.subj ? '' : t.dataset.subj; save(); renderSubjects(); renderPreview(); renderPick(); renderBrowse(); return; }
     if (t.dataset.again != null) {
       var r = S.recent[+t.dataset.again]; if (!r) return;
-      qIn.value = r.c; S.subject = r.s || ''; S.lang = r.l || S.lang; save(); renderSubjects(); renderLang(); renderPreview(); renderPick(); renderBrowse();
+      qIn.value = r.c; S.subject = r.s || ''; save(); renderSubjects(); renderLang(); renderPreview(); renderPick(); renderBrowse();
       return search(r.c);
     }
     if (t.dataset.play) return play(t.dataset.play);
