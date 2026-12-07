@@ -13,7 +13,7 @@
   var S = load();
   function load() {
     var d; try { d = JSON.parse(localStorage.getItem(KEY) || '{}'); } catch (e) { d = {}; }
-    return { saved: Array.isArray(d.saved) ? d.saved : [], recent: Array.isArray(d.recent) ? d.recent : [], lang: d.lang === 'ar' ? 'ar' : 'en', subject: d.subject || '' };
+    return { saved: Array.isArray(d.saved) ? d.saved : [], recent: Array.isArray(d.recent) ? d.recent : [], lang: d.lang === 'ar' ? 'ar' : 'en', subject: d.subject || '', term: d.term || '' };
   }
   function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} }
   function esc(t) { return String(t == null ? '' : t).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
@@ -56,6 +56,7 @@
       if (!hit || hit / toks.length < 0.6) return;
       if (nt === nq) score += 12; else if (nt.indexOf(nq) >= 0 || nq.indexOf(nt) >= 0) score += 6;
       if (sid && it.s === sid) score += 1.5;
+      if (sid && it.s === sid && termOf(it) === S.term) score += 0.5;
       if (score > bestScore) { bestScore = score; best = it; }
     });
     return best;
@@ -163,22 +164,33 @@
     box.hidden = false;
     box.innerHTML = '<button type="button" class="reel__pickcard" data-lib="' + LIB().indexOf(current) + '">' +
       '<span class="reel__thumb"><img src="' + thumb({ vid: current.v }) + '" alt="" width="320" height="180" onerror="this.classList.add(\'is-broken\')"><span class="reel__playmark" aria-hidden="true"></span></span>' +
-      '<span class="reel__pickbody"><span class="reel__pickkicker">Best match' + (sj ? ' · ' + esc(sj[1]) + ' ' + esc(current.lo) : '') + '</span>' +
+      '<span class="reel__pickbody"><span class="reel__pickkicker">Best match' + (sj ? ' · ' + esc(sj[1]) + (current.g ? ' G' + current.g + ' S' + current.sem : '') + ' · ' + esc(current.lo) : '') + '</span>' +
       '<span class="reel__picktopic">' + esc(current.t) + '</span>' +
       '<span class="reel__pickmeta">' + esc(current.title) + (current.ch ? ' — ' + esc(current.ch) : '') + '</span></span></button>' +
       '<button type="button" class="reel__alt" data-alt>Search YouTube instead</button>';
   }
+  function termOf(it) { return it.g + '-' + it.sem; }
+  function termName(k) { var p = k.split('-'); return 'Grade ' + p[0] + ' · Semester ' + p[1]; }
   function renderBrowse() {
     var box = $('[data-browse]'), sid = S.subject;
-    var items = LIB().filter(function (it) { return it.s === sid; });
-    if (!sid || !items.length) {
+    var all = LIB().filter(function (it) { return it.s === sid; });
+    if (!sid || !all.length) {
       var sj = subj(sid);
-      box.innerHTML = sid ? '<p class="reel__soon">Picked videos for ' + esc(sj ? sj[1] : '') + ' are coming with its test bank. Search YouTube for now.</p>' : '';
+      box.innerHTML = sid ? '<p class="reel__soon">Picked videos for ' + esc(sj ? sj[1] : '') + ' are coming with its curriculum plan. Search YouTube for now.</p>' : '';
       return;
     }
+    var terms = [];
+    all.forEach(function (it) { var k = termOf(it); if (terms.indexOf(k) < 0) terms.push(k); });
+    terms.sort();
+    var term = terms.indexOf(S.term) >= 0 ? S.term : (terms.indexOf('11-1') >= 0 ? '11-1' : terms[0]);
+    var items = all.filter(function (it) { return termOf(it) === term; });
     var los = [], by = {};
     items.forEach(function (it) { if (!by[it.lo]) { by[it.lo] = []; los.push(it.lo); } by[it.lo].push(it); });
-    box.innerHTML = '<details class="reel__lib"' + (qIn.value.trim() ? '' : ' open') + '><summary>All picked ' + esc(subj(sid)[1]) + ' videos <span>' + items.length + ' topics</span></summary>' +
+    box.innerHTML = '<details class="reel__lib"' + (qIn.value.trim() ? '' : ' open') + '><summary>All picked ' + esc(subj(sid)[1]) + ' videos <span>' + all.length + ' concepts</span></summary>' +
+      '<div class="reel__terms" role="radiogroup" aria-label="Grade and semester">' + terms.map(function (k) {
+        var p = k.split('-');
+        return '<button type="button" role="radio" aria-checked="' + (k === term) + '" data-term="' + k + '" title="' + termName(k) + '">G' + p[0] + '<small>S' + p[1] + '</small></button>';
+      }).join('') + '</div>' +
       los.map(function (lo) {
         return '<div class="reel__lo"><h4>' + esc(lo) + '</h4><ul>' + by[lo].map(function (it) {
           return '<li><button type="button" data-lib="' + LIB().indexOf(it) + '"><span class="reel__lotopic">' + esc(it.t) + '</span><span class="reel__loch">' + esc(it.ch) + '</span></button></li>';
@@ -304,6 +316,7 @@
     if (!t) return;
     if (t.hasAttribute('data-close')) return close();
     if (t.dataset.lang) { S.lang = t.dataset.lang; save(); renderLang(); renderPreview(); return; }
+    if (t.dataset.term) { S.term = t.dataset.term; save(); renderBrowse(); var b = $('[data-term="' + S.term + '"]'); if (b) b.focus(); return; }
     if (t.dataset.subj) { S.subject = S.subject === t.dataset.subj ? '' : t.dataset.subj; save(); renderSubjects(); renderPreview(); renderPick(); renderBrowse(); return; }
     if (t.dataset.again != null) {
       var r = S.recent[+t.dataset.again]; if (!r) return;
