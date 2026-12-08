@@ -1,4 +1,4 @@
-/* Testoo · Videos — look up any concept on YouTube and keep the good videos with it */
+/* Testoo · Videos — picked curriculum videos for any concept, or a YouTube search */
 (function () {
   'use strict';
   var KEY = 'testoo.watch';
@@ -13,7 +13,7 @@
   var S = load();
   function load() {
     var d; try { d = JSON.parse(localStorage.getItem(KEY) || '{}'); } catch (e) { d = {}; }
-    return { saved: Array.isArray(d.saved) ? d.saved : [], recent: Array.isArray(d.recent) ? d.recent : [], lang: d.lang === 'ar' ? 'ar' : 'en', subject: d.subject || '', term: d.term || '' };
+    return { recent: Array.isArray(d.recent) ? d.recent : [], lang: d.lang === 'ar' ? 'ar' : 'en', subject: d.subject || '', term: d.term || '' };
   }
   function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} }
   function esc(t) { return String(t == null ? '' : t).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
@@ -27,13 +27,6 @@
   }
   // sorted by view count, so the most watched explanations come first
   function ytSearch(q) { return 'https://www.youtube.com/results?search_query=' + encodeURIComponent(q) + '&sp=CAM%253D'; }
-  function parseVideo(url) {
-    var m = String(url || '').trim().match(/(?:youtu\.be\/|youtube(?:-nocookie)?\.com\/(?:watch\?(?:.*&)?v=|shorts\/|embed\/|live\/|v\/))([\w-]{11})/);
-    if (!m) { m = String(url || '').trim().match(/^([\w-]{11})$/); if (!m) return null; }
-    var t = String(url).match(/[?&#](?:t|start)=(\d+(?:h\d+)?(?:m\d+)?s?|\d+)/), start = 0;
-    if (t) { var v = t[1]; if (/^\d+$/.test(v)) start = +v; else { var h = v.match(/(\d+)h/), mi = v.match(/(\d+)m/), se = v.match(/(\d+)s/); start = (h ? +h[1] * 3600 : 0) + (mi ? +mi[1] * 60 : 0) + (se ? +se[1] : 0); } }
-    return { vid: m[1], start: start };
-  }
   /* ---------- picked videos ---------- */
   function LIB() { return window.TESTOO_VIDEOS || []; }
   function norm(t) {
@@ -73,7 +66,6 @@
     play: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="3.5"/><path d="M10 9.2v5.6l4.8-2.8z" fill="currentColor" stroke="none"/></svg>',
     search: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6"/><path d="m15 15 5 5"/></svg>',
     out: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 5h5v5M19 5l-8 8M18 14v4a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h4"/></svg>',
-    del: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>',
     back: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>',
     fwd: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>',
     gear: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 2.8v2.4M12 18.8v2.4M2.8 12h2.4M18.8 12h2.4M5.5 5.5l1.7 1.7M16.8 16.8l1.7 1.7M5.5 18.5l1.7-1.7M16.8 7.2l1.7-1.7"/></svg>',
@@ -114,18 +106,6 @@
           '<div class="reel__pick" data-pick aria-live="polite"></div>' +
           '<section class="reel__cabinet" aria-labelledby="reel-cab"><h3 class="reel__h3" id="reel-cab">Browse by subject</h3>' +
             '<div class="reel__subjects" role="radiogroup" aria-labelledby="reel-cab" data-subjects></div></section>' +
-          '<section class="reel__mine" aria-labelledby="reel-mine"><h3 class="reel__h3" id="reel-mine">Your videos</h3>' +
-            '<form class="reel__keep" data-keep autocomplete="off">' +
-              '<p class="reel__keep-title">Found a good one on YouTube? File it under its concept.</p>' +
-              '<div class="reel__keep-row">' +
-                '<input type="text" data-keep-concept placeholder="Concept" maxlength="80" aria-label="Concept for this video">' +
-                '<input type="url" data-keep-url placeholder="Paste the YouTube link" aria-label="YouTube link" inputmode="url">' +
-                '<button type="submit">Keep</button>' +
-              '</div>' +
-              '<p class="reel__msg" data-msg role="status"></p>' +
-            '</form>' +
-            '<div class="reel__shelf" data-shelf></div>' +
-          '</section>' +
         '</div>' +
         '<aside class="reel__drawer" data-browse aria-label="Concepts in this subject"></aside>' +
       '</div>' +
@@ -190,7 +170,7 @@
       return;
     }
     if (!all.length) {
-      box.innerHTML = '<div class="reel__drawer-empty"><span class="reel__card-ghost" aria-hidden="true"></span><p><b>' + esc(sj[1]) + ' is still empty</b>Its picked videos come with its curriculum plan. Search YouTube for now and keep the good ones.</p></div>';
+      box.innerHTML = '<div class="reel__drawer-empty"><span class="reel__card-ghost" aria-hidden="true"></span><p><b>' + esc(sj[1]) + ' is still empty</b>Its picked videos come with its curriculum plan. Search YouTube for now.</p></div>';
       return;
     }
     var terms = [];
@@ -220,27 +200,8 @@
     }).join('') : '';
   }
   function thumb(v) { return 'https://i.ytimg.com/vi/' + v.vid + '/mqdefault.jpg'; }
-  function renderShelf() {
-    var box = $('[data-shelf]');
-    if (!S.saved.length) { box.innerHTML = '<p class="reel__empty">Nothing kept yet. Videos you file show up here, grouped by concept.</p>'; return; }
-    var groups = {}, order = [];
-    S.saved.slice().sort(function (a, b) { return b.at - a.at; }).forEach(function (v) {
-      var k = v.concept.toLowerCase();
-      if (!groups[k]) { groups[k] = []; order.push(k); }
-      groups[k].push(v);
-    });
-    box.innerHTML = order.map(function (k) {
-      var g = groups[k], s = subj(g[0].subject);
-      return '<section class="reel__group"><h4' + (isArabic(g[0].concept) ? ' lang="ar"' : '') + '>' + esc(g[0].concept) + (s ? '<span>' + esc(s[1]) + '</span>' : '') + '</h4><ul>' +
-        g.map(function (v) {
-          return '<li><button type="button" class="reel__card" data-play="' + esc(v.id) + '"><span class="reel__thumb"><img src="' + thumb(v) + '" alt="" loading="lazy" width="320" height="180" onerror="this.classList.add(\'is-broken\')"></span><span class="reel__card-title">' + esc(v.title || 'YouTube video') + '</span></button>' +
-            '<button type="button" class="reel__remove" data-remove="' + esc(v.id) + '" aria-label="Remove ' + esc(v.title || 'video') + '" title="Remove">' + ICON.del + '</button></li>';
-        }).join('') + '</ul></section>';
-    }).join('');
-  }
-  function renderAll() { renderSubjects(); renderLang(); renderPreview(); renderPick(); renderRecent(); renderBrowse(); renderShelf(); }
+  function renderAll() { renderSubjects(); renderLang(); renderPreview(); renderPick(); renderRecent(); renderBrowse(); }
 
-  function msg(t, bad) { var m = $('[data-msg]'); m.textContent = t; m.classList.toggle('is-bad', !!bad); }
 
   function remember(c) {
     S.recent = [{ c: c, s: S.subject }].concat(S.recent.filter(function (x) { return x.c.toLowerCase() !== c.toLowerCase(); })).slice(0, 12);
@@ -253,30 +214,7 @@
     if (m) { remember(c); return playLib(m); }
     var url = ytSearch(query(c, langOf(c), S.subject));
     remember(c);
-    $('[data-keep-concept]').value = c;
     var a = document.createElement('a'); a.href = url; a.target = '_blank'; a.rel = 'noopener'; document.body.appendChild(a); a.click(); a.remove();
-    root.classList.add('is-searched');
-  }
-
-  function keep() {
-    var concept = $('[data-keep-concept]').value.trim() || qIn.value.trim();
-    var p = parseVideo($('[data-keep-url]').value);
-    if (!p) { msg('That doesn’t look like a YouTube link. Copy it from the Share button or the address bar.', true); $('[data-keep-url]').focus(); return; }
-    if (!concept) { msg('Add the concept this video explains.', true); $('[data-keep-concept]').focus(); return; }
-    if (S.saved.some(function (v) { return v.vid === p.vid && v.concept.toLowerCase() === concept.toLowerCase(); })) { msg('This video is already kept under “' + concept + '”.', true); return; }
-    var v = { id: 'v' + Date.now().toString(36), vid: p.vid, start: p.start, concept: concept, subject: S.subject, title: '', at: Date.now() };
-    S.saved.push(v); save();
-    $('[data-keep-url]').value = '';
-    msg('Kept under “' + concept + '”.');
-    renderShelf();
-    fetchTitle(v);
-  }
-  function fetchTitle(v) {
-    if (!window.fetch) return;
-    fetch('https://www.youtube.com/oembed?format=json&url=' + encodeURIComponent('https://www.youtube.com/watch?v=' + v.vid))
-      .then(function (r) { return r.ok ? r.json() : null; })
-      .then(function (d) { if (d && d.title) { v.title = d.title; save(); renderShelf(); } })
-      .catch(function () {});
   }
 
   /* the videos for one concept.
@@ -457,10 +395,6 @@
     box.hidden = !show_; g.setAttribute('aria-expanded', String(show_));
     if (show_) { var f = box.querySelector('input,button'); if (f) f.focus(); } else g.focus();
   }
-  function play(id) {
-    var v = S.saved.filter(function (x) { return x.id === id; })[0];
-    if (v) show(v);
-  }
   function show(v) {
     if (!v.keepReel) { reel = null; $('[data-step]').hidden = true; $('[data-more]').hidden = true; $('[data-gear]').hidden = true; $('[data-set]').hidden = true; $('[data-list]').hidden = true; $('[data-kicker]').hidden = true; $('[data-player]').classList.remove('has-path'); $('[data-more]').setAttribute('aria-expanded', 'false'); }
     var src = 'https://www.youtube-nocookie.com/embed/' + v.vid + '?rel=0&modestbranding=1&autoplay=1' + (v.start ? '&start=' + v.start : '');
@@ -472,7 +406,6 @@
     $('[data-now-concept]').textContent = v.concept;
     $('[data-now-title]').textContent = v.title || '';
     $('[data-now-ch]').textContent = v.ch ? 'From ' + v.ch : '';
-    $('[data-keep-concept]').value = v.concept || '';
     $('[data-now-out]').href = 'https://www.youtube.com/watch?v=' + v.vid + (v.start ? '&t=' + v.start + 's' : '');
     var wasOpen = !$('[data-player]').hidden;
     $('[data-find]').hidden = true; $('[data-player]').hidden = false; root.classList.add('is-playing');
@@ -484,8 +417,7 @@
     if (!root.hidden) return;
     lastFocus = document.activeElement;
     var cs = currentSubject(); if (cs) S.subject = cs;
-    root.classList.remove('is-searched');
-    stopPlayer(); msg(''); renderAll();
+    stopPlayer(); renderAll();
     root.hidden = false;
     document.documentElement.classList.add('reel-open');
     navBtn.setAttribute('aria-expanded', 'true');
@@ -543,18 +475,11 @@
       qIn.value = r.c; S.subject = r.s || ''; save(); renderSubjects(); renderLang(); renderPreview(); renderPick(); renderBrowse();
       return search(r.c);
     }
-    if (t.dataset.play) return play(t.dataset.play);
     if (t.dataset.lib != null) { var it = LIB()[+t.dataset.lib]; if (it) { if (qIn.value.trim()) remember(qIn.value.trim()); playLib(it); } return; }
     if (t.hasAttribute('data-alt')) return search(qIn.value, true);
-    if (t.dataset.remove) {
-      S.saved = S.saved.filter(function (v) { return v.id !== t.dataset.remove; }); save(); renderShelf();
-      var first = root.querySelector('[data-play]'); (first || qIn).focus();
-      return;
-    }
-    if (t.hasAttribute('data-back')) { stopPlayer(); var p = root.querySelector('[data-play]'); (p || qIn).focus(); }
+    if (t.hasAttribute('data-back')) { stopPlayer(); qIn.focus(); }
   });
   $('[data-search]').addEventListener('submit', function (e) { e.preventDefault(); search(qIn.value); });
-  $('[data-keep]').addEventListener('submit', function (e) { e.preventDefault(); keep(); });
   qIn.addEventListener('input', function () { renderPreview(); renderPick(); });
   // arrow keys inside the two radio groups
   root.addEventListener('keydown', function (e) {
@@ -574,5 +499,5 @@
     }
   });
 
-  window.__watch = { open: open, close: close, query: query, parse: parseVideo, match: match, state: function () { return S; }, playlist: playlistFor };
+  window.__watch = { open: open, close: close, query: query, match: match, state: function () { return S; }, playlist: playlistFor };
 })();
