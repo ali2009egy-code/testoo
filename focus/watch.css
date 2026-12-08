@@ -256,3 +256,100 @@ html.reel-open .nav__links a[aria-current=page]:after{display:none}
 .reel__sec>h4 span{margin-left:6px;font-weight:700;letter-spacing:0;color:#8a7356}
 .reel__list--more{max-height:420px;overflow:auto}
 @media (max-width:640px){.reel__chans{grid-template-columns:1fr;grid-template-rows:none;grid-auto-flow:row}.reel__set{padding:12px}}
+
+/* ===== The lectern: walnut picture frame on the left, a vine of steps on the right =====
+   walnut #3b2615 / #4d321c · brass #e3b75e / #9a6f2a · leaf #55711f / #a9c15a · parchment #fbf6ea · ink #3f2a1a */
+.reel.is-playing .reel__sheet{width:min(1160px,100%)}
+.reel__player.has-path{display:grid;grid-template-columns:minmax(0,1fr) minmax(300px,368px);grid-template-areas:"back path" "frame path" "now path" "set path";grid-template-rows:auto auto auto 1fr;column-gap:clamp(24px,3vw,40px)}
+.reel__player.has-path>.reel__back{grid-area:back;justify-self:start}
+.reel__player.has-path>.reel__frame{grid-area:frame}
+.reel__player.has-path>.reel__now{grid-area:now}
+.reel__player.has-path>.reel__set{grid-area:set;align-self:start}
+.reel__player.has-path>.reel__lists{grid-area:path;align-self:start;position:sticky;top:-28px;margin-top:0;max-height:calc(100dvh - var(--nav-h,56px) - 48px);overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#d9c49c transparent;padding:2px 4px 8px 0}
+
+/* frame: walnut moulding, a brass fillet and four brass tacks */
+.reel__frame{position:relative;padding:11px;border-radius:5px;
+ background:
+  radial-gradient(circle,#f6d98a 0 1.3px,#b8862f 2.1px,#5a3a16 2.7px,transparent 3.2px) 0 0/12px 12px no-repeat,
+  radial-gradient(circle,#f6d98a 0 1.3px,#b8862f 2.1px,#5a3a16 2.7px,transparent 3.2px) 100% 0/12px 12px no-repeat,
+  radial-gradient(circle,#f6d98a 0 1.3px,#b8862f 2.1px,#5a3a16 2.7px,transparent 3.2px) 0 100%/12px 12px no-repeat,
+  radial-gradient(circle,#f6d98a 0 1.3px,#b8862f 2.1px,#5a3a16 2.7px,transparent 3.2px) 100% 100%/12px 12px no-repeat,
+  repeating-linear-gradient(92deg,#ffffff08 0 2px,transparent 2px 7px,#00000010 7px 8px,transparent 8px 15px),
+  linear-gradient(135deg,#5a3a1f,#3b2615 45%,#4d321c 70%,#33200f);
+ box-shadow:inset 0 1px 0 #ffffff1f,inset 0 0 0 1px #2a1a0c,0 1px 0 #fff8,0 26px 44px -26px #1d2613,0 4px 10px -6px #3f2a1a80}
+.reel__frame .reel__screen{border-radius:2px;box-shadow:0 0 0 1px #c9a04a,0 0 0 3px #2a1a0c,inset 0 0 0 1px #0006}
+
+/* the plaque under the picture */
+.reel__player.has-path .reel__now{display:grid;grid-template-columns:minmax(0,1fr);gap:14px;margin-top:18px}
+.reel__kicker{margin:0 0 2px;color:#6f8f2a;font:800 13px/1.2 var(--font-ui);font-variant-numeric:tabular-nums}
+.reel__kicker span:last-child{color:#8a5a2b}
+.reel__player.has-path .reel__now-concept{font-size:clamp(24px,2.6vw,30px);line-height:1.1;letter-spacing:-.01em;color:#3a2817}
+.reel__player.has-path .reel__now-title{margin-top:6px;font-size:15px;color:#5a4128}
+.reel__player.has-path .reel__nowact{justify-content:flex-start;gap:10px}
+.reel__player.has-path .reel__step{border:0;border-radius:0;overflow:visible;gap:8px}
+.reel__step .reel__prev{display:grid;place-items:center;width:44px;height:44px;border:1.5px solid #d9c49c;border-radius:50%;background:#fffaf0;color:#5a4128}
+.reel__step .reel__prev svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.reel__step .reel__prev:disabled{opacity:.4}
+.reel__step .reel__next{display:inline-grid;grid-template-columns:auto auto;grid-template-rows:auto auto;align-items:center;column-gap:10px;width:auto;height:46px;padding:0 14px 0 18px;border:1px solid #c9a04a;border-radius:999px;text-align:left;background:linear-gradient(180deg,#fff1c2,#e3b75e 62%,#c4923a);color:#3a2408;box-shadow:inset 0 1px 0 #ffffffa6,0 2px 0 #9a6f2a;font:inherit}
+.reel__step .reel__next span{grid-row:1;font:800 10.5px/1 var(--font-ui);letter-spacing:.06em;color:#6b4a14}
+.reel__step .reel__next b{grid-row:2;font:600 16px/1.1 var(--font-display)}
+.reel__step .reel__next svg{grid-row:1/3;grid-column:2;width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+.reel__step .reel__next:hover:not(:disabled){background:linear-gradient(180deg,#fff5d2,#e9c06c 62%,#cc9b42)}
+.reel__step .reel__next:active:not(:disabled){transform:translateY(1px);box-shadow:inset 0 1px 0 #ffffffa6,0 1px 0 #9a6f2a}
+.reel__step .reel__next:disabled{background:#f3e7c9;border-color:#e2d4b7;box-shadow:none;color:#8a7356}
+.reel__step .reel__next:disabled span{color:#8a7356}
+.reel__player.has-path .reel__step button:hover:not(:disabled){filter:none}
+.reel__player.has-path .reel__gear,.reel__player.has-path .reel__out{height:44px;border-radius:999px;padding:0 15px;background:transparent}
+.reel__player.has-path .reel__gear:hover,.reel__player.has-path .reel__out:hover{background:#8a5a2b14}
+.reel__player.has-path .reel__out{display:inline-flex;align-items:center;white-space:nowrap}
+
+/* the path: a vine running down, one leaf per step */
+.reel__pathhead{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin:4px 0 6px}
+.reel__pathhead h4{margin:0;font:600 24px/1.1 var(--font-display);color:#3a2817;letter-spacing:-.01em;text-transform:none}
+.reel__pathhead p{margin:0;color:#8a7356;font:700 13px/1 var(--font-ui);font-variant-numeric:tabular-nums}
+.reel__lists .reel__list--path{position:relative;padding:4px 0;border:0;background:none;gap:4px;max-height:none;overflow:visible}
+.reel__list--path::before{content:"";position:absolute;left:14px;top:26px;bottom:26px;width:16px;pointer-events:none;
+ background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='64'%3E%3Cpath d='M8 0C13 12 3 20 8 32S13 52 8 64' fill='none' stroke='%237f9a3c' stroke-width='2.2' stroke-linecap='round'/%3E%3Cpath d='M9.6 18c3-2 5.5-2 6.4-1.4-1 2.2-3.5 3-6 2.4' fill='%23a9c15a'/%3E%3Cpath d='M6.4 48c-3-2-5.5-2-6.4-1.4 1 2.2 3.5 3 6 2.4' fill='%23a9c15a'/%3E%3C/svg%3E") 0 0/16px 64px repeat-y}
+.reel__list--path li{padding-left:50px}
+.reel__leaf{position:absolute;left:5px;top:50%;width:34px;height:38px;margin-top:-19px;display:grid;place-items:center;z-index:1;pointer-events:none}
+.reel__leaf svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible;transform:rotate(-24deg);transition:transform .35s cubic-bezier(.34,1.6,.64,1)}
+.reel__list--path li:nth-child(even) .reel__leaf svg{transform:rotate(24deg)}
+.reel__leaf .lf{fill:#fbf6ea;stroke:#8fae45;stroke-width:1.7}
+.reel__leaf .rib{stroke:#8fae45;stroke-width:1.2;stroke-linecap:round;opacity:.55}
+.reel__leaf i{position:relative;font:600 14px/1 var(--font-display);font-style:normal;color:#55711f;font-variant-numeric:lining-nums}
+.reel__list--path li.is-seen .lf{fill:#55711f;stroke:#46601a}
+.reel__list--path li.is-seen .rib{stroke:#a9c15a;opacity:.8}
+.reel__list--path li.is-seen .reel__leaf i{color:#fbf6ea}
+.reel__list--path li.is-now .lf{fill:#f4cd72;stroke:#a9782b;stroke-width:1.8}
+.reel__list--path li.is-now .rib{stroke:#a9782b;opacity:.5}
+.reel__list--path li.is-now .reel__leaf i{color:#3a2408}
+.reel__list--path li.is-now .reel__leaf svg{transform:rotate(0) scale(1.12)}
+.reel__lists .reel__list--path .reel__item{align-items:center;gap:12px;padding:8px 42px 8px 8px;border-radius:12px}
+.reel__lists .reel__list--path .reel__item:hover{background:#8a5a2b0f}
+.reel__lists .reel__list--path .reel__item[aria-current=true]{background:#fffdf6;box-shadow:0 0 0 1px #e9d9b2,0 8px 18px -14px #3f2a1a8c}
+.reel__list--path img{width:84px;height:47px;border-radius:5px;box-shadow:0 0 0 1px #d9c49c}
+.reel__role{font-style:normal;font:800 11.5px/1 var(--font-ui);color:#8a5a2b}
+.reel__list--path li.is-now .reel__role{color:#6f8f2a}
+.reel__list--path b{white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;font-size:14px;line-height:1.3}
+.reel__list--path li.is-seen b{color:#6e5641}
+.reel__lists .reel__sec+.reel__sec{margin-top:10px;padding-top:12px;border-top:1px dashed #d9c49c}
+.reel__lists .reel__sec>h4{font:600 17px/1.2 var(--font-display);letter-spacing:0;text-transform:none;color:#3a2817}
+.reel__lists .reel__list--more{padding:0;border:0;background:none;max-height:none;overflow:visible}
+.reel__lists .reel__list--more img{width:72px;height:40px}
+.reel__player.has-path .reel__hint{margin:10px 0 0 50px}
+@media (prefers-reduced-motion:reduce){.reel__leaf svg{transition:none}}
+
+/* narrower: picture, plaque, then the path */
+@media (max-width:900px){
+ .reel__player.has-path{grid-template-columns:minmax(0,1fr);grid-template-areas:"back" "frame" "now" "path" "set";grid-template-rows:none}
+ .reel__player.has-path>.reel__lists{position:static;max-height:none;overflow:visible;margin-top:22px;padding:18px 0 0;border-top:1px solid #e2d4b7}
+}
+@media (max-width:640px){
+ .reel__frame{padding:7px;background-size:9px 9px,9px 9px,9px 9px,9px 9px,auto,auto}
+ .reel__step .reel__next{flex:1;justify-content:space-between}
+ .reel__player.has-path .reel__nowact{gap:8px}
+ .reel__player.has-path .reel__step{flex:1 1 100%}
+ .reel__player.has-path .reel__gear,.reel__player.has-path .reel__out{flex:1;justify-content:center;border:1px solid #d9c49c;padding:0 10px}
+ .reel__list--path img{width:72px;height:40px}
+ .reel__list--path li{padding-left:46px}
+}

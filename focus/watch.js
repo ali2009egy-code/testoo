@@ -75,6 +75,7 @@
     out: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 5h5v5M19 5l-8 8M18 14v4a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h4"/></svg>',
     del: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>',
     back: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>',
+    fwd: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>',
     gear: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 2.8v2.4M12 18.8v2.4M2.8 12h2.4M18.8 12h2.4M5.5 5.5l1.7 1.7M16.8 16.8l1.7 1.7M5.5 18.5l1.7-1.7M16.8 7.2l1.7-1.7"/></svg>',
     hide: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12s3.5-6 9-6 9 6 9 6-3.5 6-9 6-9-6-9-6z"/><circle cx="12" cy="12" r="2.6"/><path d="M4 4l16 16"/></svg>'
   };
@@ -125,9 +126,9 @@
       '</div>' +
       '<div class="reel__player" data-player hidden>' +
         '<button type="button" class="reel__back" data-back>' + ICON.back + 'All videos</button>' +
-        '<div class="reel__screen" data-screen></div>' +
-        '<div class="reel__now"><div><p class="reel__now-concept" data-now-concept></p><p class="reel__now-title" data-now-title dir="auto"></p><p class="reel__now-ch" data-now-ch dir="auto"></p></div>' +
-        '<div class="reel__nowact"><div class="reel__step" data-step hidden><button type="button" data-prev aria-label="Previous video">‹</button><span data-step-n></span><button type="button" data-next aria-label="Next video">›</button></div>' +
+        '<div class="reel__frame"><div class="reel__screen" data-screen></div></div>' +
+        '<div class="reel__now"><div class="reel__nowtext"><p class="reel__kicker" data-kicker hidden>Step <span data-step-n></span><span data-step-role></span></p><h3 class="reel__now-concept" data-now-concept></h3><p class="reel__now-title" data-now-title dir="auto"></p><p class="reel__now-ch" data-now-ch dir="auto"></p></div>' +
+        '<div class="reel__nowact"><div class="reel__step" data-step hidden><button type="button" class="reel__prev" data-prev aria-label="Previous video">' + ICON.back + '</button><button type="button" class="reel__next" data-next></button></div>' +
         '<button type="button" class="reel__more" data-more aria-expanded="false" hidden></button>' +
         '<button type="button" class="reel__gear" data-gear aria-expanded="false" aria-controls="reel-set" hidden>' + ICON.gear + 'Settings</button>' +
         '<a class="reel__out" data-now-out target="_blank" rel="noopener">' + ICON.out + 'Open on YouTube</a></div></div>' +
@@ -349,14 +350,14 @@
     /* Start here: main lesson, simplest explainer, a visual one, a deeper one, a practice one, one more */
     if (!lead) lead = rest.shift() || all[0];
     var picked = [lead], used = {};
-    used[lead.v] = 1;
-    function take(test) { for (var i = 0; i < rest.length; i++) { var x = rest[i]; if (!used[x.v] && test(x)) { used[x.v] = 1; picked.push(x); return; } } }
+    used[lead.v] = 1; lead.role = 'The lesson';
+    function take(test, role) { for (var i = 0; i < rest.length; i++) { var x = rest[i]; if (!used[x.v] && test(x)) { used[x.v] = 1; x.role = role; picked.push(x); return; } } }
     var own = function (x) { return !x.r; };
-    take(function (x) { return own(x) && chRank(x.ch) <= 4; });
-    take(function (x) { return x.k === '3D' || x.k === 'Experiment' || /^(Kurzgesagt|TED-Ed|Peekaboo Kidz)$/.test(x.ch); });
-    take(function (x) { return own(x) && /^(Professor Dave Explains|Khan Academy|CrashCourse|The Organic Chemistry Tutor|Flipping Physics|Bozeman Science)$/.test(x.ch); });
-    take(function (x) { return /practice|problems?\b|examples?\b|worked|exercise|quiz|review/i.test(x.title || ''); });
-    while (picked.length < PICKS) { var before = picked.length; take(own); if (picked.length === before) take(function () { return true; }); if (picked.length === before) break; }
+    take(function (x) { return own(x) && chRank(x.ch) <= 4; }, 'Simpler take');
+    take(function (x) { return x.k === '3D' || x.k === 'Experiment' || /^(Kurzgesagt|TED-Ed|Peekaboo Kidz)$/.test(x.ch); }, 'See it');
+    take(function (x) { return own(x) && /^(Professor Dave Explains|Khan Academy|CrashCourse|The Organic Chemistry Tutor|Flipping Physics|Bozeman Science)$/.test(x.ch); }, 'Go deeper');
+    take(function (x) { return /practice|problems?\b|examples?\b|worked|exercise|quiz|review/i.test(x.title || ''); }, 'Practice');
+    while (picked.length < PICKS) { var before = picked.length; take(own, 'One more'); if (picked.length === before) take(function () { return true; }, 'One more'); if (picked.length === before) break; }
     picked.forEach(function (x) { x.sec = 'p'; });
     var extra = rest.filter(function (x) { return !used[x.v]; });
     extra.forEach(function (x) { x.sec = 'm'; });
@@ -366,8 +367,11 @@
     return list;
   }
   function playLib(it) { reel = { it: it, list: playlistFor(it), i: 0 }; playReel(0); }
+  var SK = 'testoo.watch.seen';
+  function seen() { try { return JSON.parse(localStorage.getItem(SK) || '{}') || {}; } catch (e) { return {}; } }
+  function markSeen(v) { var m = seen(); if (m[v]) return; m[v] = 1; try { localStorage.setItem(SK, JSON.stringify(m)); } catch (e) {} }
   function playReel(i) {
-    var r = reel, x = r.list[i]; r.i = i;
+    var r = reel, x = r.list[i]; r.i = i; markSeen(x.v);
     show({ vid: x.v, start: 0, title: x.title, concept: r.it.t, ch: x.ch, keepReel: true });
     refreshReel();
   }
@@ -379,29 +383,42 @@
     if (j >= 0) { reel.i = j; refreshReel(); } else playReel(0);
   }
   function refreshReel() {
-    var r = reel, i = r.i;
-    $('[data-step]').hidden = r.list.length < 2; $('[data-more]').hidden = true; $('[data-gear]').hidden = false;
-    $('[data-step-n]').textContent = (i + 1) + ' / ' + r.list.length;
-    $('[data-prev]').disabled = i <= 0; $('[data-next]').disabled = i >= r.list.length - 1;
+    var r = reel, i = r.i, x = r.list[i], nx = r.list[i + 1], n = r.list.length;
+    $('[data-player]').classList.add('has-path');
+    $('[data-step]').hidden = n < 2; $('[data-more]').hidden = true; $('[data-gear]').hidden = false;
+    $('[data-kicker]').hidden = false;
+    $('[data-step-n]').textContent = (i + 1) + ' / ' + n;
+    $('[data-step-role]').textContent = x.role ? ' · ' + x.role : '';
+    $('[data-prev]').disabled = i <= 0;
+    var nb = $('[data-next]');
+    nb.disabled = !nx;
+    nb.innerHTML = nx ? '<span>Next</span><b>' + esc(nx.role || nx.ch || 'video') + '</b>' + ICON.fwd : '<span>That’s all</span><b>' + n + ' of ' + n + '</b>';
+    nb.setAttribute('aria-label', nx ? 'Next video: ' + (nx.role ? nx.role + ', ' : '') + nx.title : 'This is the last video');
     renderLists();
     if (!$('[data-set]').hidden) renderSettings();
   }
-  function itemHtml(y, j) {
-    return '<li><button type="button" class="reel__item" data-reel="' + j + '"' + (j === reel.i ? ' aria-current="true"' : '') + '><img src="' + thumb({ vid: y.v }) + '" alt="" width="96" height="54" loading="lazy" onerror="this.classList.add(\'is-broken\')"><span><b dir="auto">' + esc(y.title) + '</b><small>' + (y.k !== 'Lesson' ? '<em class="reel__kind reel__kind--' + (y.k === '3D' ? 'td' : 'lab') + '">' + (y.k === '3D' ? '3D' : 'Experiment') + '</em>' : '') + esc(y.ch || 'YouTube') + (y.g ? ' · ' + esc(y.g) : '') + '</small>' +
-      '</span></button>' +
+  var LEAF = '<svg viewBox="0 0 32 36" aria-hidden="true"><path class="lf" d="M16 2C27 9 29 22 16 34 3 22 5 9 16 2Z"/><path class="rib" d="M16 7v24"/></svg>';
+  function itemHtml(y, j, path, m) {
+    var now = j === reel.i, was = !now && m[y.v];
+    return '<li class="' + (now ? 'is-now' : was ? 'is-seen' : '') + '">' +
+      (path ? '<span class="reel__leaf" aria-hidden="true">' + LEAF + '<i>' + (j + 1) + '</i></span>' : '') +
+      '<button type="button" class="reel__item" data-reel="' + j + '"' + (now ? ' aria-current="true"' : '') + '><img src="' + thumb({ vid: y.v }) + '" alt="" width="96" height="54" loading="lazy" onerror="this.classList.add(\'is-broken\')"><span>' +
+      (path && y.role ? '<em class="reel__role">' + esc(y.role) + '</em>' : '') +
+      '<b dir="auto">' + esc(y.title) + '</b><small>' + (y.k !== 'Lesson' ? '<em class="reel__kind reel__kind--' + (y.k === '3D' ? 'td' : 'lab') + '">' + (y.k === '3D' ? '3D' : 'Experiment') + '</em>' : '') + esc(y.ch || 'YouTube') + (y.g ? ' · ' + esc(y.g) : '') + '</small>' +
+      (was ? '<span class="sr-only">(opened before)</span>' : '') + '</span></button>' +
       (y.main ? '' : '<button type="button" class="reel__hide" data-hidev="' + esc(y.v) + '" aria-label="Hide “' + esc(y.title) + '”" title="Hide this video">' + ICON.hide + '</button>') + '</li>';
   }
   function renderLists() {
-    var r = reel, P = [], E = [];
-    r.list.forEach(function (y, j) { (y.sec === 'p' ? P : E).push(itemHtml(y, j)); });
-    var c = r.list.counts, hint = [];
-    if (!prefs().more && c.more) hint.push(c.more + ' more');
-    if (!prefs().related && c.rel) hint.push(c.rel + ' on related topics');
-    if (!prefs().adv && c.adv) hint.push(c.adv + ' advanced');
+    var r = reel, P = [], E = [], m = seen(), got = 0;
+    r.list.forEach(function (y, j) { if (y.sec === 'p') { P.push(itemHtml(y, j, true, m)); if (m[y.v]) got++; } else E.push(itemHtml(y, j, false, m)); });
+    var c = r.list.counts, hint = [], pr = prefs();
+    if (!pr.more && c.more) hint.push(c.more + ' more');
+    if (!pr.related && c.rel) hint.push(c.rel + ' on related topics');
+    if (!pr.adv && c.adv) hint.push(c.adv + ' advanced');
     $('[data-list]').innerHTML =
-      '<section class="reel__sec"><h4>Start here</h4><ol class="reel__list">' + P.join('') + '</ol></section>' +
+      '<section class="reel__sec reel__sec--path"><div class="reel__pathhead"><h4>Start here</h4><p>' + P.length + ' step' + (P.length > 1 ? 's' : '') + ', ' + got + ' opened</p></div><ol class="reel__list reel__list--path">' + P.join('') + '</ol></section>' +
       (E.length ? '<section class="reel__sec"><h4>More videos <span>' + E.length + '</span></h4><ol class="reel__list reel__list--more">' + E.join('') + '</ol></section>' : '') +
-      (hint.length ? '<p class="reel__hint">' + hint.join(' · ') + ' in <button type="button" data-gear-link>Settings</button></p>' : '');
+      (hint.length ? '<p class="reel__hint">' + hint.join(', ') + ' waiting in <button type="button" data-gear-link>Settings</button></p>' : '');
     $('[data-list]').hidden = false;
   }
   function renderSettings() {
@@ -434,7 +451,7 @@
     if (v) show(v);
   }
   function show(v) {
-    if (!v.keepReel) { reel = null; $('[data-step]').hidden = true; $('[data-more]').hidden = true; $('[data-gear]').hidden = true; $('[data-set]').hidden = true; $('[data-list]').hidden = true; $('[data-more]').setAttribute('aria-expanded', 'false'); }
+    if (!v.keepReel) { reel = null; $('[data-step]').hidden = true; $('[data-more]').hidden = true; $('[data-gear]').hidden = true; $('[data-set]').hidden = true; $('[data-list]').hidden = true; $('[data-kicker]').hidden = true; $('[data-player]').classList.remove('has-path'); $('[data-more]').setAttribute('aria-expanded', 'false'); }
     var src = 'https://www.youtube-nocookie.com/embed/' + v.vid + '?rel=0&modestbranding=1&autoplay=1' + (v.start ? '&start=' + v.start : '');
     var yt = 'https://www.youtube.com/watch?v=' + v.vid + (v.start ? '&t=' + v.start + 's' : '');
     if ((window.TESTOO_NOEMBED || {})[v.vid]) {
@@ -447,10 +464,10 @@
     $('[data-keep-concept]').value = v.concept || '';
     $('[data-now-out]').href = 'https://www.youtube.com/watch?v=' + v.vid + (v.start ? '&t=' + v.start + 's' : '');
     var wasOpen = !$('[data-player]').hidden;
-    $('[data-find]').hidden = true; $('[data-player]').hidden = false;
+    $('[data-find]').hidden = true; $('[data-player]').hidden = false; root.classList.add('is-playing');
     if (!wasOpen) $('[data-back]').focus();
   }
-  function stopPlayer() { $('[data-screen]').innerHTML = ''; $('[data-player]').hidden = true; $('[data-find]').hidden = false; }
+  function stopPlayer() { root.classList.remove('is-playing'); $('[data-screen]').innerHTML = ''; $('[data-player]').hidden = true; $('[data-find]').hidden = false; }
 
   function open() {
     if (!root.hidden) return;
