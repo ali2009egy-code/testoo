@@ -296,6 +296,10 @@
   function show(v) {
     if (!v.keepReel) { reel = null; $('[data-step]').hidden = true; $('[data-more]').hidden = true; $('[data-list]').hidden = true; $('[data-more]').setAttribute('aria-expanded', 'false'); }
     var src = 'https://www.youtube-nocookie.com/embed/' + v.vid + '?rel=0&modestbranding=1&autoplay=1' + (v.start ? '&start=' + v.start : '');
+    var yt = 'https://www.youtube.com/watch?v=' + v.vid + (v.start ? '&t=' + v.start + 's' : '');
+    if ((window.TESTOO_NOEMBED || {})[v.vid]) {
+      $('[data-screen]').innerHTML = '<div class="reel__away" style="background-image:url(https://i.ytimg.com/vi/' + v.vid + '/hqdefault.jpg)"><div><p>' + esc(v.ch || 'This channel') + ' only lets this video play on YouTube.</p><a href="' + yt + '" target="_blank" rel="noopener">' + ICON.out + 'Watch on YouTube</a></div></div>';
+    } else
     $('[data-screen]').innerHTML = '<iframe src="' + src + '" title="' + esc(v.title || v.concept) + '" allow="autoplay; accelerometer; encrypted-media; gyroscope; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>';
     $('[data-now-concept]').textContent = v.concept;
     $('[data-now-title]').textContent = v.title || '';

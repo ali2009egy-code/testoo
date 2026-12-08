@@ -193,3 +193,12 @@ html.reel-open .nav__links a[aria-current=page]:after{display:none}
 .reel__kind--td{background:#e6ecfb;color:#3b4a9c}
 .reel__kind--lab{background:#eef3dc;color:#55711f}
 @media (max-width:640px){.reel__nowact{justify-content:flex-start}.reel__list img{width:80px;height:45px}}
+
+.reel__away{position:relative;height:100%;background:#1d2613 center/cover no-repeat;display:flex;align-items:center;justify-content:center}
+.reel__away::before{content:"";position:absolute;inset:0;background:linear-gradient(180deg,#1d261366,#1d2613d9)}
+.reel__away>div{position:relative;text-align:center;padding:16px;max-width:34ch}
+.reel__away p{margin:0 0 12px;color:#fbf6ea;font-size:14.5px;line-height:1.45;font-weight:600}
+.reel__away a{display:inline-flex;align-items:center;gap:8px;padding:10px 16px;border:1px solid #c9a04a;border-radius:12px;background:linear-gradient(180deg,#fff1c2,#e3b75e 60%,#c4923a);color:#3a2817;font-weight:800;font-size:14px;text-decoration:none;box-shadow:0 6px 16px -8px #000}
+.reel__away a svg{width:16px;height:16px;fill:none;stroke:#3a2817;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.reel__away a:hover{filter:brightness(1.05)}
+.reel__away a:focus-visible{outline:2px solid var(--focus);outline-offset:3px}
