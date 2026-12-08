@@ -74,7 +74,9 @@
     search: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6"/><path d="m15 15 5 5"/></svg>',
     out: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 5h5v5M19 5l-8 8M18 14v4a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h4"/></svg>',
     del: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>',
-    back: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>'
+    back: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>',
+    gear: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 2.8v2.4M12 18.8v2.4M2.8 12h2.4M18.8 12h2.4M5.5 5.5l1.7 1.7M16.8 16.8l1.7 1.7M5.5 18.5l1.7-1.7M16.8 7.2l1.7-1.7"/></svg>',
+    hide: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12s3.5-6 9-6 9 6 9 6-3.5 6-9 6-9-6-9-6z"/><circle cx="12" cy="12" r="2.6"/><path d="M4 4l16 16"/></svg>'
   };
 
   /* ---------- nav button ---------- */
@@ -127,8 +129,9 @@
         '<div class="reel__now"><div><p class="reel__now-concept" data-now-concept></p><p class="reel__now-title" data-now-title dir="auto"></p><p class="reel__now-ch" data-now-ch dir="auto"></p></div>' +
         '<div class="reel__nowact"><div class="reel__step" data-step hidden><button type="button" data-prev aria-label="Previous video">‹</button><span data-step-n></span><button type="button" data-next aria-label="Next video">›</button></div>' +
         '<button type="button" class="reel__more" data-more aria-expanded="false" hidden></button>' +
-        '<button type="button" class="reel__adv" data-adv aria-pressed="false" hidden></button>' +
+        '<button type="button" class="reel__gear" data-gear aria-expanded="false" aria-controls="reel-set" hidden>' + ICON.gear + 'Settings</button>' +
         '<a class="reel__out" data-now-out target="_blank" rel="noopener">' + ICON.out + 'Open on YouTube</a></div></div>' +
+        '<div class="reel__set" id="reel-set" data-set hidden></div>' +
         '<div class="reel__lists" data-list hidden></div>' +
       '</div>' +
     '</div>';
@@ -264,102 +267,174 @@
       .catch(function () {});
   }
 
-  /* every picked video for one concept: the main lesson first, then 3D animations, experiments and other lessons */
+  /* the videos for one concept.
+     By default only "Start here" (up to 6). Settings can add the rest, related topics, advanced lectures,
+     reorder or switch off channels, and hide single videos. Inside one learning outcome every video is
+     listed only under the concept it fits best. */
   var reel = null;
-  /* simple channels first; university / medical lectures only when "Advanced" is on */
   var CH_ORDER = ['Amoeba Sisters', 'FuseSchool - Global Education', 'Tyler DeWitt', 'Bozeman Science', 'Khan Academy', 'Professor Dave Explains',
     'Flipping Physics', 'NancyPi', 'Peekaboo Kidz', 'TED-Ed', 'CrashCourse', 'Kurzgesagt', 'The Organic Chemistry Tutor', '3Blue1Brown', 'Nucleus Medical Media', 'Ninja Nerd'];
   var ADV = /\b(mcat|nclex|usmle|clinical|etiology|pathophysiology|diagnos[ie]s|treatments?|surgery|surgical|procedure|repair|replacement|injur\w*|fractures?|hernia|anesthesia|syndromes?|pharmacolog\w*|mechanism of action|contraindications?|adverse|college (physics|chemistry)|university|calculus|derivatives?|integrals?|integration|multivariable|eigen\w*|linear algebra|vector spaces?|differential equations?|laplace|fourier|schr[oö]dinger|dirac|quantum (field|electrodynamics|chromodynamics)|organometallic|iit|jee|gre|graduate)\b/i;
+  /* study-music loops, livestreams and shorts compilations are not lessons */
+  var NOISE = /\b(study (flow|music|with me)|coffeehouse|jazz|lo-?fi|music|asmr|live ?stream|#shorts)\b/i;
+  var PICKS = 6, PK = 'testoo.watch.prefs';
+  function prefs() {
+    var p = {}; try { p = JSON.parse(localStorage.getItem(PK) || '{}') || {}; } catch (e) {}
+    p.order = p.order || []; p.off = p.off || {}; p.hide = p.hide || {}; return p;
+  }
+  function savePrefs(p) { try { localStorage.setItem(PK, JSON.stringify(p)); } catch (e) {} }
   function isAdv(x) { return x.ch === 'Ninja Nerd' || ADV.test(x.title || ''); }
-  function advOn() { try { return localStorage.getItem('testoo.watch.adv') === '1'; } catch (e) { return false; } }
   /* the same lesson uploaded twice by one channel (re-uploads, "Updated" versions, other capitalisation) counts once */
   function dupKey(ch, t) {
-    return (ch || '') + '|' + String(t || '').toLowerCase().replace(/\(?\bupdated?\b( version| \d{4})?\)?/g, '').replace(/\s*\|.*$/, '').replace(/[^a-z0-9\u0600-\u06ff]+/g, ' ').trim();
+    return (ch || '') + '|' + String(t || '').toLowerCase().replace(/\(?\bupdated?\b( version| \d{4})?\)?/g, '').replace(/\s*\|.*$/, '').replace(/[^a-z0-9؀-ۿ]+/g, ' ').trim();
   }
-  function chRank(c) { var i = CH_ORDER.indexOf(c); return i < 0 ? CH_ORDER.length : i; }
-  function playlistFor(it) {
-    var out = [{ v: it.v, ch: it.ch, title: it.title, k: 'Lesson', r: 0 }], seen = {}, same = {};
+  function chOrder() {
+    var p = prefs(), o = p.order.filter(function (c) { return CH_ORDER.indexOf(c) >= 0; });
+    CH_ORDER.forEach(function (c) { if (o.indexOf(c) < 0) o.push(c); });
+    return o;
+  }
+  function rawList(it) {
+    var out = [{ v: it.v, ch: it.ch, title: it.title, k: 'Lesson', r: 0, main: 1, n: 0 }], seen = {}, same = {};
     seen[it.v] = 1; same[dupKey(it.ch, it.title)] = 1;
     (window.TESTOO_MORE || []).forEach(function (m) {
       if (m.s !== it.s || !m.re.test(it.t)) return;
       m.list.forEach(function (x) {
         var key = dupKey(x[1], x[2]);
-        if (seen[x[0]] || same[key]) return;
+        if (seen[x[0]] || same[key] || NOISE.test(x[2] || '')) return;
         seen[x[0]] = 1; same[key] = 1;
         out.push({ v: x[0], ch: x[1], title: x[2], k: x[3] || 'Lesson', r: x[4] ? 1 : 0, g: typeof x[4] === 'string' ? x[4] : '', n: out.length });
       });
     });
-    var rest = out.slice(1), adv = rest.filter(isAdv).length;
-    if (!advOn()) rest = rest.filter(function (x) { return !isAdv(x); });
+    return out;
+  }
+  /* inside one learning outcome: which concept should own each video */
+  var loCache = {};
+  function words(t) { return String(t || '').toLowerCase().replace(/’/g, "'").split(/[^a-z0-9']+/).filter(function (w) { return w.length > 2 && !/^(and|the|vs|for|with|of)$/.test(w); }); }
+  function loOwners(it) {
+    var key = it.s + '|' + it.g + '|' + it.sem + '|' + it.lo;
+    if (loCache[key]) return loCache[key];
+    var best = {};
+    (window.TESTOO_VIDEOS || []).forEach(function (c) {
+      if (c.s !== it.s || c.g !== it.g || c.sem !== it.sem || c.lo !== it.lo) return;
+      var cw = words(c.t);
+      rawList(c).forEach(function (x) {
+        var tw = words(x.title), hit = 0;
+        cw.forEach(function (w) { if (tw.some(function (u) { return u.indexOf(w.slice(0, Math.max(4, w.length - 2))) === 0; })) hit++; });
+        var sc = (x.main ? 100 : 0) + (x.r ? 1 : 3) + hit / Math.max(1, cw.length) * 2;
+        if (!best[x.v] || sc > best[x.v].sc) best[x.v] = { sc: sc, t: c.t };
+      });
+    });
+    loCache[key] = { best: best };
+    return loCache[key];
+  }
+  function playlistFor(it) {
+    var p = prefs(), order = chOrder(), lo = loOwners(it);
+    var chRank = function (c) { var i = order.indexOf(c); return i < 0 ? order.length : i; };
+    var mine = function (x) { return !lo.best[x.v] || lo.best[x.v].t === it.t; };
+    var raw = rawList(it), all = raw.filter(mine);
+    if (!all.length) all = raw.slice(0, 1);
+    var counts = { more: 0, rel: 0, adv: 0, hidden: 0 };
+    var lead = all[0].main ? all[0] : null;
+    var rest = all.filter(function (x) {
+      if (x === lead) return false;
+      if (p.hide[x.v]) { counts.hidden++; return false; }
+      if (p.off[x.ch]) return false;
+      if (isAdv(x)) { counts.adv++; if (!p.adv) return false; }
+      if (x.r) { counts.rel++; if (!p.related) return false; }
+      return true;
+    });
     var rank = { '3D': 0, Experiment: 1, Lesson: 2 };
     var top = function (x) { return x.k === 'Lesson' || x.ch === 'Nucleus Medical Media' ? 1 : 0; };
     rest.sort(function (a, b) { return (a.r - b.r) || (top(a) - top(b)) || (chRank(a.ch) - chRank(b.ch)) || (rank[a.k] - rank[b.k]) || (a.n - b.n); });
-    /* Start here: main lesson, simplest explainer, a visual one, a deeper one, a practice one */
-    var picked = [out[0]], used = {};
-    used[out[0].v] = 1;
+    /* Start here: main lesson, simplest explainer, a visual one, a deeper one, a practice one, one more */
+    if (!lead) lead = rest.shift() || all[0];
+    var picked = [lead], used = {};
+    used[lead.v] = 1;
     function take(test) { for (var i = 0; i < rest.length; i++) { var x = rest[i]; if (!used[x.v] && test(x)) { used[x.v] = 1; picked.push(x); return; } } }
     var own = function (x) { return !x.r; };
     take(function (x) { return own(x) && chRank(x.ch) <= 4; });
     take(function (x) { return x.k === '3D' || x.k === 'Experiment' || /^(Kurzgesagt|TED-Ed|Peekaboo Kidz)$/.test(x.ch); });
     take(function (x) { return own(x) && /^(Professor Dave Explains|Khan Academy|CrashCourse|The Organic Chemistry Tutor|Flipping Physics|Bozeman Science)$/.test(x.ch); });
     take(function (x) { return /practice|problems?\b|examples?\b|worked|exercise|quiz|review/i.test(x.title || ''); });
-    while (picked.length < 5) { var before = picked.length; take(own); if (picked.length === before) take(function () { return true; }); if (picked.length === before) break; }
+    while (picked.length < PICKS) { var before = picked.length; take(own); if (picked.length === before) take(function () { return true; }); if (picked.length === before) break; }
     picked.forEach(function (x) { x.sec = 'p'; });
-    var same = rest.filter(function (x) { return !used[x.v] && !x.r; }), rel = rest.filter(function (x) { return !used[x.v] && x.r; });
-    same.forEach(function (x) { x.sec = 's'; }); rel.forEach(function (x) { x.sec = 'r'; });
-    var list = picked.concat(same, rel); list.adv = adv;
+    var extra = rest.filter(function (x) { return !used[x.v]; });
+    extra.forEach(function (x) { x.sec = 'm'; });
+    counts.more = extra.length;
+    var list = p.more ? picked.concat(extra) : picked;
+    list.counts = counts;
     return list;
   }
-  function playLib(it) { reel = { it: it, list: playlistFor(it), i: 0, chan: '', topic: '', openS: false, openR: false }; playReel(0); }
+  function playLib(it) { reel = { it: it, list: playlistFor(it), i: 0 }; playReel(0); }
   function playReel(i) {
     var r = reel, x = r.list[i]; r.i = i;
     show({ vid: x.v, start: 0, title: x.title, concept: r.it.t, ch: x.ch, keepReel: true });
     refreshReel();
   }
+  function rebuild() {
+    if (!reel) return;
+    var cur = reel.list[reel.i] && reel.list[reel.i].v;
+    reel.list = playlistFor(reel.it);
+    var j = -1; reel.list.forEach(function (y, k) { if (y.v === cur) j = k; });
+    if (j >= 0) { reel.i = j; refreshReel(); } else playReel(0);
+  }
   function refreshReel() {
     var r = reel, i = r.i;
-    var many = r.list.length > 1;
-    $('[data-step]').hidden = !many; $('[data-more]').hidden = true;
-    var o = order(), at = o.indexOf(i);
-    $('[data-step-n]').textContent = (at + 1) + ' / ' + o.length;
-    $('[data-prev]').disabled = at <= 0; $('[data-next]').disabled = at >= o.length - 1;
-    var kinds = {}; r.list.forEach(function (y) { kinds[y.k] = (kinds[y.k] || 0) + 1; });
-    $('[data-more]').innerHTML = r.list.length + ' videos' + (kinds['3D'] ? ' · ' + kinds['3D'] + ' 3D' : '') + (kinds.Experiment ? ' · ' + kinds.Experiment + ' lab' : '');
-    var ab = $('[data-adv]'), on = advOn();
-    ab.hidden = !r.list.adv; ab.setAttribute('aria-pressed', String(on));
-    ab.textContent = on ? 'Advanced on' : '+' + r.list.adv + ' advanced';
-    ab.title = on ? 'Hide university and medical lectures' : 'Show university and medical lectures';
+    $('[data-step]').hidden = r.list.length < 2; $('[data-more]').hidden = true; $('[data-gear]').hidden = false;
+    $('[data-step-n]').textContent = (i + 1) + ' / ' + r.list.length;
+    $('[data-prev]').disabled = i <= 0; $('[data-next]').disabled = i >= r.list.length - 1;
     renderLists();
+    if (!$('[data-set]').hidden) renderSettings();
   }
-  function visible(y) { return (!reel.chan || y.ch === reel.chan) && (y.sec !== 'r' || !reel.topic || y.g === reel.topic); }
-  function order() { var o = []; reel.list.forEach(function (y, j) { if (visible(y)) o.push(j); }); if (o.indexOf(reel.i) < 0) o.push(reel.i); return o.sort(function (a, b) { return a - b; }); }
   function itemHtml(y, j) {
-    return '<li><button type="button" data-reel="' + j + '"' + (j === reel.i ? ' aria-current="true"' : '') + '><img src="' + thumb({ vid: y.v }) + '" alt="" width="96" height="54" loading="lazy" onerror="this.classList.add(\'is-broken\')"><span><b dir="auto">' + esc(y.title) + '</b><small>' + (y.k !== 'Lesson' ? '<em class="reel__kind reel__kind--' + (y.k === '3D' ? 'td' : 'lab') + '">' + (y.k === '3D' ? '3D' : 'Experiment') + '</em>' : '') + esc(y.ch || 'YouTube') + (y.g ? ' · ' + esc(y.g) : '') + '</small></span></button></li>';
-  }
-  function chips(attr, label, counts, cur) {
-    var keys = Object.keys(counts).sort(function (a, b) { return counts[b] - counts[a]; });
-    if (keys.length < 2) return '';
-    var total = 0; keys.forEach(function (k) { total += counts[k]; });
-    return '<div class="reel__chips" role="group" aria-label="' + label + '"><button type="button" ' + attr + '=""' + (cur ? '' : ' aria-pressed="true"') + '>All <span>' + total + '</span></button>' +
-      keys.map(function (k) { return '<button type="button" ' + attr + '="' + esc(k) + '"' + (cur === k ? ' aria-pressed="true"' : ' aria-pressed="false"') + '>' + esc(k) + ' <span>' + counts[k] + '</span></button>'; }).join('') + '</div>';
+    return '<li><button type="button" class="reel__item" data-reel="' + j + '"' + (j === reel.i ? ' aria-current="true"' : '') + '><img src="' + thumb({ vid: y.v }) + '" alt="" width="96" height="54" loading="lazy" onerror="this.classList.add(\'is-broken\')"><span><b dir="auto">' + esc(y.title) + '</b><small>' + (y.k !== 'Lesson' ? '<em class="reel__kind reel__kind--' + (y.k === '3D' ? 'td' : 'lab') + '">' + (y.k === '3D' ? '3D' : 'Experiment') + '</em>' : '') + esc(y.ch || 'YouTube') + (y.g ? ' · ' + esc(y.g) : '') + '</small>' +
+      '</span></button>' +
+      (y.main ? '' : '<button type="button" class="reel__hide" data-hidev="' + esc(y.v) + '" aria-label="Hide “' + esc(y.title) + '”" title="Hide this video">' + ICON.hide + '</button>') + '</li>';
   }
   function renderLists() {
-    var r = reel, byCh = {}, byTopic = {}, P = [], Sm = [], Rl = [];
-    r.list.forEach(function (y) { byCh[y.ch || 'YouTube'] = (byCh[y.ch || 'YouTube'] || 0) + 1; if (y.sec === 'r' && (!r.chan || y.ch === r.chan)) byTopic[y.g || 'Other'] = (byTopic[y.g || 'Other'] || 0) + 1; });
-    r.list.forEach(function (y, j) { if (!visible(y)) return; (y.sec === 'p' ? P : y.sec === 's' ? Sm : Rl).push(itemHtml(y, j)); });
-    var nS = 0, nR = 0; r.list.forEach(function (y) { if (!r.chan || y.ch === r.chan) { if (y.sec === 's') nS++; if (y.sec === 'r') nR++; } });
-    $('[data-list]').innerHTML = chips('data-chan', 'Filter by channel', byCh, r.chan) +
-      (P.length ? '<section class="reel__sec"><h4>Start here</h4><ol class="reel__list">' + P.join('') + '</ol></section>' : '') +
-      (nS ? '<details class="reel__sec" data-sec="s"' + (r.openS ? ' open' : '') + '><summary>More on this concept <span>' + nS + '</span></summary><ol class="reel__list">' + Sm.join('') + '</ol></details>' : '') +
-      (nR ? '<details class="reel__sec" data-sec="r"' + (r.openR ? ' open' : '') + '><summary>Related topics <span>' + nR + '</span></summary>' + chips('data-topic', 'Filter by topic', byTopic, r.topic) + '<ol class="reel__list">' + Rl.join('') + '</ol></details>' : '');
-    $('[data-list]').hidden = r.list.length < 2;
+    var r = reel, P = [], E = [];
+    r.list.forEach(function (y, j) { (y.sec === 'p' ? P : E).push(itemHtml(y, j)); });
+    var c = r.list.counts, hint = [];
+    if (!prefs().more && c.more) hint.push(c.more + ' more');
+    if (!prefs().related && c.rel) hint.push(c.rel + ' on related topics');
+    if (!prefs().adv && c.adv) hint.push(c.adv + ' advanced');
+    $('[data-list]').innerHTML =
+      '<section class="reel__sec"><h4>Start here</h4><ol class="reel__list">' + P.join('') + '</ol></section>' +
+      (E.length ? '<section class="reel__sec"><h4>More videos <span>' + E.length + '</span></h4><ol class="reel__list reel__list--more">' + E.join('') + '</ol></section>' : '') +
+      (hint.length ? '<p class="reel__hint">' + hint.join(' · ') + ' in <button type="button" data-gear-link>Settings</button></p>' : '');
+    $('[data-list]').hidden = false;
+  }
+  function renderSettings() {
+    var p = prefs(), order = chOrder(), nHidden = Object.keys(p.hide).length;
+    var sw = function (key, label, sub) {
+      return '<label class="reel__sw"><input type="checkbox" data-pref="' + key + '"' + (p[key] ? ' checked' : '') + '><span class="reel__swbox" aria-hidden="true"></span><span><b>' + label + '</b><small>' + sub + '</small></span></label>';
+    };
+    $('[data-set]').innerHTML =
+      '<div class="reel__sethead"><h4>Video settings</h4><button type="button" data-gear-close aria-label="Close settings">×</button></div>' +
+      sw('more', 'Show all videos', 'Not just the 6 in Start here') +
+      sw('related', 'Related topics', 'e.g. Calvin cycle and Krebs under ATP') +
+      sw('adv', 'University & medical lectures', 'MCAT, clinical medicine, calculus-heavy videos') +
+      '<h5>Channels <small>first ones are picked first</small></h5><ol class="reel__chans">' + order.map(function (c, k) {
+        return '<li><label><input type="checkbox" data-chon="' + esc(c) + '"' + (p.off[c] ? '' : ' checked') + '> ' + esc(c) + '</label>' +
+          '<span><button type="button" data-chup="' + k + '" aria-label="Move ' + esc(c) + ' up"' + (k === 0 ? ' disabled' : '') + '>↑</button><button type="button" data-chdown="' + k + '" aria-label="Move ' + esc(c) + ' down"' + (k === order.length - 1 ? ' disabled' : '') + '>↓</button></span></li>';
+      }).join('') + '</ol>' +
+      '<div class="reel__setfoot"><span>' + (nHidden ? nHidden + ' hidden video' + (nHidden > 1 ? 's' : '') : 'No hidden videos') + '</span>' +
+      (nHidden ? '<button type="button" data-unhide>Show hidden videos again</button>' : '') +
+      '<button type="button" data-reset>Reset to default</button></div>';
+  }
+  function toggleSettings(open) {
+    var box = $('[data-set]'), g = $('[data-gear]');
+    var show_ = open === undefined ? box.hidden : open;
+    if (show_) renderSettings();
+    box.hidden = !show_; g.setAttribute('aria-expanded', String(show_));
+    if (show_) { var f = box.querySelector('input,button'); if (f) f.focus(); } else g.focus();
   }
   function play(id) {
     var v = S.saved.filter(function (x) { return x.id === id; })[0];
     if (v) show(v);
   }
   function show(v) {
-    if (!v.keepReel) { reel = null; $('[data-step]').hidden = true; $('[data-more]').hidden = true; $('[data-adv]').hidden = true; $('[data-list]').hidden = true; $('[data-more]').setAttribute('aria-expanded', 'false'); }
+    if (!v.keepReel) { reel = null; $('[data-step]').hidden = true; $('[data-more]').hidden = true; $('[data-gear]').hidden = true; $('[data-set]').hidden = true; $('[data-list]').hidden = true; $('[data-more]').setAttribute('aria-expanded', 'false'); }
     var src = 'https://www.youtube-nocookie.com/embed/' + v.vid + '?rel=0&modestbranding=1&autoplay=1' + (v.start ? '&start=' + v.start : '');
     var yt = 'https://www.youtube.com/watch?v=' + v.vid + (v.start ? '&t=' + v.start + 's' : '');
     if ((window.TESTOO_NOEMBED || {})[v.vid]) {
@@ -406,26 +481,31 @@
     if (t && !navBtn.contains(t)) close();
   }, true);
 
-  root.addEventListener('toggle', function (e) {
-    var d = e.target; if (!reel || !d.matches || !d.matches('[data-sec]')) return;
-    if (d.getAttribute('data-sec') === 's') reel.openS = d.open; else reel.openR = d.open;
-  }, true);
+  root.addEventListener('change', function (e) {
+    var t = e.target;
+    if (t.hasAttribute('data-pref')) { var p = prefs(); p[t.getAttribute('data-pref')] = t.checked; savePrefs(p); rebuild(); }
+    if (t.hasAttribute('data-chon')) { var q = prefs(); if (t.checked) delete q.off[t.getAttribute('data-chon')]; else q.off[t.getAttribute('data-chon')] = 1; savePrefs(q); rebuild(); }
+  });
   root.addEventListener('click', function (e) {
     var t = e.target.closest('button,[data-close]');
     if (!t) return;
     if (t.hasAttribute('data-close')) return close();
-    if (t.hasAttribute('data-prev') && reel) { var o1 = order(), a1 = o1.indexOf(reel.i); if (a1 > 0) playReel(o1[a1 - 1]); return; }
-    if (t.hasAttribute('data-next') && reel) { var o2 = order(), a2 = o2.indexOf(reel.i); if (a2 < o2.length - 1) playReel(o2[a2 + 1]); return; }
-    if (t.hasAttribute('data-chan') && reel) { reel.chan = t.getAttribute('data-chan'); reel.topic = ''; refreshReel(); var c1 = $('[data-list] [data-chan][aria-pressed="true"]'); if (c1) c1.focus(); return; }
-    if (t.hasAttribute('data-topic') && reel) { reel.topic = t.getAttribute('data-topic'); reel.openR = true; refreshReel(); var c2 = $('[data-list] [data-topic][aria-pressed="true"]'); if (c2) c2.focus(); return; }
-    if (t.dataset.reel && reel) { playReel(+t.dataset.reel); return; }
-    if (t.hasAttribute('data-adv') && reel) {
-      try { localStorage.setItem('testoo.watch.adv', advOn() ? '0' : '1'); } catch (e2) {}
-      var cur = reel.list[reel.i].v;
-      reel.list = playlistFor(reel.it);
-      var j = 0; reel.list.forEach(function (y, k) { if (y.v === cur) j = k; });
-      if (reel.list[j].v === cur) { reel.i = j; refreshReel(); } else playReel(0);
-      t.focus(); return;
+    if (t.hasAttribute('data-prev') && reel) { if (reel.i > 0) playReel(reel.i - 1); return; }
+    if (t.hasAttribute('data-next') && reel) { if (reel.i < reel.list.length - 1) playReel(reel.i + 1); return; }
+    if (t.hasAttribute('data-reel') && reel) { playReel(+t.getAttribute('data-reel')); return; }
+    if (t.hasAttribute('data-gear')) { toggleSettings(); return; }
+    if (t.hasAttribute('data-gear-link')) { toggleSettings(true); $('[data-set]').scrollIntoView({ block: 'nearest' }); return; }
+    if (t.hasAttribute('data-gear-close')) { toggleSettings(false); return; }
+    if (t.hasAttribute('data-hidev') && reel) { var p1 = prefs(); p1.hide[t.getAttribute('data-hidev')] = 1; savePrefs(p1); rebuild(); var fb = $('[data-list] .reel__item'); if (fb) fb.focus(); return; }
+    if (t.hasAttribute('data-unhide')) { var p2 = prefs(); p2.hide = {}; savePrefs(p2); rebuild(); renderSettings(); return; }
+    if (t.hasAttribute('data-reset')) { savePrefs({}); rebuild(); renderSettings(); $('[data-reset]').focus(); return; }
+    if (t.hasAttribute('data-chup') || t.hasAttribute('data-chdown')) {
+      var up = t.hasAttribute('data-chup'), k = +t.getAttribute(up ? 'data-chup' : 'data-chdown'), o = chOrder(), j2 = up ? k - 1 : k + 1;
+      if (j2 < 0 || j2 >= o.length) return;
+      var tmp = o[k]; o[k] = o[j2]; o[j2] = tmp;
+      var p3 = prefs(); p3.order = o; savePrefs(p3); rebuild(); renderSettings();
+      var nb = $('[data-set] [' + (up ? 'data-chup' : 'data-chdown') + '="' + j2 + '"]'); if (nb && !nb.disabled) nb.focus(); else { nb = $('[data-set] [data-chup="' + j2 + '"],[data-set] [data-chdown="' + j2 + '"]'); if (nb) nb.focus(); }
+      return;
     }
     if (t.hasAttribute('data-more')) { var L = $('[data-list]'); L.hidden = !L.hidden; t.setAttribute('aria-expanded', String(!L.hidden)); return; }
     if (t.dataset.term) { S.term = t.dataset.term; save(); renderBrowse(); var b = $('[data-term="' + S.term + '"]'); if (b) b.focus(); return; }
@@ -466,5 +546,5 @@
     }
   });
 
-  window.__watch = { open: open, close: close, query: query, parse: parseVideo, match: match, state: function () { return S; } };
+  window.__watch = { open: open, close: close, query: query, parse: parseVideo, match: match, state: function () { return S; }, playlist: playlistFor };
 })();
