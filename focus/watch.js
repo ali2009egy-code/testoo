@@ -125,7 +125,10 @@
         '<button type="button" class="reel__back" data-back>' + ICON.back + 'All videos</button>' +
         '<div class="reel__screen" data-screen></div>' +
         '<div class="reel__now"><div><p class="reel__now-concept" data-now-concept></p><p class="reel__now-title" data-now-title></p><p class="reel__now-ch" data-now-ch></p></div>' +
-        '<a class="reel__out" data-now-out target="_blank" rel="noopener">' + ICON.out + 'Open on YouTube</a></div>' +
+        '<div class="reel__nowact"><div class="reel__step" data-step hidden><button type="button" data-prev aria-label="Previous video">‹</button><span data-step-n></span><button type="button" data-next aria-label="Next video">›</button></div>' +
+        '<button type="button" class="reel__more" data-more aria-expanded="false" hidden></button>' +
+        '<a class="reel__out" data-now-out target="_blank" rel="noopener">' + ICON.out + 'Open on YouTube</a></div></div>' +
+        '<ol class="reel__list" data-list hidden></ol>' +
       '</div>' +
     '</div>';
   document.body.appendChild(root);
@@ -260,12 +263,38 @@
       .catch(function () {});
   }
 
-  function playLib(it) { show({ vid: it.v, start: 0, title: it.title, concept: it.t, ch: it.ch }); }
+  /* every picked video for one concept: the main lesson first, then 3D animations, experiments and other lessons */
+  var reel = null;
+  function playlistFor(it) {
+    var out = [{ v: it.v, ch: it.ch, title: it.title, k: 'Lesson' }], seen = {};
+    seen[it.v] = 1;
+    (window.TESTOO_MORE || []).forEach(function (m) {
+      if (m.s !== it.s || !m.re.test(it.t)) return;
+      m.list.forEach(function (x) { if (!seen[x[0]]) { seen[x[0]] = 1; out.push({ v: x[0], ch: x[1], title: x[2], k: x[3] || 'Lesson' }); } });
+    });
+    var rank = { '3D': 0, Experiment: 1, Lesson: 2 };
+    return out.slice(0, 1).concat(out.slice(1).sort(function (a, b) { return rank[a.k] - rank[b.k]; }));
+  }
+  function playLib(it) { reel = { it: it, list: playlistFor(it), i: 0 }; playReel(0); }
+  function playReel(i) {
+    var r = reel, x = r.list[i]; r.i = i;
+    show({ vid: x.v, start: 0, title: x.title, concept: r.it.t, ch: x.ch, keepReel: true });
+    var many = r.list.length > 1;
+    $('[data-step]').hidden = !many; $('[data-more]').hidden = !many;
+    $('[data-step-n]').textContent = (i + 1) + ' / ' + r.list.length;
+    $('[data-prev]').disabled = i === 0; $('[data-next]').disabled = i === r.list.length - 1;
+    var kinds = {}; r.list.forEach(function (y) { kinds[y.k] = (kinds[y.k] || 0) + 1; });
+    $('[data-more]').innerHTML = r.list.length + ' videos' + (kinds['3D'] ? ' · ' + kinds['3D'] + ' 3D' : '') + (kinds.Experiment ? ' · ' + kinds.Experiment + ' lab' : '');
+    $('[data-list]').innerHTML = r.list.map(function (y, j) {
+      return '<li><button type="button" data-reel="' + j + '"' + (j === i ? ' aria-current="true"' : '') + '><img src="' + thumb({ vid: y.v }) + '" alt="" width="96" height="54" loading="lazy" onerror="this.classList.add(\'is-broken\')"><span><b>' + esc(y.title) + '</b><small>' + (y.k !== 'Lesson' ? '<em class="reel__kind reel__kind--' + (y.k === '3D' ? 'td' : 'lab') + '">' + (y.k === '3D' ? '3D' : 'Experiment') + '</em>' : '') + esc(y.ch || 'YouTube') + '</small></span></button></li>';
+    }).join('');
+  }
   function play(id) {
     var v = S.saved.filter(function (x) { return x.id === id; })[0];
     if (v) show(v);
   }
   function show(v) {
+    if (!v.keepReel) { reel = null; $('[data-step]').hidden = true; $('[data-more]').hidden = true; $('[data-list]').hidden = true; $('[data-more]').setAttribute('aria-expanded', 'false'); }
     var src = 'https://www.youtube-nocookie.com/embed/' + v.vid + '?rel=0&modestbranding=1&autoplay=1' + (v.start ? '&start=' + v.start : '');
     $('[data-screen]').innerHTML = '<iframe src="' + src + '" title="' + esc(v.title || v.concept) + '" allow="autoplay; accelerometer; encrypted-media; gyroscope; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>';
     $('[data-now-concept]').textContent = v.concept;
@@ -273,8 +302,9 @@
     $('[data-now-ch]').textContent = v.ch ? 'From ' + v.ch : '';
     $('[data-keep-concept]').value = v.concept || '';
     $('[data-now-out]').href = 'https://www.youtube.com/watch?v=' + v.vid + (v.start ? '&t=' + v.start + 's' : '');
+    var wasOpen = !$('[data-player]').hidden;
     $('[data-find]').hidden = true; $('[data-player]').hidden = false;
-    $('[data-back]').focus();
+    if (!wasOpen) $('[data-back]').focus();
   }
   function stopPlayer() { $('[data-screen]').innerHTML = ''; $('[data-player]').hidden = true; $('[data-find]').hidden = false; }
 
@@ -311,6 +341,10 @@
     var t = e.target.closest('button,[data-close]');
     if (!t) return;
     if (t.hasAttribute('data-close')) return close();
+    if (t.hasAttribute('data-prev') && reel) { playReel(Math.max(0, reel.i - 1)); return; }
+    if (t.hasAttribute('data-next') && reel) { playReel(Math.min(reel.list.length - 1, reel.i + 1)); return; }
+    if (t.dataset.reel && reel) { playReel(+t.dataset.reel); return; }
+    if (t.hasAttribute('data-more')) { var L = $('[data-list]'); L.hidden = !L.hidden; t.setAttribute('aria-expanded', String(!L.hidden)); return; }
     if (t.dataset.term) { S.term = t.dataset.term; save(); renderBrowse(); var b = $('[data-term="' + S.term + '"]'); if (b) b.focus(); return; }
     if (t.dataset.subj) { S.subject = S.subject === t.dataset.subj ? '' : t.dataset.subj; save(); renderSubjects(); renderPreview(); renderPick(); renderBrowse(); return; }
     if (t.dataset.again != null) {

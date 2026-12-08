@@ -661,3 +661,31 @@ window.TESTOO_VIDEOS = (function () {
     v("geology", 11, 1, "ES.2.08", "Arid soils: caliche & salinization", "udseIcrUxvA", "CrashCourse", "What is soil (and why is it important)?", "soil arid soils: caliche & salinization")
   ];
 })();
+
+/* more videos per concept: 3D animations, experiments, second lessons. Matched by subject + concept title. */
+window.TESTOO_MORE = [
+  { s: "biology", re: /dna replication/i, list: [["3ltc21PfR9M", "HHMI BioInteractive", "DNA replication animation", "3D"], ["bee6PWUgPo8", "DNA Learning Center", "Mechanism of DNA replication", "3D"], ["7Hk9jct2ozY", "WEHI.tv (Drew Berry)", "DNA animation", "3D"]] },
+  { s: "biology", re: /^dna$|dna structure|double helix|nucleotide|nitrogenous|sugar-phosphate|complementary/i, list: [["7Hk9jct2ozY", "WEHI.tv (Drew Berry)", "DNA animation: the molecular machines of DNA", "3D"]] },
+  { s: "biology", re: /transcription|translation|protein synthesis|rna/i, list: [["gG7uCskUOrA", "yourgenome", "From DNA to protein (3D)", "3D"]] },
+  { s: "biology", re: /how viruses use the cell/i, list: [["gG7uCskUOrA", "yourgenome", "From DNA to protein (3D)", "3D"]] },
+  { s: "biology", re: /mitosis|cytokinesis|g1, s, g2|cell growth/i, list: [["5bq1To_RKEo", "Nucleus Medical Media", "M phase of the cell cycle: mitosis & cytokinesis", "3D"]] },
+  { s: "biology", re: /mitosis vs|meiosis/i, list: [["PGK2KFDLYRk", "Nucleus Medical Media", "Mitosis vs meiosis", "3D"], ["GHIlA76-h3c", "Nucleus Medical Media", "Cell division: meiosis vs. mitosis", "3D"]] },
+  { s: "biology", re: /^meiosis$|crossing over|gametes/i, list: [["kQu6Yfrr6j0", "Nucleus Medical Media", "Meiosis: the phases in detail", "3D"], ["Rrc8UGVMeDo", "Nucleus Medical Media", "Overview of meiosis", "3D"]] },
+  { s: "biology", re: /cell theory|prokaryotes|endomembrane|nucleus|ribosomes|reticulum|plant vs\. animal/i, list: [["URUJD5NEXC8", "Nucleus Medical Media", "Cell structure", "3D"], ["wJyUtbn0O5Y", "XVIVO / Harvard BioVisions", "The inner life of the cell", "3D"]] },
+  { s: "biology", re: /mitochondria|aerobic respiration|cellular respiration|^atp$|energy release/i, list: [["RrS2uROUjK4", "XVIVO / Harvard BioVisions", "Powering the cell: mitochondria", "3D"], ["VALSIDZN-pY", "Harvard BioVisions", "Electron transport and ATP production", "3D"]] },
+  { s: "biology", re: /photosynthesis|chloroplast|light-dependent|^light$/i, list: [["ZzdIcIv0FHo", "HHMI BioInteractive", "Photosynthesis part 2: chemical process", "3D"], ["YxUG5EuBI-E", "HHMI BioInteractive", "Photosynthesis part 4: chloroplasts", "3D"], ["l12GClqoI10", "HHMI BioInteractive", "Photosynthesis part 6: the Calvin cycle", "3D"]] },
+  { s: "biology", re: /active transport|concentration gradients/i, list: [["ufCiGz75DAk", "Nucleus Medical Media", "Active transport", "3D"]] },
+  { s: "biology", re: /osmosis/i, list: [["qGALyEW4ZFY", "", "The egg osmosis experiment", "Experiment"]] },
+  { s: "biology", re: /enzymes/i, list: [["-qKUkGXVOOA", "", "Enzyme experiments: pH & temperature with catalase", "Experiment"]] },
+  { s: "biology", re: /independent variable|experimental design/i, list: [["nqj0rJEf3Ew", "Nucleus Medical Media", "Independent & dependent variables", "Lesson"]] },
+  { s: "biology", re: /hiv infection/i, list: [["RO8MP3wMvqg", "", "HIV replication: 3D medical animation", "3D"]] },
+  { s: "biology", re: /electrophoresis/i, list: [["QGY-35X42yY", "DNA Learning Center", "DNALC short: gel electrophoresis demo", "Experiment"]] },
+  { s: "biology", re: /^dna$|dna structure/i, list: [["2WpdGXrSEgQ", "", "Strawberry DNA extraction lab", "Experiment"]] },
+  { s: "physics", re: /newton’s (laws|third|second)/i, list: [["Xuj8iPVu7q0", "MIT OCW · Walter Lewin", "Newton’s first, second and third laws (8.01 Lec 6)", "Lesson"]] },
+  { s: "mechanics", re: /conservation of mechanical energy/i, list: [["sWxCpAet_JI", "Walter Lewin (MIT)", "Pendulum demo: conservation of energy", "Experiment"]] },
+  { s: "physics", re: /conservation of mechanical energy/i, list: [["sWxCpAet_JI", "Walter Lewin (MIT)", "Pendulum demo: conservation of energy", "Experiment"]] },
+  { s: "physics", re: /bernoulli/i, list: [["3b9xCC_vaZQ", "Smithsonian Air and Space", "Lift: Bernoulli’s principle demonstration", "Experiment"]] },
+  { s: "chemistry", re: /flame test|photon absorption/i, list: [["67pJUvluFJM", "", "Flame tests 4K: barium, strontium, calcium, sodium, copper", "Experiment"]] },
+  { s: "chemistry", re: /le châtelier|chemical equilibrium/i, list: [["cWr3UDo-WeU", "NCSSM", "Cobalt complex equilibrium: Le Châtelier lab", "Experiment"]] }
+];
+
