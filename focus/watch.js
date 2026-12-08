@@ -272,13 +272,22 @@
   var ADV = /\b(mcat|nclex|usmle|clinical|etiology|pathophysiology|diagnos[ie]s|treatments?|surgery|surgical|procedure|repair|replacement|injur\w*|fractures?|hernia|anesthesia|syndromes?|pharmacolog\w*|mechanism of action|contraindications?|adverse|college (physics|chemistry)|university|calculus|derivatives?|integrals?|integration|multivariable|eigen\w*|linear algebra|vector spaces?|differential equations?|laplace|fourier|schr[oö]dinger|dirac|quantum (field|electrodynamics|chromodynamics)|organometallic|iit|jee|gre|graduate)\b/i;
   function isAdv(x) { return x.ch === 'Ninja Nerd' || ADV.test(x.title || ''); }
   function advOn() { try { return localStorage.getItem('testoo.watch.adv') === '1'; } catch (e) { return false; } }
+  /* the same lesson uploaded twice by one channel (re-uploads, "Updated" versions, other capitalisation) counts once */
+  function dupKey(ch, t) {
+    return (ch || '') + '|' + String(t || '').toLowerCase().replace(/\(?\bupdated?\b( version| \d{4})?\)?/g, '').replace(/\s*\|.*$/, '').replace(/[^a-z0-9\u0600-\u06ff]+/g, ' ').trim();
+  }
   function chRank(c) { var i = CH_ORDER.indexOf(c); return i < 0 ? CH_ORDER.length : i; }
   function playlistFor(it) {
-    var out = [{ v: it.v, ch: it.ch, title: it.title, k: 'Lesson', r: 0 }], seen = {};
-    seen[it.v] = 1;
+    var out = [{ v: it.v, ch: it.ch, title: it.title, k: 'Lesson', r: 0 }], seen = {}, same = {};
+    seen[it.v] = 1; same[dupKey(it.ch, it.title)] = 1;
     (window.TESTOO_MORE || []).forEach(function (m) {
       if (m.s !== it.s || !m.re.test(it.t)) return;
-      m.list.forEach(function (x) { if (!seen[x[0]]) { seen[x[0]] = 1; out.push({ v: x[0], ch: x[1], title: x[2], k: x[3] || 'Lesson', r: x[4] ? 1 : 0, n: out.length }); } });
+      m.list.forEach(function (x) {
+        var key = dupKey(x[1], x[2]);
+        if (seen[x[0]] || same[key]) return;
+        seen[x[0]] = 1; same[key] = 1;
+        out.push({ v: x[0], ch: x[1], title: x[2], k: x[3] || 'Lesson', r: x[4] ? 1 : 0, n: out.length });
+      });
     });
     var rest = out.slice(1), adv = rest.filter(isAdv).length;
     if (!advOn()) rest = rest.filter(function (x) { return !isAdv(x); });
