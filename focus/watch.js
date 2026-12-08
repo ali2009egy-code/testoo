@@ -127,6 +127,7 @@
         '<div class="reel__now"><div><p class="reel__now-concept" data-now-concept></p><p class="reel__now-title" data-now-title dir="auto"></p><p class="reel__now-ch" data-now-ch dir="auto"></p></div>' +
         '<div class="reel__nowact"><div class="reel__step" data-step hidden><button type="button" data-prev aria-label="Previous video">‹</button><span data-step-n></span><button type="button" data-next aria-label="Next video">›</button></div>' +
         '<button type="button" class="reel__more" data-more aria-expanded="false" hidden></button>' +
+        '<button type="button" class="reel__adv" data-adv aria-pressed="false" hidden></button>' +
         '<a class="reel__out" data-now-out target="_blank" rel="noopener">' + ICON.out + 'Open on YouTube</a></div></div>' +
         '<ol class="reel__list" data-list hidden></ol>' +
       '</div>' +
@@ -265,26 +266,46 @@
 
   /* every picked video for one concept: the main lesson first, then 3D animations, experiments and other lessons */
   var reel = null;
+  /* simple channels first; university / medical lectures only when "Advanced" is on */
+  var CH_ORDER = ['Amoeba Sisters', 'FuseSchool - Global Education', 'Tyler DeWitt', 'Bozeman Science', 'Khan Academy', 'Professor Dave Explains',
+    'Flipping Physics', 'NancyPi', 'Peekaboo Kidz', 'TED-Ed', 'CrashCourse', 'Kurzgesagt', 'The Organic Chemistry Tutor', '3Blue1Brown', 'Nucleus Medical Media', 'Ninja Nerd'];
+  var ADV = /\b(mcat|nclex|usmle|clinical|etiology|pathophysiology|diagnos[ie]s|treatments?|surgery|surgical|procedure|repair|replacement|injur\w*|fractures?|hernia|anesthesia|syndromes?|pharmacolog\w*|mechanism of action|contraindications?|adverse|college (physics|chemistry)|university|calculus|derivatives?|integrals?|integration|multivariable|eigen\w*|linear algebra|vector spaces?|differential equations?|laplace|fourier|schr[oö]dinger|dirac|quantum (field|electrodynamics|chromodynamics)|organometallic|iit|jee|gre|graduate)\b/i;
+  function isAdv(x) { return x.ch === 'Ninja Nerd' || ADV.test(x.title || ''); }
+  function advOn() { try { return localStorage.getItem('testoo.watch.adv') === '1'; } catch (e) { return false; } }
+  function chRank(c) { var i = CH_ORDER.indexOf(c); return i < 0 ? CH_ORDER.length : i; }
   function playlistFor(it) {
-    var out = [{ v: it.v, ch: it.ch, title: it.title, k: 'Lesson' }], seen = {};
+    var out = [{ v: it.v, ch: it.ch, title: it.title, k: 'Lesson', r: 0 }], seen = {};
     seen[it.v] = 1;
     (window.TESTOO_MORE || []).forEach(function (m) {
       if (m.s !== it.s || !m.re.test(it.t)) return;
-      m.list.forEach(function (x) { if (!seen[x[0]]) { seen[x[0]] = 1; out.push({ v: x[0], ch: x[1], title: x[2], k: x[3] || 'Lesson' }); } });
+      m.list.forEach(function (x) { if (!seen[x[0]]) { seen[x[0]] = 1; out.push({ v: x[0], ch: x[1], title: x[2], k: x[3] || 'Lesson', r: x[4] ? 1 : 0, n: out.length }); } });
     });
+    var rest = out.slice(1), adv = rest.filter(isAdv).length;
+    if (!advOn()) rest = rest.filter(function (x) { return !isAdv(x); });
     var rank = { '3D': 0, Experiment: 1, Lesson: 2 };
-    return out.slice(0, 1).concat(out.slice(1).sort(function (a, b) { return rank[a.k] - rank[b.k]; }));
+    var top = function (x) { return x.k === 'Lesson' || x.ch === 'Nucleus Medical Media' ? 1 : 0; };
+    rest.sort(function (a, b) { return (a.r - b.r) || (top(a) - top(b)) || (chRank(a.ch) - chRank(b.ch)) || (rank[a.k] - rank[b.k]) || (a.n - b.n); });
+    var list = out.slice(0, 1).concat(rest); list.adv = adv;
+    return list;
   }
   function playLib(it) { reel = { it: it, list: playlistFor(it), i: 0 }; playReel(0); }
   function playReel(i) {
     var r = reel, x = r.list[i]; r.i = i;
     show({ vid: x.v, start: 0, title: x.title, concept: r.it.t, ch: x.ch, keepReel: true });
+    refreshReel();
+  }
+  function refreshReel() {
+    var r = reel, i = r.i;
     var many = r.list.length > 1;
-    $('[data-step]').hidden = !many; $('[data-more]').hidden = !many;
+    $('[data-step]').hidden = !many; $('[data-more]').hidden = !many && !r.list.adv;
     $('[data-step-n]').textContent = (i + 1) + ' / ' + r.list.length;
     $('[data-prev]').disabled = i === 0; $('[data-next]').disabled = i === r.list.length - 1;
     var kinds = {}; r.list.forEach(function (y) { kinds[y.k] = (kinds[y.k] || 0) + 1; });
     $('[data-more]').innerHTML = r.list.length + ' videos' + (kinds['3D'] ? ' · ' + kinds['3D'] + ' 3D' : '') + (kinds.Experiment ? ' · ' + kinds.Experiment + ' lab' : '');
+    var ab = $('[data-adv]'), on = advOn();
+    ab.hidden = !r.list.adv; ab.setAttribute('aria-pressed', String(on));
+    ab.textContent = on ? 'Advanced on' : '+' + r.list.adv + ' advanced';
+    ab.title = on ? 'Hide university and medical lectures' : 'Show university and medical lectures';
     $('[data-list]').innerHTML = r.list.map(function (y, j) {
       return '<li><button type="button" data-reel="' + j + '"' + (j === i ? ' aria-current="true"' : '') + '><img src="' + thumb({ vid: y.v }) + '" alt="" width="96" height="54" loading="lazy" onerror="this.classList.add(\'is-broken\')"><span><b>' + esc(y.title) + '</b><small>' + (y.k !== 'Lesson' ? '<em class="reel__kind reel__kind--' + (y.k === '3D' ? 'td' : 'lab') + '">' + (y.k === '3D' ? '3D' : 'Experiment') + '</em>' : '') + esc(y.ch || 'YouTube') + '</small></span></button></li>';
     }).join('');
@@ -294,7 +315,7 @@
     if (v) show(v);
   }
   function show(v) {
-    if (!v.keepReel) { reel = null; $('[data-step]').hidden = true; $('[data-more]').hidden = true; $('[data-list]').hidden = true; $('[data-more]').setAttribute('aria-expanded', 'false'); }
+    if (!v.keepReel) { reel = null; $('[data-step]').hidden = true; $('[data-more]').hidden = true; $('[data-adv]').hidden = true; $('[data-list]').hidden = true; $('[data-more]').setAttribute('aria-expanded', 'false'); }
     var src = 'https://www.youtube-nocookie.com/embed/' + v.vid + '?rel=0&modestbranding=1&autoplay=1' + (v.start ? '&start=' + v.start : '');
     var yt = 'https://www.youtube.com/watch?v=' + v.vid + (v.start ? '&t=' + v.start + 's' : '');
     if ((window.TESTOO_NOEMBED || {})[v.vid]) {
@@ -348,6 +369,14 @@
     if (t.hasAttribute('data-prev') && reel) { playReel(Math.max(0, reel.i - 1)); return; }
     if (t.hasAttribute('data-next') && reel) { playReel(Math.min(reel.list.length - 1, reel.i + 1)); return; }
     if (t.dataset.reel && reel) { playReel(+t.dataset.reel); return; }
+    if (t.hasAttribute('data-adv') && reel) {
+      try { localStorage.setItem('testoo.watch.adv', advOn() ? '0' : '1'); } catch (e2) {}
+      var cur = reel.list[reel.i].v, wasOpen = !$('[data-list]').hidden;
+      reel.list = playlistFor(reel.it);
+      var j = 0; reel.list.forEach(function (y, k) { if (y.v === cur) j = k; });
+      if (reel.list[j].v === cur) { reel.i = j; refreshReel(); } else playReel(0);
+      $('[data-list]').hidden = !wasOpen; t.focus(); return;
+    }
     if (t.hasAttribute('data-more')) { var L = $('[data-list]'); L.hidden = !L.hidden; t.setAttribute('aria-expanded', String(!L.hidden)); return; }
     if (t.dataset.term) { S.term = t.dataset.term; save(); renderBrowse(); var b = $('[data-term="' + S.term + '"]'); if (b) b.focus(); return; }
     if (t.dataset.subj) { S.subject = S.subject === t.dataset.subj ? '' : t.dataset.subj; save(); renderSubjects(); renderPreview(); renderPick(); renderBrowse(); return; }

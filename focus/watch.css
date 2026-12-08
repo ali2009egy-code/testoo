@@ -202,3 +202,8 @@ html.reel-open .nav__links a[aria-current=page]:after{display:none}
 .reel__away a svg{width:16px;height:16px;fill:none;stroke:#3a2817;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .reel__away a:hover{filter:brightness(1.05)}
 .reel__away a:focus-visible{outline:2px solid var(--focus);outline-offset:3px}
+.reel__adv{height:36px;padding:0 12px;border:1px solid #d9c49c;border-radius:10px;background:#fbf6ea;color:#5a4128;font:700 13px/1 var(--font-ui);cursor:pointer}
+.reel__adv[aria-pressed="true"]{border-color:#6f8f2a;background:#eef3dc;color:#3d521a}
+.reel__adv:hover{background:#f3e7c9}
+.reel__adv[aria-pressed="true"]:hover{background:#e3ecc7}
+.reel__adv:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
