@@ -207,3 +207,23 @@ html.reel-open .nav__links a[aria-current=page]:after{display:none}
 .reel__adv:hover{background:#f3e7c9}
 .reel__adv[aria-pressed="true"]:hover{background:#e3ecc7}
 .reel__adv:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+
+.reel__lists{margin-top:12px;display:grid;gap:10px}
+.reel__lists .reel__list{margin:0;max-height:none}
+.reel__sec>h4{margin:0 0 6px;font:800 12px/1 var(--font-ui);letter-spacing:.16em;text-transform:uppercase;color:#8a5a2b}
+details.reel__sec{border:1px solid #e2d4b7;border-radius:12px;background:#fbf6ea}
+details.reel__sec>summary{display:flex;align-items:center;gap:8px;padding:12px 14px;cursor:pointer;list-style:none;font:700 15px/1.2 var(--font-display);color:#3f2a1a}
+details.reel__sec>summary::-webkit-details-marker{display:none}
+details.reel__sec>summary::before{content:"";width:8px;height:8px;border-right:2px solid #8a5a2b;border-bottom:2px solid #8a5a2b;transform:rotate(-45deg);transition:transform .15s}
+details.reel__sec[open]>summary::before{transform:rotate(45deg)}
+details.reel__sec>summary span,.reel__chips span{font:700 12px/1 var(--font-ui);color:#8a7356}
+details.reel__sec>summary:focus-visible{outline:2px solid var(--focus);outline-offset:-2px;border-radius:12px}
+details.reel__sec>.reel__list{border:0;border-top:1px solid #e2d4b7;border-radius:0 0 12px 12px;max-height:420px;overflow:auto}
+details.reel__sec>.reel__chips{padding:0 12px 10px}
+.reel__chips{display:flex;gap:6px;overflow-x:auto;padding-bottom:2px;scrollbar-width:thin}
+.reel__chips button{flex:none;height:30px;padding:0 11px;border:1px solid #d9c49c;border-radius:999px;background:#fffaf0;color:#5a4128;font:700 12.5px/1 var(--font-ui);cursor:pointer;white-space:nowrap}
+.reel__chips button:hover{background:#f3e7c9}
+.reel__chips button[aria-pressed="true"]{border-color:#6f8f2a;background:#eef3dc;color:#3d521a}
+.reel__chips button:focus-visible{outline:2px solid var(--focus);outline-offset:1px}
+@media (prefers-reduced-motion:reduce){details.reel__sec>summary::before{transition:none}}
+.reel__lists,.reel__lists>*,details.reel__sec{min-width:0;max-width:100%}

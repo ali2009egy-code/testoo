@@ -129,7 +129,7 @@
         '<button type="button" class="reel__more" data-more aria-expanded="false" hidden></button>' +
         '<button type="button" class="reel__adv" data-adv aria-pressed="false" hidden></button>' +
         '<a class="reel__out" data-now-out target="_blank" rel="noopener">' + ICON.out + 'Open on YouTube</a></div></div>' +
-        '<ol class="reel__list" data-list hidden></ol>' +
+        '<div class="reel__lists" data-list hidden></div>' +
       '</div>' +
     '</div>';
   document.body.appendChild(root);
@@ -286,7 +286,7 @@
         var key = dupKey(x[1], x[2]);
         if (seen[x[0]] || same[key]) return;
         seen[x[0]] = 1; same[key] = 1;
-        out.push({ v: x[0], ch: x[1], title: x[2], k: x[3] || 'Lesson', r: x[4] ? 1 : 0, n: out.length });
+        out.push({ v: x[0], ch: x[1], title: x[2], k: x[3] || 'Lesson', r: x[4] ? 1 : 0, g: typeof x[4] === 'string' ? x[4] : '', n: out.length });
       });
     });
     var rest = out.slice(1), adv = rest.filter(isAdv).length;
@@ -294,10 +294,23 @@
     var rank = { '3D': 0, Experiment: 1, Lesson: 2 };
     var top = function (x) { return x.k === 'Lesson' || x.ch === 'Nucleus Medical Media' ? 1 : 0; };
     rest.sort(function (a, b) { return (a.r - b.r) || (top(a) - top(b)) || (chRank(a.ch) - chRank(b.ch)) || (rank[a.k] - rank[b.k]) || (a.n - b.n); });
-    var list = out.slice(0, 1).concat(rest); list.adv = adv;
+    /* Start here: main lesson, simplest explainer, a visual one, a deeper one, a practice one */
+    var picked = [out[0]], used = {};
+    used[out[0].v] = 1;
+    function take(test) { for (var i = 0; i < rest.length; i++) { var x = rest[i]; if (!used[x.v] && test(x)) { used[x.v] = 1; picked.push(x); return; } } }
+    var own = function (x) { return !x.r; };
+    take(function (x) { return own(x) && chRank(x.ch) <= 4; });
+    take(function (x) { return x.k === '3D' || x.k === 'Experiment' || /^(Kurzgesagt|TED-Ed|Peekaboo Kidz)$/.test(x.ch); });
+    take(function (x) { return own(x) && /^(Professor Dave Explains|Khan Academy|CrashCourse|The Organic Chemistry Tutor|Flipping Physics|Bozeman Science)$/.test(x.ch); });
+    take(function (x) { return /practice|problems?\b|examples?\b|worked|exercise|quiz|review/i.test(x.title || ''); });
+    while (picked.length < 5) { var before = picked.length; take(own); if (picked.length === before) take(function () { return true; }); if (picked.length === before) break; }
+    picked.forEach(function (x) { x.sec = 'p'; });
+    var same = rest.filter(function (x) { return !used[x.v] && !x.r; }), rel = rest.filter(function (x) { return !used[x.v] && x.r; });
+    same.forEach(function (x) { x.sec = 's'; }); rel.forEach(function (x) { x.sec = 'r'; });
+    var list = picked.concat(same, rel); list.adv = adv;
     return list;
   }
-  function playLib(it) { reel = { it: it, list: playlistFor(it), i: 0 }; playReel(0); }
+  function playLib(it) { reel = { it: it, list: playlistFor(it), i: 0, chan: '', topic: '', openS: false, openR: false }; playReel(0); }
   function playReel(i) {
     var r = reel, x = r.list[i]; r.i = i;
     show({ vid: x.v, start: 0, title: x.title, concept: r.it.t, ch: x.ch, keepReel: true });
@@ -306,18 +319,40 @@
   function refreshReel() {
     var r = reel, i = r.i;
     var many = r.list.length > 1;
-    $('[data-step]').hidden = !many; $('[data-more]').hidden = !many && !r.list.adv;
-    $('[data-step-n]').textContent = (i + 1) + ' / ' + r.list.length;
-    $('[data-prev]').disabled = i === 0; $('[data-next]').disabled = i === r.list.length - 1;
+    $('[data-step]').hidden = !many; $('[data-more]').hidden = true;
+    var o = order(), at = o.indexOf(i);
+    $('[data-step-n]').textContent = (at + 1) + ' / ' + o.length;
+    $('[data-prev]').disabled = at <= 0; $('[data-next]').disabled = at >= o.length - 1;
     var kinds = {}; r.list.forEach(function (y) { kinds[y.k] = (kinds[y.k] || 0) + 1; });
     $('[data-more]').innerHTML = r.list.length + ' videos' + (kinds['3D'] ? ' · ' + kinds['3D'] + ' 3D' : '') + (kinds.Experiment ? ' · ' + kinds.Experiment + ' lab' : '');
     var ab = $('[data-adv]'), on = advOn();
     ab.hidden = !r.list.adv; ab.setAttribute('aria-pressed', String(on));
     ab.textContent = on ? 'Advanced on' : '+' + r.list.adv + ' advanced';
     ab.title = on ? 'Hide university and medical lectures' : 'Show university and medical lectures';
-    $('[data-list]').innerHTML = r.list.map(function (y, j) {
-      return '<li><button type="button" data-reel="' + j + '"' + (j === i ? ' aria-current="true"' : '') + '><img src="' + thumb({ vid: y.v }) + '" alt="" width="96" height="54" loading="lazy" onerror="this.classList.add(\'is-broken\')"><span><b>' + esc(y.title) + '</b><small>' + (y.k !== 'Lesson' ? '<em class="reel__kind reel__kind--' + (y.k === '3D' ? 'td' : 'lab') + '">' + (y.k === '3D' ? '3D' : 'Experiment') + '</em>' : '') + esc(y.ch || 'YouTube') + '</small></span></button></li>';
-    }).join('');
+    renderLists();
+  }
+  function visible(y) { return (!reel.chan || y.ch === reel.chan) && (y.sec !== 'r' || !reel.topic || y.g === reel.topic); }
+  function order() { var o = []; reel.list.forEach(function (y, j) { if (visible(y)) o.push(j); }); if (o.indexOf(reel.i) < 0) o.push(reel.i); return o.sort(function (a, b) { return a - b; }); }
+  function itemHtml(y, j) {
+    return '<li><button type="button" data-reel="' + j + '"' + (j === reel.i ? ' aria-current="true"' : '') + '><img src="' + thumb({ vid: y.v }) + '" alt="" width="96" height="54" loading="lazy" onerror="this.classList.add(\'is-broken\')"><span><b dir="auto">' + esc(y.title) + '</b><small>' + (y.k !== 'Lesson' ? '<em class="reel__kind reel__kind--' + (y.k === '3D' ? 'td' : 'lab') + '">' + (y.k === '3D' ? '3D' : 'Experiment') + '</em>' : '') + esc(y.ch || 'YouTube') + (y.g ? ' · ' + esc(y.g) : '') + '</small></span></button></li>';
+  }
+  function chips(attr, label, counts, cur) {
+    var keys = Object.keys(counts).sort(function (a, b) { return counts[b] - counts[a]; });
+    if (keys.length < 2) return '';
+    var total = 0; keys.forEach(function (k) { total += counts[k]; });
+    return '<div class="reel__chips" role="group" aria-label="' + label + '"><button type="button" ' + attr + '=""' + (cur ? '' : ' aria-pressed="true"') + '>All <span>' + total + '</span></button>' +
+      keys.map(function (k) { return '<button type="button" ' + attr + '="' + esc(k) + '"' + (cur === k ? ' aria-pressed="true"' : ' aria-pressed="false"') + '>' + esc(k) + ' <span>' + counts[k] + '</span></button>'; }).join('') + '</div>';
+  }
+  function renderLists() {
+    var r = reel, byCh = {}, byTopic = {}, P = [], Sm = [], Rl = [];
+    r.list.forEach(function (y) { byCh[y.ch || 'YouTube'] = (byCh[y.ch || 'YouTube'] || 0) + 1; if (y.sec === 'r' && (!r.chan || y.ch === r.chan)) byTopic[y.g || 'Other'] = (byTopic[y.g || 'Other'] || 0) + 1; });
+    r.list.forEach(function (y, j) { if (!visible(y)) return; (y.sec === 'p' ? P : y.sec === 's' ? Sm : Rl).push(itemHtml(y, j)); });
+    var nS = 0, nR = 0; r.list.forEach(function (y) { if (!r.chan || y.ch === r.chan) { if (y.sec === 's') nS++; if (y.sec === 'r') nR++; } });
+    $('[data-list]').innerHTML = chips('data-chan', 'Filter by channel', byCh, r.chan) +
+      (P.length ? '<section class="reel__sec"><h4>Start here</h4><ol class="reel__list">' + P.join('') + '</ol></section>' : '') +
+      (nS ? '<details class="reel__sec" data-sec="s"' + (r.openS ? ' open' : '') + '><summary>More on this concept <span>' + nS + '</span></summary><ol class="reel__list">' + Sm.join('') + '</ol></details>' : '') +
+      (nR ? '<details class="reel__sec" data-sec="r"' + (r.openR ? ' open' : '') + '><summary>Related topics <span>' + nR + '</span></summary>' + chips('data-topic', 'Filter by topic', byTopic, r.topic) + '<ol class="reel__list">' + Rl.join('') + '</ol></details>' : '');
+    $('[data-list]').hidden = r.list.length < 2;
   }
   function play(id) {
     var v = S.saved.filter(function (x) { return x.id === id; })[0];
@@ -371,20 +406,26 @@
     if (t && !navBtn.contains(t)) close();
   }, true);
 
+  root.addEventListener('toggle', function (e) {
+    var d = e.target; if (!reel || !d.matches || !d.matches('[data-sec]')) return;
+    if (d.getAttribute('data-sec') === 's') reel.openS = d.open; else reel.openR = d.open;
+  }, true);
   root.addEventListener('click', function (e) {
     var t = e.target.closest('button,[data-close]');
     if (!t) return;
     if (t.hasAttribute('data-close')) return close();
-    if (t.hasAttribute('data-prev') && reel) { playReel(Math.max(0, reel.i - 1)); return; }
-    if (t.hasAttribute('data-next') && reel) { playReel(Math.min(reel.list.length - 1, reel.i + 1)); return; }
+    if (t.hasAttribute('data-prev') && reel) { var o1 = order(), a1 = o1.indexOf(reel.i); if (a1 > 0) playReel(o1[a1 - 1]); return; }
+    if (t.hasAttribute('data-next') && reel) { var o2 = order(), a2 = o2.indexOf(reel.i); if (a2 < o2.length - 1) playReel(o2[a2 + 1]); return; }
+    if (t.hasAttribute('data-chan') && reel) { reel.chan = t.getAttribute('data-chan'); reel.topic = ''; refreshReel(); var c1 = $('[data-list] [data-chan][aria-pressed="true"]'); if (c1) c1.focus(); return; }
+    if (t.hasAttribute('data-topic') && reel) { reel.topic = t.getAttribute('data-topic'); reel.openR = true; refreshReel(); var c2 = $('[data-list] [data-topic][aria-pressed="true"]'); if (c2) c2.focus(); return; }
     if (t.dataset.reel && reel) { playReel(+t.dataset.reel); return; }
     if (t.hasAttribute('data-adv') && reel) {
       try { localStorage.setItem('testoo.watch.adv', advOn() ? '0' : '1'); } catch (e2) {}
-      var cur = reel.list[reel.i].v, wasOpen = !$('[data-list]').hidden;
+      var cur = reel.list[reel.i].v;
       reel.list = playlistFor(reel.it);
       var j = 0; reel.list.forEach(function (y, k) { if (y.v === cur) j = k; });
       if (reel.list[j].v === cur) { reel.i = j; refreshReel(); } else playReel(0);
-      $('[data-list]').hidden = !wasOpen; t.focus(); return;
+      t.focus(); return;
     }
     if (t.hasAttribute('data-more')) { var L = $('[data-list]'); L.hidden = !L.hidden; t.setAttribute('aria-expanded', String(!L.hidden)); return; }
     if (t.dataset.term) { S.term = t.dataset.term; save(); renderBrowse(); var b = $('[data-term="' + S.term + '"]'); if (b) b.focus(); return; }
