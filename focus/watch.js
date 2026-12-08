@@ -124,7 +124,7 @@
       '<div class="reel__player" data-player hidden>' +
         '<button type="button" class="reel__back" data-back>' + ICON.back + 'All videos</button>' +
         '<div class="reel__screen" data-screen></div>' +
-        '<div class="reel__now"><div><p class="reel__now-concept" data-now-concept></p><p class="reel__now-title" data-now-title></p><p class="reel__now-ch" data-now-ch></p></div>' +
+        '<div class="reel__now"><div><p class="reel__now-concept" data-now-concept></p><p class="reel__now-title" data-now-title dir="auto"></p><p class="reel__now-ch" data-now-ch dir="auto"></p></div>' +
         '<div class="reel__nowact"><div class="reel__step" data-step hidden><button type="button" data-prev aria-label="Previous video">‹</button><span data-step-n></span><button type="button" data-next aria-label="Next video">›</button></div>' +
         '<button type="button" class="reel__more" data-more aria-expanded="false" hidden></button>' +
         '<a class="reel__out" data-now-out target="_blank" rel="noopener">' + ICON.out + 'Open on YouTube</a></div></div>' +
@@ -186,13 +186,13 @@
     var los = [], by = {};
     items.forEach(function (it) { if (!by[it.lo]) { by[it.lo] = []; los.push(it.lo); } by[it.lo].push(it); });
     box.innerHTML = '<details class="reel__lib"' + (qIn.value.trim() ? '' : ' open') + '><summary>All picked ' + esc(subj(sid)[1]) + ' videos <span>' + all.length + ' concepts</span></summary>' +
-      '<div class="reel__terms" role="radiogroup" aria-label="Grade and semester">' + terms.map(function (k) {
+      (terms.length === 1 && terms[0] === '0-0' ? '' : '<div class="reel__terms" role="radiogroup" aria-label="Grade and semester">' + terms.map(function (k) {
         var p = k.split('-');
         return '<button type="button" role="radio" aria-checked="' + (k === term) + '" data-term="' + k + '" title="' + termName(k) + '">G' + p[0] + '<small>S' + p[1] + '</small></button>';
-      }).join('') + '</div>' +
+      }).join('') + '</div>') +
       los.map(function (lo) {
         return '<div class="reel__lo"><h4>' + esc(lo) + '</h4><ul>' + by[lo].map(function (it) {
-          return '<li><button type="button" data-lib="' + LIB().indexOf(it) + '"><span class="reel__lotopic">' + esc(it.t) + '</span><span class="reel__loch">' + esc(it.ch) + '</span></button></li>';
+          return '<li><button type="button" data-lib="' + LIB().indexOf(it) + '"><span class="reel__lotopic">' + esc(it.t) + '</span><span class="reel__loch" dir="auto">' + esc(it.ch) + '</span></button></li>';
         }).join('') + '</ul></div>';
       }).join('') + '</details>';
   }
