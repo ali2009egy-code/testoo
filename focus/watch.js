@@ -99,30 +99,35 @@
   root.innerHTML =
     '<div class="reel__scrim" data-close></div>' +
     '<div class="reel__sheet">' +
-      '<button type="button" class="reel__close" data-close aria-label="Close" title="Close">✕</button>' +
+      '<button type="button" class="reel__close" data-close aria-label="Close videos" title="Close">✕</button>' +
       '<div class="reel__find" data-find>' +
-        '<h2 class="reel__title" id="reel-title">Find a video</h2>' +
-        '<p class="reel__lead">Type the concept you’re stuck on. If it’s from your curriculum, a picked video from a trusted channel plays right here.</p>' +
-        '<form class="reel__search" data-search autocomplete="off">' +
-          '<label class="reel__field"><span class="sr-only">Concept</span>' + ICON.search +
-            '<input type="search" name="q" data-q placeholder="e.g. Coulomb’s law, meiosis, limits" maxlength="120" enterkeyhint="search"></label>' +
-          '<button type="submit" class="reel__go">Search YouTube</button>' +
-        '</form>' +
-        '<div class="reel__subjects" role="radiogroup" aria-label="Subject" data-subjects></div>' +
-        '<div class="reel__pick" data-pick aria-live="polite"></div>' +
-        '<p class="reel__preview" data-preview></p>' +
-        '<div class="reel__recent" data-recent></div>' +
-        '<div class="reel__browse" data-browse></div>' +
-        '<form class="reel__keep" data-keep autocomplete="off">' +
-          '<p class="reel__keep-title">Found a good one? Keep it with its concept.</p>' +
-          '<div class="reel__keep-row">' +
-            '<input type="text" data-keep-concept placeholder="Concept" maxlength="80" aria-label="Concept for this video">' +
-            '<input type="url" data-keep-url placeholder="Paste the YouTube link" aria-label="YouTube link" inputmode="url">' +
-            '<button type="submit">Keep</button>' +
-          '</div>' +
-          '<p class="reel__msg" data-msg role="status"></p>' +
-        '</form>' +
-        '<div class="reel__shelf" data-shelf></div>' +
+        '<div class="reel__desk">' +
+          '<h2 class="reel__title" id="reel-title">Find a video</h2>' +
+          '<p class="reel__lead">Type the concept you’re stuck on. Curriculum concepts play a picked video right here; anything else opens a YouTube search.</p>' +
+          '<form class="reel__search" data-search autocomplete="off">' +
+            '<label class="reel__field"><span class="sr-only">Concept</span>' + ICON.search +
+              '<input type="search" name="q" data-q placeholder="e.g. Coulomb’s law, meiosis, limits" maxlength="120" enterkeyhint="search"></label>' +
+            '<button type="submit" class="reel__go">Search YouTube</button>' +
+          '</form>' +
+          '<div class="reel__recent" data-recent></div>' +
+          '<p class="reel__preview" data-preview></p>' +
+          '<div class="reel__pick" data-pick aria-live="polite"></div>' +
+          '<section class="reel__cabinet" aria-labelledby="reel-cab"><h3 class="reel__h3" id="reel-cab">Browse by subject</h3>' +
+            '<div class="reel__subjects" role="radiogroup" aria-labelledby="reel-cab" data-subjects></div></section>' +
+          '<section class="reel__mine" aria-labelledby="reel-mine"><h3 class="reel__h3" id="reel-mine">Your videos</h3>' +
+            '<form class="reel__keep" data-keep autocomplete="off">' +
+              '<p class="reel__keep-title">Found a good one on YouTube? File it under its concept.</p>' +
+              '<div class="reel__keep-row">' +
+                '<input type="text" data-keep-concept placeholder="Concept" maxlength="80" aria-label="Concept for this video">' +
+                '<input type="url" data-keep-url placeholder="Paste the YouTube link" aria-label="YouTube link" inputmode="url">' +
+                '<button type="submit">Keep</button>' +
+              '</div>' +
+              '<p class="reel__msg" data-msg role="status"></p>' +
+            '</form>' +
+            '<div class="reel__shelf" data-shelf></div>' +
+          '</section>' +
+        '</div>' +
+        '<aside class="reel__drawer" data-browse aria-label="Concepts in this subject"></aside>' +
       '</div>' +
       '<div class="reel__player" data-player hidden>' +
         '<button type="button" class="reel__back" data-back>' + ICON.back + 'All videos</button>' +
@@ -144,7 +149,8 @@
   function renderSubjects() {
     $('[data-subjects]').innerHTML = SUBJ.map(function (s) {
       var on = S.subject === s[0];
-      return '<button type="button" role="radio" aria-checked="' + on + '" data-subj="' + s[0] + '">' + esc(s[1]) + '</button>';
+      var n = LIB().filter(function (it) { return it.s === s[0]; }).length;
+      return '<button type="button" role="radio" aria-checked="' + on + '" data-subj="' + s[0] + '"><span class="reel__plate"><b>' + esc(s[1]) + '</b><small>' + (n ? n + ' concepts' : 'YouTube search') + '</small></span><i class="reel__pull" aria-hidden="true"></i></button>';
     }).join('');
   }
   function langOf(c) { return isArabic(c) ? 'ar' : 'en'; }
@@ -168,19 +174,23 @@
     box.hidden = false;
     box.innerHTML = '<button type="button" class="reel__pickcard" data-lib="' + LIB().indexOf(current) + '">' +
       '<span class="reel__thumb"><img src="' + thumb({ vid: current.v }) + '" alt="" width="320" height="180" onerror="this.classList.add(\'is-broken\')"><span class="reel__playmark" aria-hidden="true"></span></span>' +
-      '<span class="reel__pickbody"><span class="reel__pickkicker">Best match' + (sj ? ' · ' + esc(sj[1]) + (current.g ? ' G' + current.g + ' S' + current.sem : '') + ' · ' + esc(current.lo) : '') + '</span>' +
+      '<span class="reel__pickbody"><span class="reel__pickkicker">Best match</span>' +
+      (sj ? '<span class="reel__callno">' + esc(sj[1]) + (current.g ? ' · G' + current.g + ' S' + current.sem : '') + ' · ' + esc(current.lo) + '</span>' : '') +
       '<span class="reel__picktopic">' + esc(current.t) + '</span>' +
-      '<span class="reel__pickmeta">' + esc(current.title) + (current.ch ? ' — ' + esc(current.ch) : '') + '</span></span></button>' +
+      '<span class="reel__pickmeta">' + esc(current.title) + (current.ch ? ' · ' + esc(current.ch) : '') + '</span></span></button>' +
       '<button type="button" class="reel__alt" data-alt>Search YouTube instead</button>';
   }
   function termOf(it) { return it.g + '-' + it.sem; }
   function termName(k) { var p = k.split('-'); return 'Grade ' + p[0] + ' · Semester ' + p[1]; }
   function renderBrowse() {
-    var box = $('[data-browse]'), sid = S.subject;
+    var box = $('[data-browse]'), sid = S.subject, sj = subj(sid);
     var all = LIB().filter(function (it) { return it.s === sid; });
-    if (!sid || !all.length) {
-      var sj = subj(sid);
-      box.innerHTML = sid ? '<p class="reel__soon">Picked videos for ' + esc(sj ? sj[1] : '') + ' are coming with its curriculum plan. Search YouTube for now.</p>' : '';
+    if (!sid) {
+      box.innerHTML = '<div class="reel__drawer-empty"><span class="reel__card-ghost" aria-hidden="true"></span><p><b>Open a drawer</b>Pick a subject and every concept with picked videos appears here, filed by grade, semester and learning outcome.</p></div>';
+      return;
+    }
+    if (!all.length) {
+      box.innerHTML = '<div class="reel__drawer-empty"><span class="reel__card-ghost" aria-hidden="true"></span><p><b>' + esc(sj[1]) + ' is still empty</b>Its picked videos come with its curriculum plan. Search YouTube for now and keep the good ones.</p></div>';
       return;
     }
     var terms = [];
@@ -188,18 +198,19 @@
     terms.sort();
     var term = terms.indexOf(S.term) >= 0 ? S.term : (terms.indexOf('11-1') >= 0 ? '11-1' : terms[0]);
     var items = all.filter(function (it) { return termOf(it) === term; });
-    var los = [], by = {};
+    var los = [], by = {}, m = seen();
     items.forEach(function (it) { if (!by[it.lo]) { by[it.lo] = []; los.push(it.lo); } by[it.lo].push(it); });
-    box.innerHTML = '<details class="reel__lib"' + (qIn.value.trim() ? '' : ' open') + '><summary>All picked ' + esc(subj(sid)[1]) + ' videos <span>' + all.length + ' concepts</span></summary>' +
+    box.innerHTML = '<header class="reel__drawer-head"><h3>' + esc(sj[1]) + '</h3><p>' + all.length + ' concepts</p></header>' +
       (terms.length === 1 && terms[0] === '0-0' ? '' : '<div class="reel__terms" role="radiogroup" aria-label="Grade and semester">' + terms.map(function (k) {
         var p = k.split('-');
         return '<button type="button" role="radio" aria-checked="' + (k === term) + '" data-term="' + k + '" title="' + termName(k) + '">G' + p[0] + '<small>S' + p[1] + '</small></button>';
       }).join('') + '</div>') +
-      los.map(function (lo) {
-        return '<div class="reel__lo"><h4>' + esc(lo) + '</h4><ul>' + by[lo].map(function (it) {
-          return '<li><button type="button" data-lib="' + LIB().indexOf(it) + '"><span class="reel__lotopic">' + esc(it.t) + '</span><span class="reel__loch" dir="auto">' + esc(it.ch) + '</span></button></li>';
-        }).join('') + '</ul></div>';
-      }).join('') + '</details>';
+      '<div class="reel__cat">' + los.map(function (lo) {
+        return '<section class="reel__lo"><h4><span>' + esc(lo) + '</span></h4><ul>' + by[lo].map(function (it) {
+          var was = m[it.v];
+          return '<li><button type="button" data-lib="' + LIB().indexOf(it) + '"><i class="reel__dot' + (was ? ' is-seen' : '') + '" aria-hidden="true"></i><span class="reel__lotopic">' + esc(it.t) + (was ? '<span class="sr-only"> (opened before)</span>' : '') + '</span><span class="reel__leader" aria-hidden="true"></span><span class="reel__loch" dir="auto">' + esc(it.ch) + '</span></button></li>';
+        }).join('') + '</ul></section>';
+      }).join('') + '</div>';
   }
 
   function renderRecent() {
@@ -211,14 +222,14 @@
   function thumb(v) { return 'https://i.ytimg.com/vi/' + v.vid + '/mqdefault.jpg'; }
   function renderShelf() {
     var box = $('[data-shelf]');
-    if (!S.saved.length) { box.innerHTML = '<p class="reel__empty">Videos you keep show up here, sorted by concept.</p>'; return; }
+    if (!S.saved.length) { box.innerHTML = '<p class="reel__empty">Nothing kept yet. Videos you file show up here, grouped by concept.</p>'; return; }
     var groups = {}, order = [];
     S.saved.slice().sort(function (a, b) { return b.at - a.at; }).forEach(function (v) {
       var k = v.concept.toLowerCase();
       if (!groups[k]) { groups[k] = []; order.push(k); }
       groups[k].push(v);
     });
-    box.innerHTML = '<h3 class="reel__shelf-title">Your videos</h3>' + order.map(function (k) {
+    box.innerHTML = order.map(function (k) {
       var g = groups[k], s = subj(g[0].subject);
       return '<section class="reel__group"><h4' + (isArabic(g[0].concept) ? ' lang="ar"' : '') + '>' + esc(g[0].concept) + (s ? '<span>' + esc(s[1]) + '</span>' : '') + '</h4><ul>' +
         g.map(function (v) {
@@ -467,7 +478,7 @@
     $('[data-find]').hidden = true; $('[data-player]').hidden = false; root.classList.add('is-playing');
     if (!wasOpen) $('[data-back]').focus();
   }
-  function stopPlayer() { root.classList.remove('is-playing'); $('[data-screen]').innerHTML = ''; $('[data-player]').hidden = true; $('[data-find]').hidden = false; }
+  function stopPlayer() { root.classList.remove('is-playing'); $('[data-screen]').innerHTML = ''; $('[data-player]').hidden = true; $('[data-find]').hidden = false; renderBrowse(); }
 
   function open() {
     if (!root.hidden) return;

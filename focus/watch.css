@@ -13,8 +13,6 @@
  background:linear-gradient(180deg,#fbf6ea,#f3e7c9);box-shadow:inset 0 0 0 1px #d9c49c,inset 0 0 0 5px #fbf6ea,inset 0 0 0 6px #d9c49c,0 24px 60px -24px #1d2613cc;
  opacity:0;transform:translateY(10px);transition:opacity .25s ease,transform .3s cubic-bezier(.2,.8,.2,1)}
 .reel.is-in .reel__sheet{opacity:1;transform:none}
-/* sprocket holes across the top edge: the sheet is a strip of film */
-.reel__sheet:before{content:"";position:absolute;left:16px;right:16px;top:14px;height:10px;pointer-events:none;background:radial-gradient(6px 3.6px at 50% 50%,#8a5a2b38 92%,transparent 100%) 0 0/22px 10px repeat-x}
 .reel__close{position:absolute;top:30px;right:14px;display:grid;place-items:center;width:30px;height:30px;padding:0 0 1px;border:0;border-radius:50%;background:transparent;color:#3f2a1a;font:300 16px/1 var(--font-display);opacity:.55;cursor:pointer;transition:opacity .2s,background-color .2s,transform .25s}
 .reel__close:hover{opacity:1;background:#8a70501f;transform:rotate(90deg)}
 .reel__close:focus-visible{opacity:1;outline:2px solid #3f2a1a;outline-offset:2px}
@@ -117,7 +115,6 @@ html.reel-open .nav__links a[aria-current=page]:after{display:none}
 .reel__pick{margin-top:14px}
 .reel__pick[hidden]{display:none}
 .reel__pickcard{display:grid;grid-template-columns:168px 1fr;gap:14px;align-items:center;width:100%;padding:10px;border:1.5px solid #c9a04a;border-radius:12px;background:#fffbea;color:inherit;text-align:left;cursor:pointer;box-shadow:0 8px 18px -14px #8a5a2b;transition:background-color .15s,transform .15s}
-.reel__pickcard:hover{background:#fff6d4}
 .reel__pickcard:active{transform:translateY(1px)}
 .reel__pickcard:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
 .reel__pickcard .reel__thumb{position:relative;overflow:hidden}
@@ -353,3 +350,125 @@ html.reel-open .nav__links a[aria-current=page]:after{display:none}
  .reel__list--path img{width:72px;height:40px}
  .reel__list--path li{padding-left:46px}
 }
+
+/* ===== The card catalogue: one wide sheet for the whole Videos section =====
+   desk column (search, cabinet of subject drawers, your videos) + drawer column (the index cards).
+   Same walnut and brass as the lectern frame; the wax seal closes, like the library book. */
+.reel__sheet{width:min(1160px,100%);padding:40px clamp(18px,3.4vw,44px) 34px}
+.reel__find:not([hidden]){display:grid;grid-template-columns:minmax(0,1fr) minmax(300px,380px);column-gap:clamp(24px,3vw,44px);align-items:start}
+.reel__desk{min-width:0}
+.reel__title{margin-top:0;font-size:clamp(30px,3.4vw,40px)}
+.reel__lead{max-width:56ch}
+.reel__h3{margin:0 0 12px;font:600 21px/1.2 var(--font-display);color:#3a2817;letter-spacing:-.005em}
+
+/* wax seal */
+.reel__close{top:-15px;right:-15px;width:50px;height:50px;padding:0;opacity:1;color:#ffe9d6;font:700 19px/1 var(--font-display);
+ background:radial-gradient(circle at 35% 30%,#d24b3c,#9b2219 60%,#6e1510);box-shadow:0 6px 14px -4px #1d2613cc,inset 0 -3px 0 #0004,inset 0 2px 0 #fff3;z-index:3}
+.reel__close:before{content:"";position:absolute;inset:6px;border-radius:50%;border:1.5px dashed #ffd9c466}
+.reel__close:hover{opacity:1;background:radial-gradient(circle at 35% 30%,#dc5546,#a3261c 60%,#741711);transform:rotate(-10deg) scale(1.04)}
+.reel__close:focus-visible{outline:3px solid var(--focus);outline-offset:3px}
+
+/* recent searches: small typed tags */
+.reel__recent{margin-top:12px}
+.reel__label{font:800 12.5px/1 var(--font-ui);color:#8a7356}
+.reel__recent button{padding:5px 10px;border:1px dashed #cdb894;border-radius:6px;background:#fffaf0;color:#5a4128;font:600 13px/1.2 var(--font-ui)}
+.reel__recent button:hover{border-style:solid;background:#fff}
+
+/* best match: a catalogue card, red rule along the top, punched hole at the bottom */
+.reel__pick{margin-top:16px}
+.reel__pickcard{position:relative;grid-template-columns:200px 1fr;gap:18px;padding:22px 18px 26px;border:1px solid #e2d4b7;border-radius:4px;
+ background:linear-gradient(#b0332c,#b0332c) 0 12px/100% 1.5px no-repeat,repeating-linear-gradient(transparent 0 25px,#9db4cf4d 25px 26px) 0 38px/100% calc(100% - 52px) no-repeat,#fffdf6;
+ box-shadow:0 1px 0 #fff inset,0 2px 0 #efe3c6,0 4px 0 -1px #e2d4b7,0 14px 26px -18px #3f2a1aa6}
+.reel__pickcard:after{content:"";position:absolute;left:50%;bottom:7px;width:12px;height:12px;margin-left:-6px;border-radius:50%;background:#e7dbbf;box-shadow:inset 0 1px 2px #3f2a1a59}
+.reel__pickcard:hover{background-color:#fffbea;transform:translateY(-1px) rotate(-.25deg)}
+.reel__pickcard .reel__thumb{box-shadow:0 0 0 1px #d9c49c}
+.reel__pickkicker{color:#6f8f2a}
+.reel__callno{font:italic 500 13.5px/1.2 var(--font-display);color:#8a5a2b}
+.reel__picktopic{margin-top:2px;font-size:clamp(20px,2.2vw,24px)}
+.reel__alt{margin-top:10px}
+
+/* the cabinet: subject drawers in walnut with brass label holders */
+.reel__cabinet{margin-top:28px}
+.reel__subjects:not(:empty){display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:0;padding:10px;border-radius:6px;
+ background:repeating-linear-gradient(92deg,#ffffff07 0 2px,transparent 2px 7px,#0000000f 7px 8px,transparent 8px 15px),linear-gradient(135deg,#5a3a1f,#3b2615 45%,#4d321c 70%,#33200f);
+ box-shadow:inset 0 1px 0 #ffffff1f,inset 0 0 0 1px #2a1a0c,0 22px 36px -26px #1d2613,0 3px 8px -5px #3f2a1a80}
+.reel__subjects button{position:relative;display:grid;justify-items:center;gap:7px;padding:10px 8px 9px;border:0;border-radius:3px;
+ background:linear-gradient(180deg,#6a4626,#4b301a);box-shadow:inset 0 1px 0 #ffffff26,inset 0 -2px 0 #0000004d,0 1px 0 #00000066;color:inherit;cursor:pointer;transition:transform .18s cubic-bezier(.2,.8,.2,1),background .2s}
+.reel__subjects button:hover{border:0;background:linear-gradient(180deg,#75502d,#55371e)}
+.reel__plate{display:grid;gap:3px;width:100%;max-width:150px;padding:6px 6px 5px;border-radius:2px;text-align:center;
+ background:#fbf6ea;box-shadow:0 0 0 2px #c9a04a,0 0 0 3px #6b4a14,inset 0 1px 3px #3f2a1a40}
+.reel__plate b{font:600 15px/1.1 var(--font-display);color:#3a2817;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.reel__plate small{font:700 11px/1 var(--font-ui);color:#8a7356}
+.reel__pull{width:34px;height:8px;border-radius:0 0 10px 10px;background:linear-gradient(180deg,#f6d98a,#c4923a 55%,#8d6421);box-shadow:0 1px 1px #0008}
+.reel__subjects button[aria-checked=true]{transform:translateY(3px);background:linear-gradient(180deg,#3a2413,#563720);box-shadow:inset 0 3px 6px #0009,0 0 0 1px #c9a04a}
+.reel__subjects button[aria-checked=true] .reel__plate{background:#fff1c2;box-shadow:0 0 0 2px #e3b75e,0 0 0 3px #6b4a14}
+.reel__subjects button[aria-checked=true] .reel__plate small{color:#55711f}
+.reel__subjects button:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+
+/* your videos */
+.reel__mine{margin-top:30px;padding-top:22px;border-top:1px solid #e2d4b7}
+.reel__mine .reel__keep{margin-top:0;padding:14px 16px 6px;border:1px dashed #cdb894;border-radius:10px;background:#fffaf0}
+.reel__mine .reel__keep-title{font:700 14px/1.3 var(--font-ui);color:#5a4128}
+.reel__mine .reel__shelf{margin-top:16px}
+.reel__empty{padding:14px;background:none;border-radius:0;text-align:left;font-size:13.5px}
+
+/* the open drawer: index cards on the right */
+.reel__drawer{position:sticky;top:-40px;align-self:start;max-height:calc(100dvh - var(--nav-h,56px) - 40px);overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#d9c49c transparent;
+ padding:18px 16px 18px;border-radius:6px;background:#efe3c6;box-shadow:inset 0 0 0 1px #d9c49c,inset 0 10px 18px -12px #3f2a1a66}
+.reel__drawer-head{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin:0 2px 10px}
+.reel__drawer-head h3{margin:0;font:600 26px/1.05 var(--font-display);color:#3a2817;letter-spacing:-.01em}
+.reel__drawer-head p{margin:0;font:700 13px/1 var(--font-ui);color:#8a7356}
+.reel__drawer .reel__terms{margin:0 0 -1px;padding:0 4px;border:0;gap:3px;position:relative;z-index:1}
+.reel__drawer .reel__terms button{padding:8px 12px 7px;border:1px solid #d9c49c;border-bottom:0;background:#e6d8b6;color:#7a6346}
+.reel__drawer .reel__terms button[aria-checked=true]{background:#fffdf6;color:#3a2817;box-shadow:inset 0 2px 0 #b0332c}
+.reel__cat{padding:6px 12px 14px;border:1px solid #d9c49c;border-radius:0 4px 4px 4px;background:#fffdf6;box-shadow:0 2px 0 #f6eedb,0 4px 0 -1px #d9c49c}
+.reel__drawer .reel__lo{padding:0}
+.reel__drawer .reel__lo h4{display:flex;align-items:center;gap:8px;margin:14px 0 4px;color:#55711f;font:800 12px/1 var(--font-ui)}
+.reel__drawer .reel__lo h4:after{content:"";flex:1;height:1px;background:#e2d4b7}
+.reel__drawer .reel__lo h4 span{padding:4px 8px;border-radius:4px 4px 0 0;background:#eef3dc;box-shadow:inset 0 -2px 0 #a9c15a}
+.reel__drawer .reel__lo button{align-items:flex-end;gap:8px;padding:8px 6px;border-radius:6px;font:600 14px/1.3 var(--font-ui)}
+.reel__drawer .reel__lo button:hover{background:#f6edd6}
+.reel__lotopic{min-width:0}
+.reel__leader{flex:1;min-width:14px;margin-bottom:5px;border-bottom:2px dotted #d9c49c}
+.reel__drawer .reel__loch{display:block;max-width:42%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:12px}
+.reel__dot{flex:none;align-self:center;width:11px;height:11px;border-radius:0 70%;border:1.5px solid #a9c15a;background:transparent}
+.reel__dot.is-seen{background:#55711f;border-color:#55711f}
+.reel__drawer-empty{display:grid;justify-items:center;gap:14px;padding:34px 14px;text-align:center}
+.reel__drawer-empty p{margin:0;max-width:30ch;color:#7a6346;font-size:14px;line-height:1.5}
+.reel__drawer-empty b{display:block;margin-bottom:4px;font:600 20px/1.2 var(--font-display);color:#3a2817}
+.reel__card-ghost{position:relative;width:150px;height:92px;border-radius:3px;background:linear-gradient(#b0332c,#b0332c) 0 12px/100% 1.5px no-repeat,repeating-linear-gradient(transparent 0 15px,#9db4cf40 15px 16px) 0 24px/100% 60px no-repeat,#fffdf6;
+ box-shadow:0 0 0 1px #d9c49c,6px -6px 0 -1px #f6eedb,6px -6px 0 0 #d9c49c;transform:rotate(-3deg)}
+.reel__card-ghost:after{content:"";position:absolute;left:50%;bottom:6px;width:9px;height:9px;margin-left:-4.5px;border-radius:50%;background:#e7dbbf;box-shadow:inset 0 1px 2px #3f2a1a59}
+
+/* the first open: drawers slide in once, top to bottom */
+@media (prefers-reduced-motion:no-preference){
+ .reel.is-in .reel__subjects button{animation:reelDrawer .5s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(.12s + var(--d,0) * 45ms)}
+ .reel__subjects button:nth-child(2){--d:1}.reel__subjects button:nth-child(3){--d:2}.reel__subjects button:nth-child(4){--d:3}
+ .reel__subjects button:nth-child(5){--d:4}.reel__subjects button:nth-child(6){--d:5}.reel__subjects button:nth-child(7){--d:6}.reel__subjects button:nth-child(8){--d:7}
+ @keyframes reelDrawer{0%{opacity:0;transform:translateY(-8px)}}
+ .reel__subjects button[aria-checked=true]{animation-name:reelDrawerOpen}
+ @keyframes reelDrawerOpen{0%{opacity:0;transform:translateY(-8px)}100%{transform:translateY(3px)}}
+}
+
+@media (max-width:900px){
+ .reel__find:not([hidden]){grid-template-columns:minmax(0,1fr)}
+ .reel__drawer{position:static;max-height:none;overflow:visible;margin-top:22px}
+ .reel__desk{display:contents}
+ .reel__desk>*{min-width:0}
+ .reel__drawer{order:1}
+ .reel__mine{order:2}
+}
+@media (max-width:640px){
+ .reel__sheet{padding:34px 14px 22px}
+ .reel__close{top:-10px;right:-6px;width:44px;height:44px}
+ .reel__subjects:not(:empty){grid-template-columns:repeat(2,minmax(0,1fr));padding:8px;gap:6px}
+ .reel__pickcard{grid-template-columns:110px 1fr;gap:12px;padding:20px 12px 24px}
+ .reel__drawer{padding:14px 10px;margin-left:-4px;margin-right:-4px}
+ .reel__cat{padding:4px 8px 12px}
+ .reel__drawer .reel__loch,.reel__leader{display:none}
+}
+/* the path sits in the same open drawer as the catalogue */
+.reel__player.has-path>.reel__lists{padding:16px 14px 14px;border-radius:6px;background:#efe3c6;box-shadow:inset 0 0 0 1px #d9c49c,inset 0 10px 18px -12px #3f2a1a66}
+.reel__lists .reel__list--path .reel__item[aria-current=true]{background:#fffdf6}
+.reel__lists .reel__list--path .reel__item:hover{background:#f6edd6}
+@media (max-width:900px){.reel__player.has-path>.reel__lists{border-top:0;padding:16px 12px 14px}}
